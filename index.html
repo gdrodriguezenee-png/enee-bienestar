@@ -1881,5 +1881,497 @@ if (!window.Portal) {
 })();
 </script>
 
+<!-- NAVIDAD-DBS v4: decoracion navidena realista (pinos con agujas y nieve, ramas,
+     bolas de cristal, luces con brillo, bokeh, nieve con profundidad) --------
+     Bloque independiente: no toca la logica del portal. El boton del arbol
+     lo apaga (queda guardado en esta PC). Para quitarlo del todo, borra todo
+     desde este comentario hasta NAVIDAD-FIN. -->
+<style id="nav-css">
+.nav-deco{display:none}
+.navidad .nav-deco{display:block}
+.navidad .nav-banner{display:flex}
+
+/* ---------- botones ---------- */
+#btn-navidad{font-size:16px;line-height:1;padding:8px 12px}
+#nav-toggle-login{position:absolute;right:16px;bottom:16px;z-index:9;border:0;cursor:pointer;
+  width:42px;height:42px;border-radius:50%;font-size:20px;line-height:1;text-transform:none;
+  background:rgba(255,255,255,.12);color:#fff;backdrop-filter:blur(4px)}
+#nav-toggle-login:hover{background:rgba(255,255,255,.26)}
+
+/* ---------- fondo del tablero ---------- */
+:root[data-tema="claro"] body.navidad{
+  background:
+    radial-gradient(ellipse 70% 40% at 50% -8%, rgba(240,190,80,.20), transparent 70%),
+    linear-gradient(180deg,#e6edf6 0%,#d9e5f1 55%,#cddcec 100%);
+  background-attachment:fixed}
+:root[data-tema="oscuro"] body.navidad{
+  background:
+    radial-gradient(ellipse 70% 40% at 50% -8%, rgba(240,190,80,.12), transparent 70%),
+    linear-gradient(180deg,#0a1521 0%,#0b1d2b 60%,#0c2832 100%);
+  background-attachment:fixed}
+.navidad main,.navidad footer{position:relative;z-index:1}
+.navidad header{border-bottom:2px solid transparent;
+  border-image:linear-gradient(90deg,#8a6414,#f3d27a 50%,#8a6414) 1}
+.navidad main{padding-top:48px}
+
+/* ---------- login ---------- */
+.navidad #login{position:relative;overflow:hidden;
+  background:
+    radial-gradient(ellipse 50% 38% at 80% 14%, rgba(255,232,170,.16), transparent 70%),
+    radial-gradient(ellipse 55% 40% at 50% -6%, rgba(255,214,130,.14), transparent 70%),
+    linear-gradient(180deg,#040f1f 0%,#082038 42%,#0d3345 100%)}
+.nav-grano{position:absolute;inset:0;pointer-events:none;z-index:3;opacity:.10;mix-blend-mode:overlay;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.nav-vina{position:absolute;inset:0;pointer-events:none;z-index:3;
+  background:radial-gradient(ellipse 85% 80% at 50% 45%, transparent 55%, rgba(0,5,15,.55) 100%)}
+.navidad .login-card{position:relative;z-index:6;max-width:410px;
+  --blanco:rgba(8,26,44,.62);--sup2:rgba(255,255,255,.07);--gris1:rgba(255,255,255,.20);
+  --texto:#eef3f8;--azul-tx:#f0d48a;--gris2:#aec1d3;--azul-claro:rgba(255,255,255,.09);
+  background:var(--blanco);backdrop-filter:blur(16px) saturate(1.25);-webkit-backdrop-filter:blur(16px) saturate(1.25);
+  border:1px solid rgba(243,210,122,.50);
+  box-shadow:0 30px 70px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.14),inset 0 0 60px rgba(255,255,255,.03)}
+.navidad .login-card::before{content:'';position:absolute;inset:8px;border:1px solid rgba(243,210,122,.20);
+  border-radius:11px;pointer-events:none}
+.navidad .login-card::after{content:'';position:absolute;inset:0;border-radius:16px;pointer-events:none;
+  background:
+    radial-gradient(circle at 0 0, rgba(255,255,255,.22), transparent 24%),
+    radial-gradient(circle at 100% 0, rgba(255,255,255,.16), transparent 22%),
+    radial-gradient(circle at 100% 100%, rgba(255,255,255,.14), transparent 24%),
+    radial-gradient(circle at 0 100%, rgba(255,255,255,.18), transparent 22%)}
+.navidad .login-card input{background:rgba(255,255,255,.07)}
+.navidad .login-card input:focus{background:rgba(255,255,255,.12);border-color:#f0d48a}
+.navidad .login-card input::placeholder{color:rgba(220,230,240,.45)}
+.navidad #btn-entrar{background:linear-gradient(135deg,#f6dc8c,#dba92f);color:#0b2236;
+  letter-spacing:1.2px;box-shadow:0 8px 22px rgba(219,169,47,.35)}
+.navidad #btn-entrar:hover:not([disabled]){background:linear-gradient(135deg,#ffe9a8,#e8b83e)}
+.navidad .marca h1{font-family:'Cormorant Garamond','Barlow Condensed',serif;font-weight:600;
+  font-size:34px;letter-spacing:4px;color:#f6efdc}
+.navidad .marca .logo{width:64px;height:64px;border-radius:50%;margin:24px 0 24px;font-size:25px;
+  position:relative;overflow:visible;color:#0b2236;
+  background:radial-gradient(circle at 35% 28%,#ffe9a8,#e3ac36 58%,#a8730f);
+  box-shadow:0 0 0 3px rgba(255,255,255,.08),0 8px 26px rgba(240,165,0,.45)}
+.nav-corona{position:absolute;left:50%;top:50%;width:128px;height:128px;margin:-64px 0 0 -64px;pointer-events:none;
+  filter:drop-shadow(0 4px 4px rgba(0,0,0,.4))}
+.nav-felicitacion{font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;font-weight:600;
+  font-size:22px;letter-spacing:1px;color:#f0d48a;margin-top:-4px}
+.nav-felicitacion small{font-size:11px;vertical-align:middle;opacity:.8;margin:0 6px}
+
+.nav-luna{position:absolute;top:8%;right:9%;width:64px;height:64px;border-radius:50%;pointer-events:none;z-index:1;
+  background:
+    radial-gradient(circle at 30% 38%, rgba(150,140,110,.40) 0 8%, transparent 9%),
+    radial-gradient(circle at 58% 28%, rgba(150,140,110,.32) 0 10%, transparent 11%),
+    radial-gradient(circle at 62% 64%, rgba(150,140,110,.38) 0 12%, transparent 13%),
+    radial-gradient(circle at 36% 70%, rgba(150,140,110,.26) 0 7%, transparent 8%),
+    radial-gradient(circle at 36% 34%,#fffdf2,#f3e5b6 68%,#dccb90);
+  box-shadow:0 0 40px 10px rgba(255,238,180,.30),0 0 130px 50px rgba(255,238,180,.12)}
+.nav-estrella{position:absolute;border-radius:50%;background:#fff;pointer-events:none;z-index:1;
+  animation:nav-es 4s ease-in-out infinite}
+@keyframes nav-es{0%,100%{opacity:.2}50%{opacity:.95}}
+.nav-bokeh{position:absolute;border-radius:50%;pointer-events:none;z-index:2;
+  animation:nav-bok 9s ease-in-out infinite}
+@keyframes nav-bok{0%,100%{opacity:.35;transform:translateY(0) scale(1)}50%{opacity:.8;transform:translateY(-8px) scale(1.08)}}
+
+/* ---------- paisaje ---------- */
+.nav-paisaje{position:absolute;left:0;right:0;bottom:0;pointer-events:none;width:100%}
+#login .nav-paisaje{height:40vh;min-height:240px;z-index:2}
+#nav-paisaje-dash{position:fixed;left:0;right:0;bottom:0;height:160px;z-index:0;pointer-events:none}
+.nav-paisaje svg,#nav-paisaje-dash svg{width:100%;height:100%;display:block}
+.nv-h1{fill:url(#nvg-h1)}.nv-h2{fill:url(#nvg-h2)}.nv-h3{fill:url(#nvg-h3)}
+:root[data-tema="claro"] #nav-paisaje-dash{opacity:.95}
+
+/* ---------- luces y bolas colgantes ---------- */
+.nav-luces{position:absolute;left:0;right:0;top:100%;height:38px;pointer-events:none;z-index:4;overflow:visible}
+#login .nav-luces{top:0;z-index:5}
+.nav-luces svg{position:absolute;inset:0;width:100%;height:100%}
+.nav-luces path.cab{fill:none;stroke:#10261a;stroke-width:1.9}
+.nav-luces path.br{fill:none;stroke:rgba(255,255,255,.2);stroke-width:.6;transform:translateY(-.8px)}
+.nav-foco{position:absolute;width:10px;height:19px;margin:0 0 0 -5px;color:#ffd98a;animation:nav-tw 3.4s ease-in-out infinite}
+.nav-foco svg{display:block;position:relative;z-index:1}
+.nav-foco::before,.nav-foco::after{content:'';position:absolute;left:50%;border-radius:50%;pointer-events:none;mix-blend-mode:screen;
+  background:radial-gradient(circle,currentColor 0,transparent 66%);z-index:0}
+.nav-foco::before{top:68%;width:84px;height:84px;margin:-42px 0 0 -42px;opacity:.22}
+.nav-foco::after{top:68%;width:30px;height:30px;margin:-15px 0 0 -15px;opacity:.6}
+.nav-foco.c1{color:#ffd98a}.nav-foco.c2{color:#fff0cf;animation-delay:.9s}.nav-foco.c3{color:#ffb15a;animation-delay:1.7s}
+@keyframes nav-tw{0%,100%{opacity:1}50%{opacity:.5}}
+.nav-cuelgan{position:absolute;left:0;right:0;top:0;height:0;pointer-events:none;z-index:4}
+#login .nav-cuelgan{z-index:5}
+.nav-cuelgan .orn{position:absolute;top:0;transform-origin:50% 0;animation:nav-sw 5s ease-in-out infinite;
+  filter:drop-shadow(3px 5px 4px rgba(0,0,0,.45))}
+.nav-cuelgan .orn svg{display:block}
+@keyframes nav-sw{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+header .nav-cuelgan{top:100%}
+
+/* ---------- tablero ---------- */
+.nav-banner{align-items:center;gap:16px;margin:0 0 22px}
+.nav-banner i{flex:1;height:1px;background:linear-gradient(90deg,transparent,#d4a63a)}
+.nav-banner i:last-child{background:linear-gradient(270deg,transparent,#d4a63a)}
+.nav-banner span{font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;font-weight:600;
+  font-size:23px;letter-spacing:1px;color:#9a6c0b;white-space:nowrap}
+.nav-banner span b{font-style:normal;font-weight:400;font-size:13px;margin:0 8px;vertical-align:middle;color:#d4a63a}
+:root[data-tema="oscuro"] .nav-banner span{color:#f0d48a}
+.navidad .card{position:relative;overflow:visible}
+.navidad .card::before{content:'';position:absolute;left:8px;right:10px;top:-9px;height:13px;pointer-events:none;z-index:2;
+  background:
+    radial-gradient(circle at 8% 100%,#fff 0 6px,transparent 7px),
+    radial-gradient(circle at 22% 100%,#fff 0 9px,transparent 10px),
+    radial-gradient(circle at 41% 100%,#fff 0 7px,transparent 8px),
+    radial-gradient(circle at 58% 100%,#fff 0 10px,transparent 11px),
+    radial-gradient(circle at 77% 100%,#fff 0 7px,transparent 8px),
+    radial-gradient(circle at 93% 100%,#fff 0 6px,transparent 7px),
+    linear-gradient(#fff,#fff) bottom/100% 5px no-repeat;
+  filter:drop-shadow(0 -1px 1.5px rgba(120,150,190,.55))}
+.navidad .card::after{content:'\2745';position:absolute;top:12px;right:13px;font-size:13px;color:#d4a63a;
+  opacity:.75;transition:transform .5s,opacity .3s}
+.navidad .card:hover::after{transform:rotate(180deg) scale(1.25);opacity:1}
+.navidad .cum-panel{border-top:3px solid #d4a63a}
+.navidad .intro h3{font-family:'Cormorant Garamond','Barlow Condensed',serif;font-size:34px;letter-spacing:1.5px}
+
+.navidad .marca .logo::after{display:none}
+.navidad header .logo{position:relative;overflow:visible}
+.navidad header .logo::after{content:'';position:absolute;pointer-events:none;width:31px;height:23px;top:-15px;left:-8px;
+  transform:rotate(-10deg);filter:drop-shadow(0 2px 2px rgba(0,0,0,.3));
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 48'%3E%3Cpath d='M8 36C8 16 22 6 40 8c9 1 14 7 14 15 0 5 1 8 3 13z' fill='%23c8102e'/%3E%3Cpath d='M12 30C14 18 24 11 38 11' stroke='%23e8394f' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3Crect x='4' y='33' width='56' height='11' rx='5.5' fill='%23fdfcf7'/%3E%3Ccircle cx='55' cy='22' r='6.5' fill='%23fdfcf7'/%3E%3C/svg%3E") center/contain no-repeat}
+
+#nav-nieve{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:40}
+
+@media(max-width:1100px){#dash .nav-cuelgan{display:none!important}}
+@media(max-width:700px){
+  .navidad main{padding-top:40px}
+  .nav-banner span{font-size:18px;white-space:normal;text-align:center}
+  #nav-paisaje-dash{height:90px}
+  .nav-luna{width:44px;height:44px}
+}
+@media(prefers-reduced-motion:reduce){.nav-foco,.nav-estrella,.nav-cuelgan .orn,.nav-bokeh{animation:none}}
+@media print{.nav-deco,#nav-nieve,#btn-navidad,#nav-toggle-login{display:none!important}}
+</style>
+<script>
+(function () {
+  'use strict';
+  var LLAVE = 'dbs_navidad';
+  var reducido = false;
+  try { reducido = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) {}
+
+  function activo() { try { return localStorage.getItem(LLAVE) !== 'no'; } catch (e) { return true; } }
+  function guardar(v) { try { localStorage.setItem(LLAVE, v ? 'si' : 'no'); } catch (e) {} }
+  function $(id) { return document.getElementById(id); }
+  function alea(a, b) { return a + Math.random() * (b - a); }
+  function f1(n) { return (Math.round(n * 10) / 10); }
+  function semilla(s) { return function () { s |= 0; s = s + 0x6D2B79F5 | 0; var t = Math.imul(s ^ s >>> 15, 1 | s);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+
+  (function () {
+    if ($('nav-fuente')) return;
+    var l = document.createElement('link'); l.id = 'nav-fuente'; l.rel = 'stylesheet';
+    l.href = 'https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,500;1,600&display=swap';
+    document.head.appendChild(l);
+  })();
+
+  /* ---------- bola de cristal realista (se usa en ramas, corona y colgantes) ---------- */
+  function bola(cx, cy, r, tono, cuerda) {
+    var s = '';
+    s += '<rect x="' + f1(cx - r * .17) + '" y="' + f1(cy - r - r * .34) + '" width="' + f1(r * .34) + '" height="' + f1(r * .36) + '" rx="1" fill="url(#nvg-cap)"/>';
+    s += '<path d="M' + f1(cx - r * .13) + ' ' + f1(cy - r - r * .32) + ' q' + f1(r * .13) + ' ' + f1(-r * .4) + ' ' + f1(r * .26) + ' 0" stroke="#c9a13b" stroke-width="' + f1(Math.max(.8, r * .08)) + '" fill="none"/>';
+    s += '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="url(#nvg-' + tono + ')"/>';
+    s += '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="url(#nvg-esfera)"/>';
+    s += '<ellipse cx="' + f1(cx - r * .36) + '" cy="' + f1(cy - r * .40) + '" rx="' + f1(r * .30) + '" ry="' + f1(r * .19) + '" fill="url(#nvg-brillo)" transform="rotate(-38 ' + f1(cx - r * .36) + ' ' + f1(cy - r * .40) + ')"/>';
+    s += '<path d="M' + f1(cx + r * .42) + ' ' + f1(cy + r * .62) + ' Q' + f1(cx + r * .78) + ' ' + f1(cy + r * .3) + ' ' + f1(cx + r * .82) + ' ' + f1(cy - r * .05) + '" stroke="rgba(255,255,255,.35)" stroke-width="' + f1(Math.max(.8, r * .09)) + '" fill="none" stroke-linecap="round"/>';
+    s += '<circle cx="' + f1(cx + r * .05) + '" cy="' + f1(cy - r * .72) + '" r="' + f1(Math.max(.5, r * .05)) + '" fill="rgba(255,255,255,.9)"/>';
+    return s;
+  }
+
+  function bulbo(id, a, b, c) {
+    return '<radialGradient id="nvg-' + id + '" cx=".42" cy=".38" r=".7"><stop offset="0" stop-color="' + a + '"/><stop offset=".5" stop-color="' + b + '"/><stop offset="1" stop-color="' + c + '"/></radialGradient>';
+  }
+  /* ---------- degradados y simbolos compartidos ---------- */
+  function defs() {
+    if ($('nav-defs')) return;
+    var d = document.createElement('div'); d.id = 'nav-defs';
+    function g(id, a, b, c) {
+      return '<radialGradient id="nvg-' + id + '" cx=".4" cy=".4" r=".75"><stop offset="0" stop-color="' + a +
+        '"/><stop offset=".55" stop-color="' + b + '"/><stop offset="1" stop-color="' + c + '"/></radialGradient>';
+    }
+    d.innerHTML = '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>' +
+      g('oro', '#ffe9a0', '#e0a92f', '#7a520b') + g('vino', '#e84a63', '#a50f2c', '#4d0516') +
+      g('perla', '#ffffff', '#e3dcc9', '#8f876f') + g('esm', '#5fd096', '#177a4b', '#06301e') +
+      g('hielo', '#d4ecff', '#5aa6e0', '#173f73') + g('plata', '#ffffff', '#c3ccd6', '#68727e') +
+      '<radialGradient id="nvg-esfera" cx=".5" cy=".5" r=".5"><stop offset=".62" stop-color="rgba(0,0,0,0)"/><stop offset="1" stop-color="rgba(0,0,0,.5)"/></radialGradient>' +
+      '<radialGradient id="nvg-brillo" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="rgba(255,255,255,.95)"/><stop offset="1" stop-color="rgba(255,255,255,0)"/></radialGradient>' +
+      '<linearGradient id="nvg-cap" x1="0" x2="1"><stop offset="0" stop-color="#8a6414"/><stop offset=".4" stop-color="#f6dc8c"/><stop offset="1" stop-color="#8a6414"/></linearGradient>' +
+      '<linearGradient id="nvg-pino" x1="0" x2="1"><stop offset="0" stop-color="#06281c"/><stop offset=".55" stop-color="#0f4a33"/><stop offset="1" stop-color="#2a7a56"/></linearGradient>' +
+      '<linearGradient id="nvg-h1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a9c3e8" stop-opacity=".30"/><stop offset="1" stop-color="#5f7fae" stop-opacity=".10"/></linearGradient>' +
+      '<linearGradient id="nvg-h2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e6f0ff" stop-opacity=".55"/><stop offset="1" stop-color="#9db6d8" stop-opacity=".25"/></linearGradient>' +
+      '<linearGradient id="nvg-h3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".97"/><stop offset="1" stop-color="#c9d9ee" stop-opacity=".92"/></linearGradient>' +
+      '<linearGradient id="nvg-bruma" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cfe2ff" stop-opacity="0"/><stop offset="1" stop-color="#cfe2ff" stop-opacity=".28"/></linearGradient>' +
+      '<radialGradient id="nvg-cono" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#9a6a3a"/><stop offset="1" stop-color="#3b2310"/></radialGradient>' +
+      '<filter id="nvf-blur" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="1.3"/></filter>' +
+      '<radialGradient id="nvg-halo" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffe9b0" stop-opacity=".75"/><stop offset=".4" stop-color="#ffc765" stop-opacity=".25"/><stop offset="1" stop-color="#ffc765" stop-opacity="0"/></radialGradient>' +
+      '<linearGradient id="nvg-sock" x1="0" x2="1"><stop offset="0" stop-color="#0d1f15"/><stop offset=".45" stop-color="#3d5b49"/><stop offset="1" stop-color="#0d1f15"/></linearGradient>' +
+      bulbo('b1', '#fff6dc', '#ffd27a', '#c98a1c') + bulbo('b2', '#ffffff', '#fff0cf', '#cdbf9a') + bulbo('b3', '#fff1d2', '#ffa94d', '#b8581a') +
+      '</defs></svg>';
+    document.body.appendChild(d);
+  }
+
+  /* ---------- corona del logo (hojas finas + bolitas de cristal + mono) ---------- */
+  function coronaSVG() {
+    var rnd = semilla(5), s = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" style="width:100%;height:100%">', i, k, a, x, y;
+    var verdes = ['#0c3d28', '#14573a', '#1d6e48', '#2b8657', '#3a9a66'];
+    for (i = 0; i < 64; i++) {
+      a = i * 5.625 * Math.PI / 180; x = 64 + 43 * Math.cos(a); y = 64 + 43 * Math.sin(a);
+      for (k = 0; k < 7; k++) {
+        var aa = a + Math.PI / 2 + (rnd() - .5) * 1.7, l = 9 + rnd() * 7, ox = x + (rnd() - .5) * 8, oy = y + (rnd() - .5) * 8;
+        s += '<line x1="' + f1(ox) + '" y1="' + f1(oy) + '" x2="' + f1(ox + Math.cos(aa) * l) + '" y2="' + f1(oy + Math.sin(aa) * l) + '" stroke="' + verdes[Math.floor(rnd() * 5)] + '" stroke-width="1.3" stroke-linecap="round"/>';
+      }
+    }
+    var pos = [[-52, 'vino', 4.6], [-12, 'oro', 4.2], [30, 'vino', 4.4], [150, 'oro', 4.4], [198, 'vino', 4.2], [236, 'oro', 4.4], [262, 'perla', 3.8]];
+    for (i = 0; i < pos.length; i++) { a = pos[i][0] * Math.PI / 180; s += bola(f1(64 + 45 * Math.cos(a)), f1(64 + 45 * Math.sin(a)), pos[i][2], pos[i][1]); }
+    [[110, 0], [172, 0], [300, 0]].forEach(function (p) {
+      var aa = p[0] * Math.PI / 180, bx = 64 + 45 * Math.cos(aa), by = 64 + 45 * Math.sin(aa);
+      s += '<circle cx="' + f1(bx - 2.6) + '" cy="' + f1(by) + '" r="2.7" fill="#c0132e"/><circle cx="' + f1(bx + 2.6) + '" cy="' + f1(by + 1) + '" r="2.7" fill="#d41f3a"/><circle cx="' + f1(bx) + '" cy="' + f1(by - 3) + '" r="2.7" fill="#a80f28"/>';
+    });
+    s += '<path d="M64 106 L55 124 L61 120 L64 125 Z" fill="#7a0a21"/><path d="M64 106 L73 124 L67 120 L64 125 Z" fill="#8f0c26"/>' +
+      '<path d="M64 106 C52 96 40 100 42 107 C44 114 58 111 64 106Z" fill="#b3122f" stroke="#5e0618" stroke-width=".7"/>' +
+      '<path d="M64 106 C76 96 88 100 86 107 C84 114 70 111 64 106Z" fill="#b3122f" stroke="#5e0618" stroke-width=".7"/>' +
+      '<path d="M60 105 C52 101 46 103 47 106" stroke="rgba(255,150,160,.55)" stroke-width="1.2" fill="none"/>' +
+      '<circle cx="64" cy="106.5" r="4" fill="url(#nvg-oro)"/>';
+    return s + '</svg>';
+  }
+
+  /* ---------- pino realista: ramas caidas con agujas, nieve en clumps, luz de luna por la derecha ---------- */
+  function pino(x, base, h, rnd, alpha, o) {
+    var S = Math.max(.5, h / 130), top = base - h, s = '<g opacity="' + alpha + '"' + (o.blur ? ' filter="url(#nvf-blur)"' : '') + '>';
+    var oscuro = ['#04170f', '#072a1b', '#0b3a26', '#0f4a31'], claro = ['#0f4a31', '#17603f', '#23794f', '#3a9467'];
+    var filas = o.det ? 12 : 8, r, side, b, k, u, q;
+    s += '<rect x="' + f1(x - h * .026) + '" y="' + f1(base - h * .12) + '" width="' + f1(h * .052) + '" height="' + f1(h * .14) + '" fill="#241609"/>';
+    s += '<polygon points="' + x + ',' + f1(top) + ' ' + f1(x + h * .15) + ',' + f1(base - h * .05) + ' ' + f1(x - h * .15) + ',' + f1(base - h * .05) + '" fill="#04170f"/>';
+    var guir = [];
+    for (r = 0; r < filas; r++) {
+      var t = r / (filas - 1), y = top + h * (.05 + .80 * t), Lr = h * (.045 + .19 * t);
+      for (side = -1; side <= 1; side += 2) {
+        for (b = 0; b < (o.det ? 2 : 1); b++) {
+          var L = Lr * (b ? .72 : 1) * (.88 + rnd() * .24), yy = y + b * h * .028 + (rnd() - .5) * h * .012;
+          var drp = L * (.40 + rnd() * .16), qx = x + side * L * .55, qy = yy + drp * .12, ex = x + side * L, ey = yy + drp;
+          s += '<path d="M' + x + ' ' + f1(yy) + ' Q' + f1(qx) + ' ' + f1(qy) + ' ' + f1(ex) + ' ' + f1(ey) + '" stroke="' + (side > 0 ? '#0b3a26' : '#05200f') + '" stroke-width="' + f1(3.4 * S) + '" fill="none" stroke-linecap="round"/>';
+          var n = Math.max(6, Math.round(L / ((o.det ? 2.0 : 3.2) * S)));
+          for (k = 1; k <= n; k++) {
+            u = k / n;
+            var px = (1 - u) * (1 - u) * x + 2 * u * (1 - u) * qx + u * u * ex, py = (1 - u) * (1 - u) * yy + 2 * u * (1 - u) * qy + u * u * ey;
+            var a0 = Math.atan2(2 * (1 - u) * (qy - yy) + 2 * u * (ey - qy), side * (2 * (1 - u) * Math.abs(qx - x) + 2 * u * Math.abs(ex - qx)));
+            var base0 = side > 0 ? a0 : Math.PI - a0, nl = (6.5 + 6 * t) * S * (1 - .35 * u) * (.8 + rnd() * .5);
+            for (q = -1; q <= 1; q += 2) {
+              var aa = base0 + (side > 0 ? 1 : -1) * (q * (.7 + rnd() * .35) + .35);
+              var pal = side > 0 ? (rnd() < .65 ? claro : oscuro) : (rnd() < .75 ? oscuro : claro);
+              s += '<line x1="' + f1(px) + '" y1="' + f1(py) + '" x2="' + f1(px + Math.cos(aa) * nl) + '" y2="' + f1(py + Math.sin(aa) * nl) + '" stroke="' + pal[Math.floor(rnd() * 4)] + '" stroke-width="' + f1(Math.max(.6, .95 * S)) + '" stroke-linecap="round"/>';
+            }
+          }
+          if (o.nieve && rnd() > .3) {
+            var sw = (2.2 + rnd() * 1.8) * S * (1 - .25 * t);
+            s += '<path d="M' + f1(x + side * L * .12) + ' ' + f1(yy - 1.6 * S) + ' Q' + f1(qx) + ' ' + f1(qy - 2.2 * S) + ' ' + f1(ex) + ' ' + f1(ey - 1.8 * S) + '" stroke="#f4f8ff" stroke-width="' + f1(sw) + '" stroke-linecap="round" fill="none" stroke-dasharray="' + f1(L * (.18 + rnd() * .22)) + ' ' + f1(L * (.05 + rnd() * .12)) + '" opacity=".92"/>';
+            s += '<ellipse cx="' + f1(ex) + '" cy="' + f1(ey - .6 * S) + '" rx="' + f1((1.6 + rnd() * 1.6) * S) + '" ry="' + f1(1.2 * S) + '" fill="#fff" opacity=".9"/>';
+          }
+        }
+      }
+      if (r === 3 || r === 6 || r === 9) guir.push({ y: y + h * .02, L: Lr * 1.0 });
+    }
+    if (o.luces) {
+      var cols = ['#ffd98a', '#fff0cf', '#ffb15a'], gi, p;
+      for (gi = 0; gi < guir.length; gi++) {
+        var gy = guir[gi].y, gw = guir[gi].L * .92, sag = 9 * S, pts = 8;
+        s += '<path d="M' + f1(x - gw) + ' ' + f1(gy) + ' Q' + x + ' ' + f1(gy + sag * 2) + ' ' + f1(x + gw) + ' ' + f1(gy) + '" stroke="#091a11" stroke-width="' + f1(.8 * S) + '" fill="none"/>';
+        for (p = 0; p <= pts; p++) {
+          var uu = p / pts, lx = x - gw + 2 * gw * uu, ly = gy + 2 * uu * (1 - uu) * sag * 2 + 1.5 * S, cc = cols[(p + gi) % 3];
+          s += '<circle cx="' + f1(lx) + '" cy="' + f1(ly) + '" r="' + f1(7 * S) + '" fill="url(#nvg-halo)"/><circle cx="' + f1(lx) + '" cy="' + f1(ly) + '" r="' + f1(1.9 * S) + '" fill="' + cc + '"/><circle cx="' + f1(lx - .4 * S) + '" cy="' + f1(ly - .4 * S) + '" r="' + f1(.7 * S) + '" fill="#fff"/>';
+        }
+      }
+    }
+    s += '<circle cx="' + x + '" cy="' + f1(top) + '" r="' + f1(h * .09) + '" fill="url(#nvg-halo)"/>';
+    s += '<polygon points="' + x + ',' + f1(top - h * .05) + ' ' + f1(x + h * .014) + ',' + f1(top - h * .008) + ' ' + f1(x + h * .05) + ',' + f1(top - h * .005) + ' ' + f1(x + h * .021) + ',' + f1(top + h * .018) + ' ' + f1(x + h * .032) + ',' + f1(top + h * .06) + ' ' + x + ',' + f1(top + h * .036) + ' ' + f1(x - h * .032) + ',' + f1(top + h * .06) + ' ' + f1(x - h * .021) + ',' + f1(top + h * .018) + ' ' + f1(x - h * .05) + ',' + f1(top - h * .005) + ' ' + f1(x - h * .014) + ',' + f1(top - h * .008) + '" fill="#ffe29a"/>';
+    return s + '</g>';
+  }
+  function paisajeSVG(alto, escala, semi, nTraseros, nFrente) {
+    var W = 1440, rnd = semilla(semi), x, p1 = '', p2 = '', p3 = '', s, i, px;
+    function y1f(x) { return alto * .50 - 30 * Math.sin(x / 300 + .6) - 10 * Math.sin(x / 110); }
+    function y2f(x) { return alto * .67 - 26 * Math.sin(x / 240 + 2) - 8 * Math.sin(x / 85 + 1); }
+    function y3f(x) { return alto * .87 - 16 * Math.sin(x / 190 + 4) - 6 * Math.sin(x / 70); }
+    for (x = 0; x <= W; x += 24) { p1 += (x ? 'L' : 'M') + x + ' ' + f1(y1f(x)); p2 += (x ? 'L' : 'M') + x + ' ' + f1(y2f(x)); p3 += (x ? 'L' : 'M') + x + ' ' + f1(y3f(x)); }
+    s = '<svg viewBox="0 0 ' + W + ' ' + alto + '" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg">';
+    s += '<path class="nv-h1" d="' + p1 + 'L' + W + ' ' + alto + 'L0 ' + alto + 'Z"/>';
+    for (i = 0; i < nTraseros; i++) { px = 30 + i * (W / nTraseros) + rnd() * 40; s += pino(px, y1f(px) + 8, (alto * .32 + rnd() * alto * .10) * escala, rnd, .55, { nieve: true, blur: true, det: false }); }
+    s += '<rect x="0" y="' + f1(alto * .35) + '" width="' + W + '" height="' + f1(alto * .4) + '" fill="url(#nvg-bruma)"/>';
+    s += '<path class="nv-h2" d="' + p2 + 'L' + W + ' ' + alto + 'L0 ' + alto + 'Z"/>';
+    for (i = 0; i < nFrente; i++) { px = 50 + i * (W / nFrente) + rnd() * 60; s += pino(px, y2f(px) + 10, (alto * .42 + rnd() * alto * .12) * escala, rnd, .98, { nieve: true, luces: true, det: true }); }
+    s += '<path class="nv-h3" d="' + p3 + 'L' + W + ' ' + alto + 'L0 ' + alto + 'Z"/>';
+    for (i = 0; i < 70; i++) { px = rnd() * W; s += '<circle cx="' + f1(px) + '" cy="' + f1(y3f(px) + 4 + rnd() * (alto - y3f(px) - 6)) + '" r="' + f1(.6 + rnd() * .9) + '" fill="#fff" opacity="' + f1(.4 + rnd() * .5) + '"/>'; }
+    return s + '</svg>';
+  }
+
+  /* ---------- luces ---------- */
+  function lucesHTML(ancho) {
+    var seg = 100, n = Math.ceil(ancho / seg) + 1, prof = 17, d = '', focos = '', k, j, x0, t, fx, fy, c = 0;
+    var BULBO = ['b1', 'b2', 'b3'];
+    for (k = 0; k < n; k++) {
+      x0 = k * seg;
+      d += 'M' + x0 + ' 1 Q' + (x0 + seg / 2) + ' ' + (prof * 2) + ' ' + (x0 + seg) + ' 1 ';
+      for (j = 1; j <= 3; j++) {
+        t = j / 4; fx = x0 + seg * t; fy = 2 * t * (1 - t) * prof * 2;
+        var bg = BULBO[c % 3];
+        focos += '<span class="nav-foco c' + ((c++ % 3) + 1) + '" style="left:' + f1(fx) + 'px;top:' + f1(fy - 1) + 'px">' +
+          '<svg width="10" height="19" viewBox="0 0 10 19"><rect x="2.3" y="0" width="5.4" height="6" rx="1" fill="url(#nvg-sock)"/>' +
+          '<path d="M2.4 2.2h5.2M2.4 4h5.2" stroke="rgba(0,0,0,.45)" stroke-width=".5"/>' +
+          '<path d="M5 5.6C9.8 8.6 9.6 14.6 5 18.6 .4 14.6 .2 8.6 5 5.6Z" fill="url(#nvg-' + bg + ')"/>' +
+          '<path d="M2.7 9.4C3 11.4 3.6 12.6 4.2 13.4" stroke="rgba(255,255,255,.75)" stroke-width=".9" fill="none" stroke-linecap="round"/>' +
+          '<path d="M5 8.4v4.4" stroke="rgba(255,255,255,.9)" stroke-width=".6"/></svg></span>';
+      }
+    }
+    return '<svg viewBox="0 0 ' + (n * seg) + ' 38" preserveAspectRatio="none"><path class="cab" d="' + d + '"/><path class="br" d="' + d + '"/></svg>' + focos;
+  }
+  function adorno(R, L, g) {
+    var w = 2 * R + 10, cx = w / 2, cy = L + 8 + R;
+    return '<div class="orn" style="left:0;animation-duration:' + f1(alea(4, 7)) + 's;animation-delay:-' + f1(alea(0, 6)) + 's">' +
+      '<svg width="' + w + '" height="' + f1(cy + R + 4) + '" viewBox="0 0 ' + w + ' ' + f1(cy + R + 4) + '">' +
+      '<line x1="' + cx + '" y1="0" x2="' + cx + '" y2="' + (L - R * .2) + '" stroke="rgba(235,200,120,.85)" stroke-width="1"/>' +
+      bola(cx, cy, R, g) + '</svg></div>';
+  }
+  function colgantes(cont, ancho, bordes) {
+    if (!cont) return;
+    var gs = ['oro', 'vino', 'perla', 'esm', 'oro', 'hielo', 'vino', 'plata'], html = '', i, n, x, L, Rr, g, mid;
+    if (bordes) {
+      var pos = [16, 52, ancho - 52, ancho - 16];
+      for (i = 0; i < pos.length; i++) { Rr = 9 + (i % 2) * 3; L = 14 + (i % 2) * 40 + i * 4; g = gs[(i * 2) % gs.length];
+        html += adorno(Rr, L, g).replace('left:0', 'left:' + (pos[i] - Rr - 5) + 'px'); }
+    } else {
+      n = Math.max(5, Math.min(12, Math.round(ancho / 125)));
+      for (i = 0; i < n; i++) {
+        x = ancho * (i + .5) / n + alea(-14, 14);
+        mid = Math.abs(x - ancho / 2) < 250;
+        Rr = alea(12, 21); L = mid ? alea(16, 40) : alea(30, 170); g = gs[i % gs.length];
+        html += adorno(Rr, L, g).replace('left:0', 'left:' + (x - Rr - 5).toFixed(0) + 'px');
+      }
+    }
+    cont.innerHTML = html;
+  }
+
+  /* ---------- nieve con profundidad (lejos nitida, cerca grande y desenfocada) ---------- */
+  var cv = null, cx = null, copos = [], raf = 0, W = 0, H = 0;
+  function medidas() {
+    if (!cv) return;
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = window.innerWidth; H = window.innerHeight;
+    cv.width = W * dpr; cv.height = H * dpr; cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    var n = Math.max(40, Math.min(120, Math.round(W / 12)));
+    while (copos.length < n) copos.push(nuevoCopo(true));
+    copos.length = n;
+  }
+  function nuevoCopo(alAzar) {
+    var z = Math.random();   // 0 lejos, 1 cerca
+    var cerca = z > .88;
+    return { x: alea(0, W || 1000), y: alAzar ? alea(0, H || 700) : -12, z: z,
+             r: cerca ? alea(4, 6.5) : (z > .5 ? alea(1.8, 3.2) : alea(.8, 1.7)),
+             vy: cerca ? alea(1.6, 2.4) : .35 + z * 1.1, fase: alea(0, 6.28), amp: alea(.15, .6) + z * .4,
+             a: cerca ? .35 : .5 + z * .45, blur: cerca ? 9 : (z > .5 ? 3 : 0) };
+  }
+  function cuadro(ms) {
+    cx.clearRect(0, 0, W, H);
+    var oscuro = document.documentElement.getAttribute('data-tema') === 'oscuro';
+    cx.shadowColor = oscuro ? 'rgba(255,255,255,.85)' : 'rgba(0,51,102,.5)';
+    for (var i = 0; i < copos.length; i++) {
+      var c = copos[i];
+      c.y += c.vy; c.x += Math.sin(ms / 1100 + c.fase) * c.amp;
+      if (c.y > H + 10) { copos[i] = nuevoCopo(false); copos[i].x = alea(0, W); continue; }
+      if (c.x > W + 10) c.x = -10; else if (c.x < -10) c.x = W + 10;
+      cx.shadowBlur = c.blur; cx.globalAlpha = c.a; cx.fillStyle = '#ffffff';
+      cx.beginPath(); cx.arc(c.x, c.y, c.r, 0, 6.2832); cx.fill();
+    }
+    cx.globalAlpha = 1; raf = requestAnimationFrame(cuadro);
+  }
+  function nieveOn() {
+    if (reducido) return;
+    if (!cv) { cv = document.createElement('canvas'); cv.id = 'nav-nieve'; cx = cv.getContext('2d'); document.body.appendChild(cv); }
+    medidas(); if (!raf) raf = requestAnimationFrame(cuadro);
+  }
+  function nieveOff() {
+    if (raf) { cancelAnimationFrame(raf); raf = 0; }
+    if (cv && cv.parentNode) cv.parentNode.removeChild(cv);
+    cv = null; cx = null; copos = [];
+  }
+  document.addEventListener('visibilitychange', function () {
+    if (!cv) return;
+    if (document.hidden) { cancelAnimationFrame(raf); raf = 0; } else if (!raf) raf = requestAnimationFrame(cuadro);
+  });
+
+  /* ---------- montaje ---------- */
+  function deco(tag, cls, html, padre, antes) {
+    var e = document.createElement(tag);
+    e.className = 'nav-deco ' + cls; e.innerHTML = html || '';
+    if (antes) padre.insertBefore(e, antes); else padre.appendChild(e);
+    return e;
+  }
+  var montado = false, R = {};
+  function montar() {
+    if (montado) return; montado = true; defs();
+    var login = $('login'), dash = $('dash'), header = document.querySelector('#dash header'), i, e, t;
+    if (login) {
+      var logo = login.querySelector('.marca .logo'), marca = login.querySelector('.marca');
+      if (logo) { e = document.createElement('div'); e.className = 'nav-deco nav-corona'; e.innerHTML = coronaSVG(); logo.insertBefore(e, logo.firstChild); }
+      if (marca) deco('div', 'nav-felicitacion', '<small>&#10022;</small>Feliz Navidad<small>&#10022;</small>', marca);
+      deco('div', 'nav-luna', '', login);
+      for (i = 0; i < 52; i++) {
+        e = deco('div', 'nav-estrella', '', login); t = alea(1, 2.4);
+        e.style.cssText = 'width:' + f1(t) + 'px;height:' + f1(t) + 'px;left:' + f1(alea(1, 99)) + '%;top:' + f1(alea(1, 58)) + '%;animation-delay:-' + f1(alea(0, 4)) + 's;animation-duration:' + f1(alea(2.5, 6)) + 's';
+      }
+      var bc = ['255,214,130', '255,170,90', '255,120,130', '150,220,190', '255,245,215'];
+      for (i = 0; i < 26; i++) {
+        t = alea(16, 78); var cc = bc[i % 5], bl = alea(1.2, 5);
+        e = deco('div', 'nav-bokeh', '', login);
+        e.style.cssText = 'width:' + f1(t) + 'px;height:' + f1(t) + 'px;left:' + f1(alea(0, 96)) + '%;top:' + f1(alea(6, 78)) + '%;filter:blur(' + f1(bl) + 'px);' +
+          'background:radial-gradient(circle,rgba(' + cc + ',.20) 0,rgba(' + cc + ',.34) 62%,rgba(' + cc + ',.55) 78%,transparent 80%);animation-delay:-' + f1(alea(0, 9)) + 's;animation-duration:' + f1(alea(6, 12)) + 's';
+      }
+      R.pLogin = deco('div', 'nav-paisaje', '', login);
+      R.lLogin = deco('div', 'nav-luces', '', login);
+      R.cLogin = deco('div', 'nav-cuelgan', '', login);
+      deco('div', 'nav-vina', '', login); deco('div', 'nav-grano', '', login);
+      t = document.createElement('button'); t.type = 'button'; t.id = 'nav-toggle-login'; t.innerHTML = '&#127876;';
+      t.title = 'Quitar o poner la decoracion navidena'; t.onclick = alternar; login.appendChild(t);
+    }
+    if (header) {
+      var bt = document.createElement('button');
+      bt.type = 'button'; bt.id = 'btn-navidad'; bt.className = 'b-ghost'; bt.innerHTML = '&#127876;';
+      bt.title = 'Quitar o poner la decoracion navidena'; bt.onclick = alternar;
+      var ref = $('btn-tema'); if (ref) header.insertBefore(bt, ref); else header.appendChild(bt);
+      R.lDash = deco('div', 'nav-luces', '', header);
+      R.cDash = deco('div', 'nav-cuelgan', '', header);
+    }
+    var main = document.querySelector('#dash main');
+    if (main) deco('div', 'nav-banner', '<i></i><span><b>&#10022;</b>Feliz Navidad y pr&oacute;spero A&ntilde;o Nuevo<b>&#10022;</b></span><i></i>', main, main.firstChild);
+    if (dash) { R.pDash = deco('div', '', '', dash); R.pDash.id = 'nav-paisaje-dash'; }
+  }
+  function pintar() {
+    var w = Math.max(window.innerWidth, 320);
+    if (R.pLogin) R.pLogin.innerHTML = paisajeSVG(300, 1, 11, 10, 6);
+    if (R.pDash) R.pDash.innerHTML = paisajeSVG(210, .8, 5, 8, 5);
+    if (R.lLogin) R.lLogin.innerHTML = lucesHTML(w);
+    if (R.lDash) R.lDash.innerHTML = lucesHTML(w);
+    colgantes(R.cLogin, w, false);
+    colgantes(R.cDash, w, true);
+  }
+  function aplicar() {
+    var on = activo();
+    if (on) { montar(); pintar(); }
+    document.body.classList.toggle('navidad', on);
+    if (on) nieveOn(); else nieveOff();
+    [$('btn-navidad'), $('nav-toggle-login')].forEach(function (b) { if (b) b.style.opacity = on ? '1' : '.55'; });
+  }
+  function alternar() { guardar(!activo()); aplicar(); }
+
+  var tmr = 0;
+  window.addEventListener('resize', function () {
+    clearTimeout(tmr);
+    tmr = setTimeout(function () { if (!activo()) return; pintar(); medidas(); }, 250);
+  });
+  function arrancar() { aplicar(); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', arrancar); else arrancar();
+})();
+</script>
+<!-- NAVIDAD-FIN -->
+
 </body>
 </html>
