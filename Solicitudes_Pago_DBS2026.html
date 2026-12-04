@@ -286,6 +286,9 @@ tfoot td{background:var(--cielo);font-weight:800;color:var(--azul)}
   .diapo,.diapo *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
 
+@page{size:landscape;margin:8mm}
+.solo-imprimir{display:none;padding:10px 18px;font-weight:700;color:var(--azul);font-size:13px}
+@media print{.solo-imprimir{display:block}}
 @media print{header,nav,.filtros,.panel-cab .der,.acciones-td,#login{display:none!important}main{padding:0}.panel{box-shadow:none;border:1px solid #ccc}}
 </style>
 </head>
@@ -354,6 +357,7 @@ tfoot td{background:var(--cielo);font-weight:800;color:var(--azul)}
             <option value="clausulas">Pago de Cláusulas</option>
             <option value="todo-informe">⭐ Consolidado — todas las cláusulas (incluye C.40 y C.55)</option>
             <option value="cl-informe">Cláusulas — General, por cláusula o por mes (pagado / pendiente)</option>
+            <option value="guu-informe">🔢 GA / UE / UA — por letra y número (todas las cláusulas)</option>
             <option value="r55">Reembolsos C.55</option>
             <option value="r55-informe">Reembolsos C.55 — General, por beneficiario, tipo o mes (pagado / pendiente)</option>
             <option value="r40">Reembolsos C.40</option>
@@ -498,6 +502,30 @@ let sesion = null;
 /* ============================================================
    CONFIGURACIÓN DE HOJAS
    ============================================================ */
+const UNIDADES = ['GA','UE','UA'];
+/* GA / UE / UA se guardan juntos en la columna 'ndoc' del Sheet como "9|70|9008",
+   así no hace falta tocar el servidor. Los valores viejos (N° de documento) se ignoran. */
+function desempacarGUU(x){
+  const raw = String(x.ndoc??'');
+  const p = raw.includes('|') ? raw.split('|') : [];
+  x.ga = (p[0]||'').trim(); x.ue = (p[1]||'').trim(); x.ua = (p[2]||'').trim();
+}
+/* Filtro GA/UE/UA: letra (opcional) + número (opcional). Ej.: GA + 9, o solo 70 en cualquiera */
+function pasaGUU(r, letra, num){
+  num = String(num||'').trim();
+  if(!letra && !num) return true;
+  const ks = letra ? [letra.toLowerCase()] : ['ga','ue','ua'];
+  return ks.some(k=>{
+    const v = String(r[k]??'').trim();
+    if(!v) return false;
+    if(!num) return true;
+    return v===num || (!isNaN(+v) && !isNaN(+num) && +v===+num);
+  });
+}
+function empacarGUU(x){
+  const v = [x.ga,x.ue,x.ua].map(t=>String(t??'').trim().replace(/\|/g,''));
+  return v.some(t=>t) ? v.join('|') : '';
+}
 const HOJAS = {
   clausulas: {
     titulo:'Pago de Cláusulas',
@@ -510,7 +538,9 @@ const HOJAS = {
       {k:'nben', et:'N° Beneficiarios', etc:'Ben.', tipo:'number'},
       {k:'escaneado', et:'Escaneado', tipo:'select', ops:['ESCANEADO','PENDIENTE']},
       {k:'realizado', et:'Realizado por', tipo:'text'},
-      {k:'ndoc', et:'N° Documento', etc:'N° Doc.', tipo:'text'}
+      {k:'ga', et:'GA', etc:'GA', tipo:'text'},
+      {k:'ue', et:'UE', etc:'UE', tipo:'text'},
+      {k:'ua', et:'UA', etc:'UA', tipo:'text'}
     ],
     agrupador:'clausula', agrupadorEt:'cláusula'
   },
@@ -525,7 +555,9 @@ const HOJAS = {
       {k:'nben', et:'N° Beneficiarios', etc:'Ben.', tipo:'number'},
       {k:'escaneado', et:'Escaneado', tipo:'select', ops:['ESCANEADO','PENDIENTE']},
       {k:'realizado', et:'Realizado por', tipo:'text'},
-      {k:'ndoc', et:'N° Documento', etc:'N° Doc.', tipo:'text'}
+      {k:'ga', et:'GA', etc:'GA', tipo:'text'},
+      {k:'ue', et:'UE', etc:'UE', tipo:'text'},
+      {k:'ua', et:'UA', etc:'UA', tipo:'text'}
     ],
     agrupador:'tipo', agrupadorEt:'tipo de pago'
   },
@@ -540,7 +572,9 @@ const HOJAS = {
       {k:'nben', et:'N° Beneficiarios', etc:'Ben.', tipo:'number'},
       {k:'escaneado', et:'Escaneado', tipo:'select', ops:['ESCANEADO','PENDIENTE']},
       {k:'realizado', et:'Realizado por', tipo:'text'},
-      {k:'ndoc', et:'N° Documento', etc:'N° Doc.', tipo:'text'}
+      {k:'ga', et:'GA', etc:'GA', tipo:'text'},
+      {k:'ue', et:'UE', etc:'UE', tipo:'text'},
+      {k:'ua', et:'UA', etc:'UA', tipo:'text'}
     ],
     agrupador:'favor', agrupadorEt:'área'
   }
@@ -634,7 +668,8 @@ async function cargarDatos(){
   cargando = true; renderTodo();
   try{
     const r = await api('listar', {});
-    if(r.ok){ DATOS = { clausulas:[], r55:[], r40:[], ...(r.datos||{}) }; }
+    if(r.ok){ DATOS = { clausulas:[], r55:[], r40:[], ...(r.datos||{}) };
+      Object.keys(DATOS).forEach(h=>(DATOS[h]||[]).forEach(desempacarGUU)); }
     else toast('Error al cargar datos: '+(r.error||''));
   }catch(err){ toast('No se pudieron cargar los datos del servidor.'); }
   cargando = false; renderTodo();
@@ -701,7 +736,7 @@ function ir(v){
 /* ============================================================
    RENDER DE HOJAS
    ============================================================ */
-const filtros = {clausulas:{q:'',estado:'',mes:'',favor:''}, r55:{q:'',estado:'',mes:'',favor:''}, r40:{q:'',estado:'',mes:'',favor:''}};
+const filtros = {clausulas:{q:'',estado:'',mes:'',favor:'',unidad:'',unum:''}, r55:{q:'',estado:'',mes:'',favor:'',unidad:'',unum:''}, r40:{q:'',estado:'',mes:'',favor:'',unidad:'',unum:''}};
 
 /* Lista de beneficiarios únicos de la hoja, ordenada alfabéticamente */
 function beneficiariosDe(hoja){
@@ -727,11 +762,13 @@ function refrescarSelectFavor(hoja){
 }
 
 function limpiarFiltros(hoja){
-  filtros[hoja] = {q:'',estado:'',mes:'',favor:''};
+  filtros[hoja] = {q:'',estado:'',mes:'',favor:'',unidad:'',unum:''};
   const q = document.getElementById('q-'+hoja);           if(q) q.value = '';
   const e = document.getElementById('estado-'+hoja);      if(e) e.value = '';
   const m = document.getElementById('mes-'+hoja);         if(m) m.value = '';
   const b = document.getElementById('favor-'+hoja);       if(b) b.value = '';
+  const un = document.getElementById('unidad-'+hoja);     if(un) un.value = '';
+  const unn = document.getElementById('unum-'+hoja);      if(unn) unn.value = '';
   actualizarHoja(hoja);
 }
 
@@ -745,6 +782,7 @@ function filasVisibles(hoja){
       if(f.estado && est!==f.estado) return false;
       if(f.mes!=='' && mesDe(r)!==parseInt(f.mes)) return false;
       if(f.favor && !norm(r.favor).includes(norm(f.favor))) return false;
+      if(!pasaGUU(r, f.unidad, f.unum)) return false;
       if(f.q){
         const q=f.q.toLowerCase();
         if(!Object.values(r).some(v=>String(v??'').toLowerCase().includes(q))) return false;
@@ -766,9 +804,11 @@ function renderHoja(hoja){
       <h2>${cfg.titulo}</h2>
       <div class="der">
         ${puedeEditar()?`<button class="btn peq" onclick="abrirModalRegistro('${hoja}',-1)">＋ Agregar registro</button>`:''}
+        <button class="btn peq sec" onclick="window.print()">🖨️ Imprimir</button>
         <button class="btn peq sec" onclick="exportarCSV('${hoja}')">⬇ Exportar CSV</button>
       </div>
     </div>
+    <div class="solo-imprimir" id="imp-${hoja}"></div>
     <div class="filtros">
       <input type="search" id="q-${hoja}" placeholder="Buscar por memorándum, nombre, responsable…" value="${esc(f.q)}"
         oninput="filtros['${hoja}'].q=this.value; actualizarHoja('${hoja}')">
@@ -785,6 +825,13 @@ function renderHoja(hoja){
         placeholder="A favor de: escribe o elige…" value="${esc(f.favor)}"
         oninput="filtros['${hoja}'].favor=this.value; actualizarHoja('${hoja}')">
       <datalist id="dl-favor-${hoja}"></datalist>
+      <select id="unidad-${hoja}" onchange="filtros['${hoja}'].unidad=this.value; actualizarHoja('${hoja}')">
+        <option value="">GA / UE / UA: todos</option>
+        ${UNIDADES.map(u=>`<option value="${u}" ${f.unidad===u?'selected':''}>Solo con ${u}</option>`).join('')}
+      </select>
+      <input id="unum-${hoja}" type="text" inputmode="numeric" maxlength="4" placeholder="N° (ej. 9)" value="${esc(f.unum)}"
+        style="width:100px;text-align:center" title="Número dentro de GA / UE / UA"
+        oninput="this.value=this.value.replace(/\\D/g,''); filtros['${hoja}'].unum=this.value; actualizarHoja('${hoja}')">
       <button class="btn peq sec" onclick="limpiarFiltros('${hoja}')">✕ Limpiar filtros</button>
     </div>
     <div class="t-scroll">
@@ -792,7 +839,7 @@ function renderHoja(hoja){
         <thead><tr>
           <th>Memorándum</th><th>A favor de</th>
           ${otrasCols.map(c=>`<th>${c.etc||c.et}</th>`).join('')}
-          <th>Fecha</th><th>Valor</th><th>Escan.</th><th>Realizó</th><th style="width:1%">N° Doc.</th>
+          <th>Fecha</th><th>Valor</th><th>Escan.</th><th>Realizó</th>
           <th>Verif.</th><th>Aprob.</th><th>Firm.</th><th>Pag.</th>
           <th>Estado</th><th>Días</th><th>Acciones</th>
         </tr></thead>
@@ -817,6 +864,16 @@ function actualizarHoja(hoja){
   const totVal = vis.reduce((s,{r})=>s+(+r.valor||0),0);
   const totPag = vis.filter(({r})=>estadoDe(r)==='PAGADO').reduce((s,{r})=>s+(+r.valor||0),0);
 
+  const impEl = document.getElementById('imp-'+hoja);
+  if(impEl){
+    const partes = [cfg.titulo + ' 2026'];
+    if(f.unidad||f.unum) partes.push('Filtro: '+(f.unidad||'GA/UE/UA')+(f.unum?' = '+f.unum:' con dato'));
+    if(f.estado) partes.push('Estado: '+f.estado);
+    if(f.mes!=='') partes.push('Mes: '+MESES[+f.mes]);
+    if(f.favor) partes.push('A favor de: '+f.favor);
+    partes.push('Impreso el '+new Date().toLocaleDateString('es-HN'));
+    impEl.textContent = partes.join('  ·  ');
+  }
   document.getElementById('kpi-'+hoja).innerHTML = `
     <div class="kpi"><div class="et">Registros</div><div class="val">${vis.length}</div><div class="det">de ${datos.length} en total</div></div>
     <div class="kpi"><div class="et">Monto total</div><div class="val">${L(totVal)}</div></div>
@@ -837,7 +894,6 @@ function actualizarHoja(hoja){
       <td class="num">${L(r.valor)}</td>
       <td style="font-size:10.5px">${esc(r.escaneado)}</td>
       <td class="envuelve" style="max-width:105px">${esc(r.realizado)}</td>
-      <td class="num" style="width:1%;white-space:nowrap">${est==='PAGADO'?'':esc(r.ndoc)}</td>
       ${CHECKS.map(c=>`<td><span class="check ${esSI(r[c])?'si':'no'}">${esSI(r[c])?'✔':'—'}</span></td>`).join('')}
       <td><span class="pill ${critico?'critico':est.toLowerCase()}">${est}${critico?' ⚠':''}</span></td>
       ${celdaDias}
@@ -868,6 +924,7 @@ function statsHoja(hoja){
 function renderInforme(){
   const hoja = document.getElementById('inf-hoja').value;
   if(hoja==='seguimiento'){ renderSeguimiento(); return; }
+  if(hoja==='guu-informe'){ renderInformeGUU(); return; }
   if(INF_AGR[hoja]){ renderInformeAgrupado(hoja); return; }
   const cfg = HOJAS[hoja], d = DATOS[hoja];
   const s = statsHoja(hoja);
@@ -981,7 +1038,7 @@ const INF_AGR = {
 const infSel = {};   // selección por informe: {grupo, estado, agr}
 const INF_EST_ET = {'':'Pagado y pendiente', 'PAGADO':'Solo lo pagado', 'PENDIENTE':'Solo lo pendiente'};
 
-function selInf(id){ return infSel[id] = infSel[id] || {grupo:'', estado:'', agr:0}; }
+function selInf(id){ return infSel[id] = infSel[id] || {grupo:'', estado:'', agr:0, uni:'', unum:''}; }
 function grupoCfg(id){ const c=INF_AGR[id], s=selInf(id); return c.grupos[s.agr]||c.grupos[0]; }
 /* Valor del grupo de un registro (sin espacios dobles; mayúsculas no separan grupos) */
 function grupoTxt(r, g){
@@ -1037,7 +1094,7 @@ function datosInf(id){
 function filasInf(id){
   const c = INF_AGR[id], s = selInf(id), g = grupoCfg(id);
   return datosInf(id)
-    .filter(r=>(!s.grupo || grupoClave(r,g)===s.grupo) && (!s.estado || estadoDe(r)===s.estado))
+    .filter(r=>(!s.grupo || grupoClave(r,g)===s.grupo) && (!s.estado || estadoDe(r)===s.estado) && pasaGUU(r, s.uni, s.unum))
     .sort((a,b)=>fechaOrden(a).localeCompare(fechaOrden(b)));
 }
 function resumenFilas(filas){
@@ -1054,6 +1111,7 @@ function colsDetalle(id){
   const cols = [{k:'memo', et:'Memorándum', cls:'envuelve', st:'min-width:110px'}];
   if(g.k!=='favor') cols.push({k:'favor', et:'A favor de', cls:'envuelve', st:'min-width:180px'});
   if(c.hoja==='clausulas' && g.k!=='clausula') cols.push({k:'clausula', et:'Cláusula', cls:'num', st:''});
+  cols.push({k:'ga', et:'GA', cls:'num', st:''},{k:'ue', et:'UE', cls:'num', st:''},{k:'ua', et:'UA', cls:'num', st:''});
   if(c.fuentes) cols.push({k:'detalle', et:'Tipo / Enviado a', cls:'envuelve', st:'max-width:140px'});
   if(c.hoja==='r55' && g.k!=='tipo') cols.push({k:'tipo', et:'Tipo', cls:'', st:''});
   if(c.hoja==='r40' && g.k!=='enviado') cols.push({k:'enviado', et:'Enviado a', cls:'envuelve', st:'min-width:120px'});
@@ -1090,6 +1148,13 @@ function renderInformeAgrupado(id){
       <select onchange="selInf('${id}').estado=this.value; renderInformeAgrupado('${id}')">
         ${Object.entries(INF_EST_ET).map(([v,tx])=>`<option value="${v}" ${s.estado===v?'selected':''}>${tx}</option>`).join('')}
       </select>
+      <label class="et-f">GA / UE / UA:</label>
+      <select onchange="selInf('${id}').uni=this.value; renderInformeAgrupado('${id}')">
+        <option value="">Todos</option>
+        ${UNIDADES.map(u=>`<option value="${u}" ${s.uni===u?'selected':''}>Solo con ${u}</option>`).join('')}
+      </select>
+      <input type="text" inputmode="numeric" maxlength="4" placeholder="N° (ej. 9)" value="${esc(s.unum)}" style="width:100px;text-align:center"
+        title="Número dentro de GA / UE / UA (pulsa Enter)" onchange="selInf('${id}').unum=this.value.replace(/\\D/g,''); renderInformeAgrupado('${id}')">
       <button class="btn peq sec" onclick="window.print()">🖨️ Imprimir</button>
       <button class="btn peq sec" onclick="exportarInfCSV('${id}')">⬇ Exportar CSV</button>
     </div>
@@ -1196,12 +1261,137 @@ function renderInformeAgrupado(id){
   ${!s.grupo && nSec===0 && !cargando ? `<div class="panel"><div class="vacio">No hay solicitudes con este filtro.</div></div>`:''}`;
 }
 
+
+/* ============================================================
+   INFORME GA / UE / UA — por letra y número, todas las cláusulas
+   (Pago de Cláusulas + C.55 + C.40). Una sección por letra,
+   con los números agrupados; cada letra se imprime en su hoja.
+   ============================================================ */
+const infGUU = {letra:'', num:'', estado:'', cl:''};
+function guuGrupos(letra){
+  const k = letra.toLowerCase();
+  const base = datosInf('todo-informe').filter(r=>(!infGUU.estado || estadoDe(r)===infGUU.estado) && (!infGUU.cl || String(r.clausula??'').trim()===infGUU.cl) && pasaGUU(r, letra, infGUU.num));
+  const m = new Map();
+  base.forEach(r=>{ const v=String(r[k]).trim(); if(!m.has(v)) m.set(v,[]); m.get(v).push(r); });
+  return [...m].map(([num,filas])=>({num, filas:filas.sort((a,b)=>fechaOrden(a).localeCompare(fechaOrden(b)))}))
+    .sort((a,b)=>{ const x=+a.num, y=+b.num; if(!isNaN(x)&&!isNaN(y)) return x-y; if(!isNaN(x)) return -1; if(!isNaN(y)) return 1; return a.num.localeCompare(b.num); });
+}
+function renderInformeGUU(){
+  const s = infGUU, cont = document.getElementById('inf-contenido');
+  const ambos = !s.estado, verPag = s.estado!=='PENDIENTE', verPen = s.estado!=='PAGADO';
+  const letras = s.letra ? [s.letra] : UNIDADES;
+  const hoyTxt = new Date().toLocaleDateString('es-HN',{day:'2-digit',month:'2-digit',year:'numeric'});
+  const data = letras.map(l=>({l, grupos:guuGrupos(l)}));
+  const nCol = 8 + (ambos?1:0) + (verPag?1:0);
+
+  const clausulas = [...new Set(datosInf('todo-informe').map(r=>String(r.clausula??'').trim()).filter(Boolean))]
+    .sort((a,b)=>{ const x=+a, y=+b; return (!isNaN(x)&&!isNaN(y)) ? x-y : a.localeCompare(b); });
+  if(s.cl && !clausulas.includes(s.cl)) s.cl = '';
+  const controles = `
+  <div class="panel no-imprimir"><div class="filtros">
+    <label class="et-f">Cláusula:</label>
+    <select onchange="infGUU.cl=this.value; renderInformeGUU()">
+      <option value="">Todas las cláusulas</option>
+      ${clausulas.map(c=>`<option value="${esc(c)}" ${s.cl===c?'selected':''}>Cláusula ${esc(c)}</option>`).join('')}
+    </select>
+    <label class="et-f">Letra:</label>
+    <select onchange="infGUU.letra=this.value; renderInformeGUU()">
+      <option value="">General — GA, UE y UA</option>
+      ${UNIDADES.map(u=>`<option value="${u}" ${s.letra===u?'selected':''}>${u}</option>`).join('')}
+    </select>
+    <label class="et-f">N°:</label>
+    <input type="text" inputmode="numeric" maxlength="4" placeholder="todos" value="${esc(s.num)}" style="width:90px;text-align:center"
+      title="Un número en particular (pulsa Enter)" onchange="infGUU.num=this.value.replace(/\\D/g,''); renderInformeGUU()">
+    <label class="et-f">Mostrar:</label>
+    <select onchange="infGUU.estado=this.value; renderInformeGUU()">
+      ${Object.entries(INF_EST_ET).map(([v,tx])=>`<option value="${v}" ${s.estado===v?'selected':''}>${tx}</option>`).join('')}
+    </select>
+    <button class="btn peq sec" onclick="window.print()">🖨️ Imprimir</button>
+    <button class="btn peq sec" onclick="exportarGUUCSV()">⬇ Exportar CSV</button>
+  </div></div>`;
+
+  // Resumen: una fila por letra + número
+  let resFilas = '';
+  data.forEach(d=>{
+    const todas = [].concat(...d.grupos.map(g=>g.filas)), t = resumenFilas(todas);
+    d.grupos.forEach(g=>{
+      const y = resumenFilas(g.filas);
+      resFilas += `<tr><td><b>${d.l}</b></td><td class="num">${esc(g.num)}</td><td class="num">${y.n}</td>
+        ${verPag?`<td class="num">${y.nPag}</td><td class="num" style="color:var(--verde)">${L(y.mPag)}</td>`:''}
+        ${verPen?`<td class="num">${y.nPen}</td><td class="num" style="color:var(--ambar)">${L(y.mPen)}</td>`:''}
+        ${ambos?`<td class="num">${L(y.tot)}</td>`:''}</tr>`;
+    });
+    if(d.grupos.length) resFilas += `<tr style="background:var(--cielo);font-weight:800"><td colspan="2">TOTAL ${d.l}</td><td class="num">${t.n}</td>
+        ${verPag?`<td class="num">${t.nPag}</td><td class="num">${L(t.mPag)}</td>`:''}
+        ${verPen?`<td class="num">${t.nPen}</td><td class="num">${L(t.mPen)}</td>`:''}
+        ${ambos?`<td class="num">${L(t.tot)}</td>`:''}</tr>`;
+  });
+  const resumen = `
+  <div class="panel"><div class="panel-cab"><h2>Resumen por letra y número</h2></div>
+    <div class="t-scroll"><table>
+      <thead><tr><th>Letra</th><th>N°</th><th>Solicitudes</th>
+        ${verPag?'<th>N° pagadas</th><th>Monto pagado</th>':''}${verPen?'<th>N° pendientes</th><th>Monto pendiente</th>':''}${ambos?'<th>Monto total</th>':''}</tr></thead>
+      <tbody>${resFilas || '<tr><td colspan="9"><div class="vacio">Sin registros con ese filtro.</div></td></tr>'}</tbody>
+    </table></div>
+    <div class="pie-tabla">Un registro con números en varias letras aparece en cada una; no sumes los totales entre letras.</div>
+  </div>`;
+
+  // Detalle: una sección (hoja) por letra
+  const secciones = data.map(d=>{
+    if(!d.grupos.length) return '';
+    const todas = [].concat(...d.grupos.map(g=>g.filas)), t = resumenFilas(todas);
+    const cuerpo = d.grupos.map(g=>{
+      const y = resumenFilas(g.filas);
+      const filas = g.filas.map((r,i)=>{
+        const est = estadoDe(r), dias = diasDe(r), critico = est==='PENDIENTE' && dias!==null && dias>30;
+        return `<tr><td class="num" style="color:var(--gris)">${i+1}</td>
+          <td class="envuelve" style="min-width:110px">${esc(r.memo)}</td>
+          <td class="envuelve" style="min-width:180px">${esc(r.favor)}</td>
+          <td class="num">${esc(r.clausula)}</td>
+          <td>${esc(fechaISO(r.fecha)||r.fecha)}</td>
+          <td class="num">${L(r.valor)}</td>
+          ${ambos?`<td><span class="pill ${critico?'critico':est.toLowerCase()}">${est}${critico?' ⚠':''}</span></td>`:''}
+          ${verPag?`<td>${est==='PAGADO'?esc(fechaISO(r.fpago)||'—'):''}</td>`:''}
+          <td class="num ${critico?'dias-alerta':''}">${dias===null?'—':dias}</td>
+          <td class="envuelve" style="max-width:110px">${esc(r.realizado)}</td></tr>`;
+      }).join('');
+      return `<tr><td colspan="${nCol+1}" style="background:var(--cielo);color:var(--azul);font-weight:800">${d.l} ${esc(g.num)} — ${y.n} solicitud${y.n===1?'':'es'}</td></tr>
+        ${filas}
+        <tr style="font-weight:800"><td colspan="5" style="text-align:right">Subtotal ${d.l} ${esc(g.num)}</td><td class="num">${L(y.tot)}</td>
+          <td colspan="${nCol-5}" style="text-align:left">${ambos?`Pagado ${L(y.mPag)} · Pendiente ${L(y.mPen)}`:''}</td></tr>`;
+    }).join('');
+    return `<div class="panel salto-cl">
+      <div class="seg-banda cl"><span>${d.l}</span><span class="der">${INF_EST_ET[s.estado]} · ${t.n} solicitud${t.n===1?'':'es'} · ${L(t.tot)}</span></div>
+      <div class="t-scroll"><table>
+        <thead><tr><th>N°</th><th>Memorándum</th><th>A favor de</th><th>Cláus.</th><th>Fecha</th><th>Valor</th>
+          ${ambos?'<th>Estado</th>':''}${verPag?'<th>Fecha pago</th>':''}<th>Días</th><th>Realizó</th></tr></thead>
+        <tbody>${cuerpo}</tbody>
+      </table></div></div>`;
+  }).join('');
+
+  const titulo = (s.letra||'GA / UE / UA') + (s.num?' N° '+s.num:'') + (s.cl?' — Cláusula '+s.cl:'');
+  cont.innerHTML = `${controles}
+  <div class="inf-titulo"><h2>Informe por ${esc(titulo)} ${s.cl?'':'— todas las cláusulas'}</h2>
+    <div class="det">${INF_EST_ET[s.estado]} · ${s.cl?'Cláusula '+esc(s.cl):'Pago de Cláusulas + C.55 + C.40'} · Generado el ${hoyTxt}${sesion?' por '+esc(sesion.nombre):''}</div></div>
+  ${resumen}
+  ${secciones || (cargando?'<div class="vacio">⏳ Cargando datos…</div>':'')}`;
+}
+function exportarGUUCSV(){
+  const cab = ['Letra','N°','N° Memorándum','A favor de','Cláusula','Fecha elaboración','Valor (L)','Estado','Fecha de pago','Días','Realizado por'];
+  const filas = [];
+  (infGUU.letra?[infGUU.letra]:UNIDADES).forEach(l=>guuGrupos(l).forEach(g=>g.filas.forEach(r=>
+    filas.push([l,g.num,r.memo||'',r.favor||'',r.clausula||'',fechaISO(r.fecha)||r.fecha||'',+r.valor||0,estadoDe(r),fechaISO(r.fpago)||'',diasDe(r)??'',r.realizado||'']))));
+  if(!filas.length){ toast('No hay registros para exportar con este filtro.'); return; }
+  const csv = '﻿' + [cab,...filas].map(f=>f.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(';')).join('\r\n');
+  descargar(csv, 'Informe_GA_UE_UA'+(infGUU.letra?'_'+infGUU.letra:'')+(infGUU.num?'_'+infGUU.num:'')+(infGUU.cl?'_Cl'+infGUU.cl:'')+'_'+hoyISO()+'.csv', 'text/csv;charset=utf-8');
+}
+
 function exportarInfCSV(id){
   const c = INF_AGR[id], s = selInf(id), g = grupoCfg(id);
   const cfg = c.fuentes
     ? {cols:[{k:'_hojaEt',et:'Hoja'},{k:'clausula',et:'Cláusula'},{k:'memo',et:'N° Memorándum'},{k:'favor',et:'A favor de'},
              {k:'detalle',et:'Tipo / Enviado a'},{k:'fecha',et:'Fecha elaboración'},{k:'valor',et:'Valor (L)'},
-             {k:'nben',et:'N° Beneficiarios'},{k:'escaneado',et:'Escaneado'},{k:'realizado',et:'Realizado por'},{k:'ndoc',et:'N° Documento'}]}
+             {k:'nben',et:'N° Beneficiarios'},{k:'escaneado',et:'Escaneado'},{k:'realizado',et:'Realizado por'},{k:'ga',et:'GA'},{k:'ue',et:'UE'},{k:'ua',et:'UA'}]}
     : HOJAS[c.hoja];
   const cab = [g.et, ...cfg.cols.filter(x=>x.k!==g.k).map(x=>x.et), 'Estado', 'Fecha de pago', 'Días'];
   const orden = ordenGrupo(g);
@@ -1651,6 +1841,14 @@ function abrirModalRegistro(hoja, idx){
   document.getElementById('m-reg-campos').innerHTML = cfg.cols.map(c=>{
     let val = r[c.k] ?? (c.k==='realizado' ? sesion.nombre : (c.k==='fecha' ? new Date().toISOString().slice(0,10) : ''));
     if(c.k==='fecha') val = fechaISO(val) || val;   // el input type=date exige aaaa-mm-dd
+    if(['ue','ua'].includes(c.k)) return '';          // se dibujan junto a GA, en una sola fila
+    if(c.k==='ga'){
+      return `<div class="campo ancho" style="display:flex;gap:14px;flex-wrap:wrap">`+
+        ['ga','ue','ua'].map(k=>`<div><label>${k.toUpperCase()}</label>
+          <input id="f-${k}" type="text" inputmode="numeric" maxlength="4" placeholder="0000"
+            value="${esc(r[k]??'')}" style="width:84px;text-align:center"
+            oninput="this.value=this.value.replace(/\\D/g,'').slice(0,4)"></div>`).join('')+`</div>`;
+    }
     if(c.tipo==='select'){
       const nval = String(val).trim().toUpperCase();   // tolera "Pendiente", " PENDIENTE ", etc.
       return `<div class="campo"><label>${c.et}${c.req?' *':''}</label>
@@ -1725,6 +1923,7 @@ async function guardarRegistro(){
     nuevo[c.k] = c.tipo==='number' ? (v===''?0:parseFloat(v)) : v;
   }
   for(const c of CHECKS) nuevo[c] = document.getElementById('f-'+c).checked ? 'SI':'NO';
+  nuevo.ndoc = empacarGUU(nuevo);
 
   /* Fecha de pago: se sella el dia en que se marca PAGADO y ahi se
      detiene el conteo de dias. Si se desmarca, se borra. */
@@ -1755,7 +1954,8 @@ async function guardarRegistro(){
   const btn = document.querySelector('#m-reg .modal-pie .btn:last-child');
   btn.disabled = true; btn.textContent = 'Guardando…';
   try{
-    const r = await api('guardar', {hoja, registro:nuevo, usr:cred.usr, pass:cred.pass});
+    const envio = {...nuevo}; delete envio.ga; delete envio.ue; delete envio.ua;
+    const r = await api('guardar', {hoja, registro:envio, usr:cred.usr, pass:cred.pass});
     if(!r.ok){ toast('Error al guardar: '+(r.error||'')); return; }
     if(r.id!==undefined && r.id!==null) nuevo.id = r.id;
 
