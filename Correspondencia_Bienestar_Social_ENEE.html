@@ -6,7 +6,7 @@
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Correspondencia – Depto. Bienestar Social ENEE 2026</title>
+<title>Correspondencia – Depto. Bienestar Social ENEE</title>
 <style>
 :root{--blue:#002060;--blue2:#003580;--yellow:#FFD700;--light:#e8f0fb;--border:#c0cfe8;--text:#1a1a2e;--row-alt:#f4f7fd;--sub:#fdfaf0;}
 *{box-sizing:border-box;margin:0;padding:0;}
@@ -224,7 +224,7 @@ tbody tr.pend-row td.col-num,tbody tr.pend-row td.col-inst{color:#b45309 !import
       <div class="lerror" id="lerror"></div>
       <button class="lbtn" onclick="doLogin()">Ingresar →</button>
     </div>
-    <div class="lfoot">Empresa Nacional de Energía Eléctrica &nbsp;·&nbsp; 2026</div>
+    <div class="lfoot">Empresa Nacional de Energía Eléctrica</div>
   </div>
 </div>
 
@@ -258,6 +258,7 @@ tbody tr.pend-row td.col-num,tbody tr.pend-row td.col-inst{color:#b45309 !import
   <button class="btn-tool btn-imp" id="btnImportar" onclick="openImportModal()">📂 Importar CSV</button>
   <button class="btn-tool btn-exp" onclick="exportCSV()">⬇ Exportar CSV</button>
   <button class="btn-tool" style="background:#6d28d9;color:#fff" onclick="abrirRevisionCorrel()" title="Buscar números faltantes o fuera de lugar">🔢 Revisar N°</button>
+  <button class="btn-tool" id="btnCerrados" style="display:none;background:#475569;color:#fff" onclick="toggleCerrados()" title="Ver los años ya cerrados (solo lectura)">📦 Años cerrados</button>
 </div>
 
 <div class="table-area">
@@ -574,6 +575,7 @@ function aplicarPermisos(){
   const ed=puedeEditar();
   const bn=document.getElementById('btnNuevo');   if(bn)bn.style.display=ed?'':'none';
   const bi=document.getElementById('btnImportar');if(bi)bi.style.display=ed?'':'none';
+  const bc=document.getElementById('btnCerrados');if(bc)bc.style.display=esAdminCorr()?'':'none';
   renderTable();
 }
 
@@ -1058,8 +1060,29 @@ try{const s=localStorage.getItem('enee_correspondencia');if(s)DATA=JSON.parse(s)
 function saveLocal(){try{localStorage.setItem('enee_correspondencia',JSON.stringify(DATA));}catch(e){}}
 function saveData(){saveLocal();}
 
+// ============================================================
+// CIERRE ANUAL
+// Al empezar un año nuevo, los años anteriores quedan CERRADOS: se ocultan
+// para todos y la numeración arranca de cero (N° 1 e instrucción 1).
+// Solo un administrador puede verlos (botón "📦 Años cerrados") y modificarlos.
+// El cierre es automático: no hay que hacer nada el 1 de enero.
+// ============================================================
+var verCerrados=false;
+function anioVigente(){return new Date().getFullYear();}
+function esCerrado(y){return y<anioVigente();}
+function anioVisible(y){return !esCerrado(y)||(verCerrados&&esAdminCorr());}
+function puedeEditarFila(r){return puedeEditar()&&(!esCerrado(r.year)||esAdminCorr());}
+function toggleCerrados(){
+  if(!esAdminCorr())return;
+  verCerrados=!verCerrados;
+  const b=document.getElementById('btnCerrados');
+  if(b){b.textContent=verCerrados?'📦 Ocultar años cerrados':'📦 Años cerrados';b.style.background=verCerrados?'#b45309':'#475569';}
+  if(!verCerrados&&esCerrado(activeYear))initActive();
+  buildTabs();renderTable();
+}
+
 function getPeriods(){
-  const seen={};DATA.forEach(r=>{const k=r.year+'_'+r.month;if(!seen[k])seen[k]=[r.year,r.month];});
+  const seen={};DATA.forEach(r=>{if(!anioVisible(r.year))return;const k=r.year+'_'+r.month;if(!seen[k])seen[k]=[r.year,r.month];});
   const now=new Date(),cy=now.getFullYear(),cm=now.getMonth()+1;
   if(!seen[cy+'_'+cm])seen[cy+'_'+cm]=[cy,cm];
   return Object.values(seen).sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
@@ -1103,14 +1126,14 @@ function renderTable(){
     '<td class="col-ent" style="font-size:12px;color:#1a501a;font-weight:700">'+esc(r.entregado)+'</td>'+
     '<td class="col-fent" style="white-space:nowrap;font-size:12px;color:#2a5a2a;font-weight:700">'+esc(r.fecha_entregado||'')+'</td>'+
     '<td class="col-act" onclick="event.stopPropagation()">'+
-      (puedeEditar()
+      (puedeEditarFila(r)
         ?'<button class="btn-edit" onclick="openEdit('+r._i+')" title="Editar">✏️</button>'+
          '<button class="btn-del" onclick="confirmDelete('+r._i+')" title="Eliminar">🗑️</button>'
         :'<span style="color:#aab;font-size:11px">—</span>')+
     '</td></tr>').join('');
   const mc=rows.filter(r=>r.num&&r.num!=='').length;
   document.getElementById('countBadge').textContent=rows.length+' registros ('+mc+' principales)';
-  document.getElementById('totalBadge').textContent='Total '+activeYear+': '+DATA.filter(r=>r.year===activeYear).length+' docs';
+  document.getElementById('totalBadge').textContent='Total '+activeYear+(esCerrado(activeYear)?' 🔒 cerrado':'')+': '+DATA.filter(r=>r.year===activeYear).length+' docs';
 }
 
 // ============================================================
@@ -1121,14 +1144,15 @@ function renderTable(){
 let sugeridos={num:'',instruc:''}, guardando=false;
 
 function maxNumMes(y,m){return DATA.filter(r=>r.year===y&&r.month===m).reduce((a,r)=>Math.max(a,parseInt(r.num)||0),0);}
-function maxInstruc(){return DATA.reduce((a,r)=>Math.max(a,parseInt(r.instruc)||0),0);}
+// La instrucción se numera por AÑO: cada año empieza en 1.
+function maxInstruc(y){return DATA.reduce((a,r)=>(y===undefined||r.year===y)?Math.max(a,parseInt(r.instruc)||0):a,0);}
 
 async function reservarCorrelativos(y,m){
   if(!syncEnabled)return null;
   try{
     const res=await jsonp({action:'reservar',token:USERS_TOKEN,
       periodo:y+'-'+String(m).padStart(2,'0'),
-      minnum:maxNumMes(y,m), mininstruc:maxInstruc()},15000);
+      minnum:maxNumMes(y,m), mininstruc:maxInstruc(y), anio:y},15000);
     if(res&&res.ok&&res.num&&res.instruc)return {num:String(res.num),instruc:String(res.instruc)};
   }catch(e){}
   return null;
@@ -1215,7 +1239,7 @@ function cambiarModoNum(){
   bloquearNums(true);
   if(modo==='nuevo'){
     document.getElementById('f_num').value=maxNumMes(y,m)+1;
-    document.getElementById('f_instruc').value=maxInstruc()+1;
+    document.getElementById('f_instruc').value=maxInstruc(y)+1;
     hn.textContent='Próximo estimado — se confirma al guardar';hi.textContent=hn.textContent;
   }else if(modo==='grupo'){
     const g=gruposMes(y,m),sel=document.getElementById('f_grupo');
@@ -1242,7 +1266,7 @@ function elegirHueco(){
   let ant=0,sig=Infinity;
   DATA.forEach(r=>{if(r.year===y&&r.month===m){const k=parseInt(r.num),i=parseInt(r.instruc);if(!(i>0))return;
     if(k<n&&i>ant)ant=i;if(k>n&&i<sig)sig=i;}});
-  const usadas=new Set(DATA.map(r=>parseInt(r.instruc)).filter(x=>x>0));
+  const usadas=new Set(DATA.filter(r=>r.year===y).map(r=>parseInt(r.instruc)).filter(x=>x>0));
   let sug='';for(let i=ant+1;i<sig&&i<ant+500;i++){if(!usadas.has(i)){sug=i;break;}}
   document.getElementById('f_instruc').value=sug;
   const el=document.getElementById('f_instruc');el.readOnly=false;el.classList.remove('num-lock');
@@ -1267,7 +1291,7 @@ async function guardarNuevoSinSaltos(b){
     if(!num){showToast('No hay número faltante seleccionado','',true);return;}
     if(!ins){showToast('Indica el N° de instrucción para este hueco','',true);return;}
     if(DATA.some(r=>r.year===b.year&&r.month===b.month&&String(r.num)===num)){showToast('⚠️ El N° '+num+' ya existe en ese mes','',true);return;}
-    if(DATA.some(r=>String(r.instruc)===ins)){showToast('⚠️ La instrucción '+ins+' ya existe','',true);return;}
+    if(DATA.some(r=>r.year===b.year&&String(r.instruc)===ins)){showToast('⚠️ La instrucción '+ins+' ya existe','',true);return;}
   }
   const rec={num,instruc:ins,fecha_ingreso:fmtD(b.fi),memo:b.memo,asunto:b.asunto,
     dirigido:document.getElementById('f_dirigido').value.trim(),
@@ -1358,7 +1382,7 @@ function dejaHueco(r,idx){
   const n=parseInt(r.num),i=parseInt(r.instruc);
   if(n>0&&n<maxNumMes(r.year,r.month)&&!DATA.some((x,j)=>j!==idx&&x.year===r.year&&x.month===r.month&&String(x.num)===String(r.num)))
     partes.push('el N° '+n+' de '+MONTHS[r.month]);
-  if(i>0&&i<maxInstruc()&&!DATA.some((x,j)=>j!==idx&&String(x.instruc)===String(r.instruc)))
+  if(i>0&&i<maxInstruc(r.year)&&!DATA.some((x,j)=>j!==idx&&x.year===r.year&&String(x.instruc)===String(r.instruc)))
     partes.push('la instrucción '+i);
   return partes.join(' y ');
 }
@@ -1479,7 +1503,7 @@ function openModal(){
   document.getElementById('modalTitle').textContent='Registrar Nueva Correspondencia';
   document.getElementById('btnSave').textContent='💾 Guardar';
   const mr=DATA.filter(r=>r.year===activeYear&&r.month===activeMonth);
-  const sugNum=maxNumMes(activeYear,activeMonth)+1, sugIns=maxInstruc()+1;
+  const sugNum=maxNumMes(activeYear,activeMonth)+1, sugIns=maxInstruc(anioVigente())+1;
   document.getElementById('f_num').value=sugNum;
   document.getElementById('f_instruc').value=sugIns;
   // Se recuerda lo sugerido: si el usuario NO lo cambia a mano, el número
@@ -1502,6 +1526,7 @@ function openModal(){
 
 function openEdit(idx){
   if(!puedeEditar()){showToast('Tu usuario es de solo lectura','',true);return;}
+  if(DATA[idx]&&esCerrado(DATA[idx].year)&&!esAdminCorr()){showToast('🔒 Año cerrado: solo lectura','',true);return;}
   const r=DATA[idx];editIdx=idx;
   document.getElementById('modalTitle').textContent='Editar Registro';
   document.getElementById('btnSave').textContent='💾 Actualizar';
@@ -1539,6 +1564,12 @@ async function saveRecord(){
   const rs=document.getElementById('f_recibido').value;
   const recibido=rs==='otro'?document.getElementById('f_recibido_otro').value.trim():rs;
   const dt=new Date(fi+'T12:00:00'),year=dt.getFullYear(),month=dt.getMonth()+1;
+
+  // ---- Año cerrado: la numeración de ese año ya terminó ----
+  if(esCerrado(year)){
+    if(!esAdminCorr()){showToast('🔒 El año '+year+' está cerrado. La fecha de ingreso debe ser de '+anioVigente(),'',true);return;}
+    if(!confirm('El año '+year+' está CERRADO.\n\nRegistrar o modificar aquí altera la numeración de un año ya terminado.\n\n¿Continuar de todas formas?'))return;
+  }
 
   // ---- Fecha de ingreso: una fecha equivocada cambia el mes y deja huecos ----
   if(editIdx===null){
@@ -1594,12 +1625,12 @@ async function saveRecord(){
       // Sin conexión Y los números son solo sugeridos (podrían repetirse):
       // recalcular desde los datos locales para reducir el riesgo de duplicado.
       const localMax=maxNumMes(year,month);
-      const localIns=maxInstruc();
+      const localIns=maxInstruc(year);
       const recalcNum=String(localMax+1);
       const recalcIns=String(localIns+1);
       // Verificar que no existan ya en DATA
       const dupNum=DATA.some(r=>r.year===year&&r.month===month&&String(r.num)===recalcNum);
-      const dupIns=DATA.some(r=>String(r.instruc)===recalcIns);
+      const dupIns=DATA.some(r=>r.year===year&&String(r.instruc)===recalcIns);
       if(dupNum||dupIns){
         showToast('⚠️ Sin conexión y el N° podría repetirse. Ingresa el número manualmente.','',true);
         return; // Detener: exigir número manual
@@ -1612,7 +1643,7 @@ async function saveRecord(){
   } else if(editIdx===null){
     // El usuario escribió el número a mano: verificar duplicado local antes de guardar
     const dupNum=DATA.some((r,i)=>r.year===year&&r.month===month&&String(r.num)===String(vNum));
-    const dupIns=DATA.some((r,i)=>String(r.instruc)===String(vIns)&&!(editIdx!==null&&i===editIdx));
+    const dupIns=DATA.some((r,i)=>r.year===year&&String(r.instruc)===String(vIns)&&!(editIdx!==null&&i===editIdx));
     if(dupNum){
       showToast('⚠️ El N° correlativo '+vNum+' ya existe en este mes. Verifica antes de guardar.','',true);
       if(!confirm('El N° correlativo '+vNum+' ya existe en '+MONTHS[month]+' '+year+'.\n\n¿Guardar de todas formas?'))return;
@@ -1654,6 +1685,7 @@ async function saveRecord(){
 function confirmDelete(idx){
   if(!puedeEditar()){showToast('Tu usuario es de solo lectura','',true);return;}
   const r=DATA[idx];
+  if(esCerrado(r.year)&&!esAdminCorr()){showToast('🔒 Año cerrado: solo lectura','',true);return;}
   if(r._subiendo){showToast('⏳ Espera: este registro se está enviando al servidor','',true);return;}
   deleteIdx=idx;
   const adm=esAdminCorr(), bA=document.getElementById('btnAnular'), bE=document.getElementById('btnEliminarDef');
