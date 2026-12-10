@@ -157,6 +157,12 @@ tbody tr.reservada:hover{background:#fbead0!important;}
 .toast{position:fixed;bottom:24px;right:24px;z-index:400;font-family:'Barlow Condensed',sans-serif;font-size:15px;font-weight:600;padding:12px 20px;border-radius:8px;color:#fff;box-shadow:0 4px 20px rgba(0,0,0,.25);transform:translateY(80px);opacity:0;transition:all .3s ease;pointer-events:none;}
 .toast.show{transform:translateY(0);opacity:1;}
 .toast.success{background:#1a7a44;}.toast.error{background:#cc2233;}.toast.warn{background:#c07000;}
+#anio-banner:empty{display:none}
+.anio-banner{margin:10px 24px 0;padding:9px 14px;border-radius:8px;font-size:13px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.anio-banner.cerrado{background:#e8e0f8;color:#5530a0;border-left:4px solid #5530a0}
+.anio-banner.todos{background:#fdf3d8;color:#a06a00;border-left:4px solid #f0a500}
+.anio-banner button{font-family:'Barlow Condensed',sans-serif;font-size:13px;font-weight:700;padding:4px 12px;border:none;border-radius:6px;cursor:pointer;background:#003366;color:#fff}
+.cerrado-tag{font-size:11px;color:#8899aa;font-weight:600;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -230,6 +236,8 @@ tbody tr.reservada:hover{background:#fbead0!important;}
     <span><span class="sync-dot s-load" id="sync-dot"></span><span id="sync-txt">Conectando...</span></span>
     <span id="res-info"></span>
   </div>
+
+  <div id="anio-banner"></div>
 
   <div class="tabla-wrap">
     <table><thead id="t-head"></thead><tbody id="t-body"></tbody></table>
@@ -433,6 +441,7 @@ var usuarioActual = null;
 var tipoActual = 'Memorando';
 var editIdx = null;
 var editNo = null; // Número original del registro en edición
+var editAnio = null; // Año del registro en edición (los N se repiten cada año)
 var sortCol = null;
 var sortAsc = true;
 var reloadTimer = null;
@@ -445,6 +454,42 @@ var cargandoAhora = false;
    Nada que reservar, nada que liberar, nada que se quede trabado. */
 var resPollTimer = null;   // temporizador heredado; se mantiene apagado
 var RES_LS_KEY        = 'dbs_reservas_locales'; // reservas tomadas por ESTE navegador (sobrevive a un F5)
+
+/* ===== CIERRE ANUAL =====
+   Cada registro pertenece a un año. La vista abre siempre en el año actual:
+   el 1 de enero el sistema aparece en cero y el correlativo vuelve a empezar.
+   Los años anteriores quedan cerrados (archivo) y se consultan con el filtro Año.
+   Registros viejos sin año se consideran de ANIO_LEGADO. */
+var ANIO_LEGADO = '2026';
+function anioActualStr(){ return String(new Date().getFullYear()); }
+function anioDe(d){ return String((d && d.anio) || ANIO_LEGADO); }
+function esAdminActual(){ return !!(usuarioActual && usuarioActual.rol==='admin'); }
+var anioVista = anioActualStr();
+function cuentaAnio(tid){
+  var l=DB[tid]||[];
+  if(anioVista==='') return l.length;
+  var n=0; for(var i=0;i<l.length;i++) if(anioDe(l[i])===anioVista) n++;
+  return n;
+}
+function pintarBannerAnio(){
+  var b=document.getElementById('anio-banner'); if(!b) return;
+  var act=anioActualStr();
+  if(anioVista===act){ b.className=''; b.innerHTML=''; return; }
+  var volver='<button type="button" onclick="fijarAnio(\''+act+'\')">Volver a '+act+'</button>';
+  if(anioVista===''){
+    b.className='anio-banner todos';
+    b.innerHTML='Mostrando <b>todos los a&ntilde;os</b> juntos: los N se repiten cada a&ntilde;o. '+volver;
+  } else {
+    b.className='anio-banner cerrado';
+    b.innerHTML='&#128193; Est&aacute;s viendo el archivo de <b>'+anioVista+'</b> (a&ntilde;o cerrado)'+
+      (esAdminActual()?'':' &mdash; solo lectura')+'. '+volver;
+  }
+}
+function fijarAnio(v){
+  anioVista=v;
+  var sel=document.getElementById('filtro-anio'); if(sel) sel.value=v;
+  actualizarTabs(); pintarBannerAnio(); render();
+}
 
 function showLoad(txt){ document.getElementById('load-txt').textContent = txt||'Procesando...'; document.getElementById('loading').classList.add('show'); }
 function hideLoad(){ document.getElementById('loading').classList.remove('show'); }
@@ -690,7 +735,7 @@ function actualizarTabs(){
   for(var i=0;i<btns.length;i++){
     var tid=btns[i].getAttribute('data-t');
     var t=getTipo(tid);
-    btns[i].innerHTML='<span class="ti">'+t.icon+'</span><span class="tl">'+t.label+'</span><span class="tc">'+(DB[tid]?DB[tid].length:0)+'</span>';
+    btns[i].innerHTML='<span class="ti">'+t.icon+'</span><span class="tl">'+t.label+'</span><span class="tc">'+cuentaAnio(tid)+'</span>';
     btns[i].className='tab-btn'+(tid===tipoActual?' active':'');
   }
 }
@@ -714,7 +759,6 @@ function cambiarTab(tipo, sinRecarga){
   document.getElementById('buscar').value='';
   document.getElementById('filtro-clausula').value='';
   document.getElementById('filtro-resp').value='';
-  document.getElementById('filtro-anio').value=String(new Date().getFullYear());
   var t=getTipo(tipo);
   document.getElementById('tipo-label').innerHTML='<span class="tipo-badge" style="background:'+t.color+'">'+t.icon+' '+t.label+'</span>';
   actualizarCabeceras(); actualizarTabs(); poblarResp(); render();
@@ -932,20 +976,22 @@ function poblarResp(){
 }
 
 function poblarAnios(){
-  var datos=DB[tipoActual]||[];
-  var anios=[];
-  var anioActual=String(new Date().getFullYear());
-  for(var i=0;i<datos.length;i++){
-    var a=datos[i].anio||anioActual;
-    if(anios.indexOf(a)===-1) anios.push(a);
+  var act=anioActualStr(), anios=[act];
+  for(var i=0;i<TIPOS.length;i++){
+    var l=DB[TIPOS[i].id]||[];
+    for(var j=0;j<l.length;j++){ var a=anioDe(l[j]); if(anios.indexOf(a)===-1) anios.push(a); }
   }
   anios.sort().reverse();
+  var h='<option value="">Todos los a\u00f1os</option>';
+  for(var k=0;k<anios.length;k++){
+    var y=anios[k];
+    h+='<option value="'+y+'">'+y+(y===act?' (actual)':(y<act?' (cerrado)':''))+'</option>';
+  }
   var sel=document.getElementById('filtro-anio');
-  var prev=sel.value||anioActual;
-  sel.innerHTML='<option value="">Todos</option>';
-  for(var j=0;j<anios.length;j++) sel.innerHTML+='<option value="'+anios[j]+'">'+anios[j]+'</option>';
-  if(anios.indexOf(anioActual)!==-1) sel.value=prev||anioActual;
-  else sel.value=prev;
+  sel.innerHTML=h;
+  sel.value=anioVista;
+  if(sel.value!==anioVista){ anioVista=act; sel.value=act; }
+  pintarBannerAnio();
 }
 
 function getBadge(asunto){
@@ -965,7 +1011,7 @@ function render(){
   // Numeros repetidos: marca los duplicados que ya existan en la hoja
   var _cta={}, DUP={};
   for(var z=0;z<datos.length;z++){
-    var kz=(datos[z].anio||anioActual2)+'#'+datos[z].no;
+    var kz=anioDe(datos[z])+'#'+datos[z].no;
     _cta[kz]=(_cta[kz]||0)+1;
     if(_cta[kz]>1) DUP[kz]=true;
   }
@@ -974,7 +1020,7 @@ function render(){
   for(var i=0;i<datos.length;i++){
     var d=datos[i];
     var txt=(d.no+' '+d.remite+' '+d.resp+' '+d.fecha+' '+(d.asunto||'')+(d.diagnostico||'')+(d.clave||'')+(d.hospital||'')).toLowerCase();
-    var dAnio = d.anio || anioActual2;
+    var dAnio = anioDe(d);
     if(
       (!q||txt.indexOf(q)!==-1) &&
       (!resp||d.resp.trim()===resp) &&
@@ -1002,9 +1048,10 @@ function render(){
       var ri=datos.indexOf(d);
       var tr=document.createElement('tr');
       if(d.nueva) tr.classList.add('nueva');
-      var btnE='<button class="btn btn-primary btn-sm" onclick="editarPorNo('+d.no+')">Editar</button>';
-      var btnD='<button class="btn btn-danger btn-sm" style="margin-left:4px" onclick="eliminarPorNo('+d.no+')">Borrar</button>';
-      var _dup = DUP[(d.anio||anioActual2)+'#'+d.no];
+      var _aD=anioDe(d), _cerr=(_aD!==anioActual2), _puede=(!_cerr||esAdminActual());
+      var btnE=_puede?'<button class="btn btn-primary btn-sm" onclick="editarPorNo('+d.no+',\''+_aD+'\')">Editar</button>':'<span class="cerrado-tag">&#128274; A&ntilde;o cerrado</span>';
+      var btnD=_puede?'<button class="btn btn-danger btn-sm" style="margin-left:4px" onclick="eliminarPorNo('+d.no+',\''+_aD+'\')">Borrar</button>':'';
+      var _dup = DUP[anioDe(d)+'#'+d.no];
       if(_dup) tr.classList.add('duplicada');
       var html='<td class="num">'+d.no+(_dup?' <span class="dup-badge" title="Hay mas de un registro con este numero">REPETIDO</span>':'')+'</td>';
       if(esCirug){
@@ -1045,7 +1092,7 @@ function render(){
     }
   }
   document.getElementById('vis-count').textContent=filtrados.length;
-  document.getElementById('total-count').textContent=datos.length;
+  document.getElementById('total-count').textContent=cuentaAnio(tipoActual);
   pintarReservas();
 }
 
@@ -1098,11 +1145,12 @@ function abrirModal(idx){
     // EDITAR: guardar número en variable global protegida
     var noOriginal = m.no;
     editNo = noOriginal;
+    editAnio = anioDe(m);
     campoNo.value=noOriginal;
     btnG.disabled=false;
     syncStatus('ok','Listo');
   } else {
-    editNo = null;
+    editNo = null; editAnio = null;
     // NUEVO: ya NO se aparta ningun numero. El correlativo lo asigna el
     // servidor en el instante en que se guarda, dentro de un candado.
     // Esto es lo que impide que dos personas tomen el mismo N.
@@ -1132,7 +1180,7 @@ function abrirModal(idx){
 
 function abrirModalDirecto(m){
   var datos=DB[tipoActual]||[];
-  editIdx=datos.findIndex(function(d){return d.no===m.no;});
+  editIdx=datos.indexOf(m);
   var t=getTipo(tipoActual);
   document.getElementById('m-icon').innerHTML=t.icon;
   document.getElementById('m-titulo').textContent='Editar '+t.label;
@@ -1160,7 +1208,7 @@ function abrirModalDirecto(m){
     document.getElementById('m-fact').value=m.fact||'';
   }
   // Guardar número original en variable global protegida
-  editNo = m.no;
+  editNo = m.no; editAnio = anioDe(m);
   document.getElementById('m-no').value=m.no;
   document.getElementById('m-no').className='no-field';
   document.getElementById('m-res-estado').className='res-chip';
@@ -1210,18 +1258,18 @@ function cerrarModal(){
   // Si habia un numero apartado y NO se guardo, devolverlo para que otro lo use
   document.getElementById('m-res-estado').className='res-chip';
   document.getElementById('m-no').className='no-field';
-  editIdx=null; editNo=null;
+  editIdx=null; editNo=null; editAnio=null;
 }
 function editar(idx){ abrirModal(idx); }
-function editarPorNo(no){
+function editarPorNo(no,anio){
   var datos=DB[tipoActual]||[];
-  var idx=datos.findIndex(function(d){return d.no===no;});
+  var idx=datos.findIndex(function(d){return d.no===no && (!anio || anioDe(d)===String(anio));});
   if(idx!==-1) abrirModalDirecto(datos[idx]);
   else alert('No se encontró registro N '+no);
 }
-function eliminarPorNo(no){
+function eliminarPorNo(no,anio){
   var datos=DB[tipoActual]||[];
-  var idx=datos.findIndex(function(d){return d.no===no;});
+  var idx=datos.findIndex(function(d){return d.no===no && (!anio || anioDe(d)===String(anio));});
   if(idx!==-1) eliminar(idx);
 }
 
@@ -1265,7 +1313,7 @@ function idUnico(){
    el registro y escribiria una fila con el N en blanco, y como no
    devuelve numero el sistema reintentaria sin parar, ensuciando la
    hoja. Mejor detenerse y avisar. */
-var VERSION_MINIMA = 3;   // version del Apps Script que esta app necesita
+var VERSION_MINIMA = 4;   // version del Apps Script que esta app necesita
 
 function verificarBackend(cb){
   apiPost({accion:'ping'}, function(err,res){
@@ -1447,6 +1495,7 @@ function guardar(){
   // Capturar el modo ANTES de cerrar el modal (cerrarModal resetea editNo/editIdx)
   var esEdicion = (editNo!==null);
   var noEdicion = editNo;
+  var anioEdicion = editAnio;
   var noVal;
   if(esEdicion){
     noVal=noEdicion;
@@ -1480,6 +1529,8 @@ function guardar(){
   cerrarModal();
   var datos=DB[tipoActual];
   if(!esEdicion){
+    // Lo nuevo siempre es del año actual: si se estaba viendo un año cerrado, volver al actual
+    if(anioVista!=='' && anioVista!==anioActual) fijarAnio(anioActual);
     // No se escribe directo: el registro entra en la cola de envio.
     // El numero lo asigna el servidor y el opId impide duplicados.
     encolarNuevo({
@@ -1490,9 +1541,9 @@ function guardar(){
   } else {
     // Buscar el registro por su numero original (indice calculado en este momento)
     var idxLocal = -1;
-    for(var k=0;k<datos.length;k++){ if(datos[k].no===noEdicion){ idxLocal=k; break; } }
+    for(var k=0;k<datos.length;k++){ if(datos[k].no===noEdicion && (!anioEdicion || anioDe(datos[k])===anioEdicion)){ idxLocal=k; break; } }
     var orig = idxLocal!==-1 ? datos[idxLocal] : null;
-    var anioEdit = orig ? (orig.anio || anioActual) : anioActual;
+    var anioEdit = orig ? anioDe(orig) : (anioEdicion || anioActual);
     guardandoAhora = true;
     showLoad('Actualizando...');
     var esCirugEdit=(tipoActual==='Cirugia');
@@ -1516,7 +1567,7 @@ function eliminar(idx){
   var t=getTipo(tipoActual);
   confirmar({
     icono:'&#128465;', titulo:'Borrar registro',
-    mensaje:'Vas a borrar el <b>N '+d.no+'</b> de '+t.label+
+    mensaje:'Vas a borrar el <b>N '+d.no+'</b> de '+t.label+' (a\u00f1o <b>'+anioDe(d)+'</b>)'+
             (d.remite?'<br>A quien se remite: <b>'+d.remite+'</b>':'')+
             (d.asunto?'<br>Asunto: <b>'+d.asunto+'</b>':''),
     nota:'Se borra tambien del Google Sheets y no se puede recuperar.',
@@ -1528,7 +1579,7 @@ function eliminarConfirmado(idx){
   var d=DB[tipoActual][idx];
   if(!d) return;
   showLoad('Eliminando...');
-  apiPost({accion:'eliminar',tipo:tipoActual,no:d.no},function(err,res){
+  apiPost({accion:'eliminar',tipo:tipoActual,no:d.no,anio:anioDe(d)},function(err,res){
     if(!err&&res&&res.ok){
       DB[tipoActual].splice(idx,1); actualizarTabs(); poblarResp(); render();
       syncStatus('ok','Sincronizado'); toast('Registro N '+d.no+' eliminado','warn');
@@ -1757,11 +1808,12 @@ function abrirActividad(){
   resps.sort();
   selU.innerHTML='<option value="">Todos</option>';
   resps.forEach(function(r){ selU.innerHTML+='<option value="'+r+'">'+r+'</option>'; });
-  var anios=[]; var anioA=String(new Date().getFullYear());
-  TIPOS.forEach(function(t){ (DB[t.id]||[]).forEach(function(d){ var a=d.anio||anioA; if(anios.indexOf(a)===-1) anios.push(a); }); });
+  var anios=[String(new Date().getFullYear())]; var anioA=String(new Date().getFullYear());
+  TIPOS.forEach(function(t){ (DB[t.id]||[]).forEach(function(d){ var a=anioDe(d); if(anios.indexOf(a)===-1) anios.push(a); }); });
   anios.sort().reverse();
   selA.innerHTML='<option value="">Todos</option>';
   anios.forEach(function(a){ selA.innerHTML+='<option value="'+a+'">'+a+'</option>'; });
+  selA.value=anioA;
   selT.innerHTML='<option value="">Todas</option>';
   TIPOS.forEach(function(t){ selT.innerHTML+='<option value="'+t.id+'">'+t.label+'</option>'; });
   renderActividad();
@@ -1781,7 +1833,7 @@ function renderActividad(){
     if(filtT && t.id!==filtT) return;
     (DB[t.id]||[]).forEach(function(d){
       var resp=(d.resp||'Sin asignar').trim();
-      var anio=d.anio||anioA;
+      var anio=anioDe(d);
       if(filtU && resp!==filtU) return;
       if(filtA && anio!==filtA) return;
       var key=resp+'|'+t.id;
@@ -1861,7 +1913,7 @@ document.getElementById('modal-permisos').addEventListener('click',function(e){i
 document.getElementById('buscar').addEventListener('input', render);
 document.getElementById('filtro-resp').addEventListener('change', render);
 document.getElementById('filtro-clausula').addEventListener('change', render);
-document.getElementById('filtro-anio').addEventListener('change', render);
+document.getElementById('filtro-anio').addEventListener('change', function(){ fijarAnio(this.value); });
 
 // Si cierran la pestana con un numero apartado, se intenta devolverlo de
 // inmediato; si no alcanza, el servidor lo libera solo por vencimiento.
