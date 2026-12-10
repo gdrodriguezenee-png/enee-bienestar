@@ -1163,6 +1163,10 @@ function abrirModal(idx){
                      'Editar y borrar si funcionan.';
       document.getElementById('modal-doc').classList.add('show');
       modalSnapshot = fotoModal();
+      // Re-comprobar: si el Apps Script ya se actualizo, el aviso se quita solo
+      verificarBackend(function(ok){
+        if(ok===true && editNo===null && document.getElementById('modal-doc').classList.contains('show') && fotoModal()===modalSnapshot) abrirModal();
+      });
       return;
     }
     var aprox = numeroAproximado(tipoActual);
