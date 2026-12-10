@@ -51,9 +51,9 @@
       desc:   'Entrada y salida de correspondencia de Bienestar Social.',
       icon: '📨', color: '#1a6b3a', colorOsc: '#5fc78c', grupo: 'Control', app: 'corr' },
 
-    { clave: 'pago', archivo: 'Solicitudes_Pago_DBS2026.html',
+    { clave: 'pago', archivo: 'Solicitudes_Pago_DBS.html',
       titulo: 'Solicitudes de Pago',
-      desc:   'Control de solicitudes de pago del ejercicio 2026.',
+      desc:   'Control de solicitudes de pago (todos los años).',
       icon: '💰', color: '#7a3a00', colorOsc: '#d9a35e', grupo: 'Control', app: 'pago', backend: true },
 
     { clave: 'fin',  archivo: 'Financiamiento_Cuotas_DBS.html',
