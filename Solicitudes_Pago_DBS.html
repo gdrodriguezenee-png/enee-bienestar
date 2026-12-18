@@ -286,7 +286,14 @@ tfoot td{background:var(--cielo);font-weight:800;color:var(--azul)}
   .diapo,.diapo *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
 
-@page{size:landscape;margin:8mm}
+/* Margen de pagina en 0: asi el navegador no tiene donde poner su encabezado
+   y pie (titulo, direccion web, fecha, numero de pagina). El margen real lo
+   da el relleno de cada vista, repetido en cada hoja impresa (clone). */
+@page{size:landscape;margin:0}
+@media print{
+  .vista:not(#v-presentacion){padding:9mm 10mm!important;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+  .guard-bar{display:none!important}
+}
 .solo-imprimir{display:none;padding:10px 18px;font-weight:700;color:var(--azul);font-size:13px}
 @media print{.solo-imprimir{display:block}}
 @media print{header,nav,.filtros,.panel-cab .der,.acciones-td,#login{display:none!important}main{padding:0}.panel{box-shadow:none;border:1px solid #ccc}}
