@@ -361,16 +361,16 @@ tfoot td{background:var(--cielo);font-weight:800;color:var(--azul)}
         <h2>Informe por hoja <span style="font-size:11px;font-weight:600;color:var(--gris)">· versión 17-nov-2026 (informes + presentación para administradores)</span></h2>
         <div class="der">
           <select id="inf-hoja" onchange="renderInforme()">
-            <option value="clausulas">Pago de Cláusulas</option>
-            <option value="todo-informe">⭐ Consolidado — todas las cláusulas (incluye C.40 y C.55)</option>
-            <option value="cl-informe">Cláusulas — General, por cláusula o por mes (pagado / pendiente)</option>
-            <option value="guu-informe">🔢 GA / UE / UA — por letra y número (todas las cláusulas)</option>
-            <option value="r55">Reembolsos C.55</option>
-            <option value="r55-informe">Reembolsos C.55 — General, por beneficiario, tipo o mes (pagado / pendiente)</option>
-            <option value="r40">Reembolsos C.40</option>
-            <option value="r40-informe">Reembolsos C.40 — General, por área o por mes (pagado / pendiente)</option>
-            <option value="seguimiento">Seguimiento de Beneficiarios</option>
-            <option value="depto-informe">📍 En el departamento — no enviados a pago (con motivo)</option>
+            <optgroup label="Generales">
+              <option value="todo-informe">⭐ Consolidado — todas las cláusulas (incluye C.40 y C.55)</option>
+              <option value="depto-informe">📍 En el departamento — no enviados a pago (con motivo)</option>
+              <option value="guu-informe">🔢 GA / UE / UA — por letra y número</option>
+            </optgroup>
+            <optgroup label="Por hoja">
+              <option value="cl-informe">Pago de Cláusulas — por cláusula o por mes</option>
+              <option value="r55-informe">Reembolsos C.55 — por beneficiario, tipo o mes (incluye seguimiento)</option>
+              <option value="r40-informe">Reembolsos C.40 — por área, destino o mes</option>
+            </optgroup>
           </select>
           <button class="btn peq sec" onclick="window.print()">🖨️ Imprimir informe</button>
           <button class="btn peq" onclick="cargarDatos()">🔄 Recargar del servidor</button>
@@ -954,90 +954,23 @@ function statsHoja(hoja){
 /* ============================================================
    INFORMES POR HOJA
    ============================================================ */
+/* Los informes simples por hoja ("Pago de Cláusulas", "Reembolsos C.55",
+   "Reembolsos C.40") y "Seguimiento de Beneficiarios" se unieron a los
+   informes agrupados de su misma hoja: lo que tenian de propio (antigüedad
+   de pendientes, carga por responsable, resumen por beneficiario) ahora se
+   ve dentro de esos informes. Los valores viejos se redirigen aqui. */
+const INF_ALIAS = {clausulas:'cl-informe', r55:'r55-informe', r40:'r40-informe', seguimiento:'r55-informe'};
 function renderInforme(){
-  const hoja = document.getElementById('inf-hoja').value;
-  if(hoja==='seguimiento'){ renderSeguimiento(); return; }
+  const sel = document.getElementById('inf-hoja');
+  let hoja = sel.value;
+  if(INF_ALIAS[hoja]){
+    if(hoja==='seguimiento') selInf('r55-informe').agr = INF_AGR['r55-informe'].grupos.findIndex(g=>g.seguimiento);
+    hoja = INF_ALIAS[hoja]; sel.value = hoja;
+  }
   if(hoja==='guu-informe'){ renderInformeGUU(); return; }
   if(hoja==='depto-informe'){ renderInformeDepto(); return; }
   if(INF_AGR[hoja]){ renderInformeAgrupado(hoja); return; }
-  const cfg = HOJAS[hoja], d = DATOS[hoja];
-  const s = statsHoja(hoja);
-
-  // por mes
-  const porMes = {};
-  d.forEach(r=>{ const m=mesDe(r); if(m===null)return;
-    porMes[m]=porMes[m]||{n:0,tot:0,pag:0};
-    porMes[m].n++; porMes[m].tot+=+r.valor||0;
-    if(estadoDe(r)==='PAGADO') porMes[m].pag+=+r.valor||0; });
-
-  // por agrupador (cláusula / tipo / área)
-  const porGrupo = {};
-  d.forEach(r=>{ const g=String(r[cfg.agrupador]||'(sin dato)');
-    porGrupo[g]=porGrupo[g]||{n:0,tot:0,pag:0};
-    porGrupo[g].n++; porGrupo[g].tot+=+r.valor||0;
-    if(estadoDe(r)==='PAGADO') porGrupo[g].pag+=+r.valor||0; });
-
-  // por responsable
-  const porResp = {};
-  d.forEach(r=>{ const g=String(r.realizado||'(sin asignar)').trim()||'(sin asignar)';
-    porResp[g]=porResp[g]||{n:0,pend:0,tot:0};
-    porResp[g].n++; porResp[g].tot+=+r.valor||0;
-    if(estadoDe(r)==='PENDIENTE') porResp[g].pend++; });
-
-  // antigüedad de pendientes
-  const rangos = [{et:'0–15 días',min:0,max:15},{et:'16–30 días',min:16,max:30},{et:'31–60 días',min:31,max:60},{et:'Más de 60 días',min:61,max:Infinity}];
-  const aging = rangos.map(r=>({...r,n:0,tot:0}));
-  d.forEach(r=>{ if(estadoDe(r)!=='PENDIENTE')return; const dias=diasDe(r); if(dias===null)return;
-    const b=aging.find(a=>dias>=a.min&&dias<=a.max); if(b){b.n++; b.tot+=+r.valor||0;} });
-
-  const grupos = Object.entries(porGrupo).sort((a,b)=>b[1].tot-a[1].tot);
-  const maxG = Math.max(...grupos.map(([,x])=>x.tot),1);
-  const claves = Object.keys(porMes).map(Number).sort((a,b)=>a-b);
-
-  document.getElementById('inf-contenido').innerHTML = `
-  <div class="kpis">
-    <div class="kpi"><div class="et">${cfg.titulo}</div><div class="val">${s.n}</div><div class="det">solicitudes registradas</div></div>
-    <div class="kpi"><div class="et">Monto total</div><div class="val">${L(s.tot)}</div></div>
-    <div class="kpi verde"><div class="et">Pagado</div><div class="val">${L(s.pag)}</div><div class="det">${s.nPag} solicitudes</div></div>
-    <div class="kpi ambar"><div class="et">Pendiente</div><div class="val">${L(s.pend)}</div><div class="det">${s.nPend} solicitudes</div></div>
-  </div>
-  <div class="grid2">
-    <div class="panel">
-      <div class="panel-cab"><h2>Resumen mensual</h2></div>
-      <div class="t-scroll"><table>
-        <thead><tr><th>Mes</th><th>N°</th><th>Total</th><th>Pagado</th><th>% Avance</th></tr></thead>
-        <tbody>${claves.map(m=>{const x=porMes[m];return `<tr><td>${MESES[m]}</td><td class="num">${x.n}</td><td class="num">${L(x.tot)}</td><td class="num">${L(x.pag)}</td><td class="num">${x.tot?Math.round(x.pag/x.tot*100):0}%</td></tr>`}).join('')}</tbody>
-      </table></div>
-    </div>
-    <div class="panel">
-      <div class="panel-cab"><h2>Antigüedad de pendientes</h2></div>
-      <div class="t-scroll"><table>
-        <thead><tr><th>Rango</th><th>Solicitudes</th><th>Monto pendiente</th></tr></thead>
-        <tbody>${aging.map(a=>`<tr><td>${a.et}</td><td class="num">${a.n}</td><td class="num ${a.min>30&&a.n?'dias-alerta':''}">${L(a.tot)}</td></tr>`).join('')}</tbody>
-      </table></div>
-      <div class="pie-tabla">Los pendientes con más de 30 días se marcan como críticos ⚠ en cada hoja.</div>
-    </div>
-  </div>
-  <div class="panel">
-    <div class="panel-cab"><h2>Montos por ${cfg.agrupadorEt}</h2></div>
-    <div class="barras">${grupos.slice(0,12).map(([g,x])=>{
-      const pctT = x.tot/maxG*100, pctP = x.tot? x.pag/x.tot : 0;
-      return `<div class="barra-fila"><div class="et" title="${esc(g)}">${esc(g)}</div>
-        <div class="barra-pista" style="width:${pctT}%;min-width:40px">
-          <div class="barra-seg v" style="width:${pctP*100}%"></div>
-          <div class="barra-seg a" style="width:${(1-pctP)*100}%"></div></div>
-        <div class="val">${L(x.tot)} · ${x.n}</div></div>`;
-    }).join('')}</div>
-    <div class="leyenda"><span class="lv">Pagado</span><span class="la">Pendiente</span></div>
-  </div>
-  <div class="panel">
-    <div class="panel-cab"><h2>Carga por responsable</h2></div>
-    <div class="t-scroll"><table>
-      <thead><tr><th>Responsable</th><th>Solicitudes</th><th>Pendientes</th><th>Monto gestionado</th></tr></thead>
-      <tbody>${Object.entries(porResp).sort((a,b)=>b[1].n-a[1].n).map(([g,x])=>
-        `<tr><td>${esc(g)}</td><td class="num">${x.n}</td><td class="num">${x.pend}</td><td class="num">${L(x.tot)}</td></tr>`).join('')}</tbody>
-    </table></div>
-  </div>`;
+  renderInformeAgrupado('todo-informe');
 }
 
 /* ============================================================
@@ -1061,7 +994,8 @@ const INF_AGR = {
   'r55-informe': {hoja:'r55', titulo:'Reembolsos C.55', archivo:'Reembolsos_C55',
                   grupos:[{k:'favor', et:'Beneficiario / A favor de', pref:'', plural:'todos los beneficiarios'},
                           {k:'tipo',  et:'Tipo de pago', pref:'', plural:'todos los tipos de pago'},
-                          {k:'_mes', et:'Mes', pref:'', plural:'todos los meses', mes:true}],
+                          {k:'_mes', et:'Mes', pref:'', plural:'todos los meses', mes:true},
+                          {k:'_seg', et:'Resumen por beneficiario (seguimiento)', seguimiento:true}],
                   colExtra:null},
   'r40-informe': {hoja:'r40', titulo:'Reembolsos C.40', archivo:'Reembolsos_C40',
                   grupos:[{k:'favor',   et:'Área / A favor de', pref:'', plural:'todas las áreas'},
@@ -1152,9 +1086,56 @@ function colsDetalle(id){
   return cols;
 }
 
+function selectorSeparar(id){
+  const c = INF_AGR[id], s = selInf(id);
+  if(c.grupos.length<2) return '';
+  return `<label class="et-f">Separar por:</label>
+      <select onchange="selInf('${id}').agr=+this.value; selInf('${id}').grupo=''; renderInformeAgrupado('${id}')">
+        ${c.grupos.map((x,i)=>`<option value="${i}" ${s.agr===i?'selected':''}>${x.et}</option>`).join('')}
+      </select>`;
+}
+/* Lo que antes solo estaba en el informe simple de cada hoja:
+   antigüedad de los pendientes y carga por responsable. */
+function panelesAnalisis(filas, verPen){
+  const rangos = [{et:'0–15 días',min:0,max:15},{et:'16–30 días',min:16,max:30},{et:'31–60 días',min:31,max:60},{et:'Más de 60 días',min:61,max:Infinity}]
+    .map(r=>({...r,n:0,tot:0}));
+  const porResp = {};
+  filas.forEach(r=>{
+    const pend = estadoDe(r)==='PENDIENTE';
+    if(pend){ const d=diasDe(r); const b = d===null?null:rangos.find(a=>d>=a.min&&d<=a.max); if(b){ b.n++; b.tot+=+r.valor||0; } }
+    const g = String(r.realizado||'').trim() || '(sin asignar)';
+    porResp[g] = porResp[g] || {n:0,pend:0,tot:0};
+    porResp[g].n++; porResp[g].tot += +r.valor||0; if(pend) porResp[g].pend++;
+  });
+  const resp = Object.entries(porResp).sort((a,b)=>b[1].n-a[1].n);
+  if(!filas.length) return '';
+  return `<div class="grid2">
+    ${verPen?`<div class="panel">
+      <div class="panel-cab"><h2>Antigüedad de pendientes</h2></div>
+      <div class="t-scroll"><table>
+        <thead><tr><th>Rango</th><th>Solicitudes</th><th>Monto pendiente</th></tr></thead>
+        <tbody>${rangos.map(a=>`<tr><td>${a.et}</td><td class="num">${a.n}</td><td class="num ${a.min>30&&a.n?'dias-alerta':''}">${L(a.tot)}</td></tr>`).join('')}</tbody>
+      </table></div>
+      <div class="pie-tabla">Los pendientes con más de 30 días se marcan como críticos ⚠.</div>
+    </div>`:''}
+    <div class="panel">
+      <div class="panel-cab"><h2>Carga por responsable</h2></div>
+      <div class="t-scroll"><table>
+        <thead><tr><th>Responsable</th><th>Solicitudes</th><th>Pendientes</th><th>Monto gestionado</th></tr></thead>
+        <tbody>${resp.map(([g,x])=>`<tr><td>${esc(g)}</td><td class="num">${x.n}</td><td class="num">${x.pend}</td><td class="num">${L(x.tot)}</td></tr>`).join('')}</tbody>
+      </table></div>
+    </div>
+  </div>`;
+}
+
 function renderInformeAgrupado(id){
   const c = INF_AGR[id], s = selInf(id), g = grupoCfg(id);
   const cont = document.getElementById('inf-contenido');
+  if(g.seguimiento){
+    renderSeguimiento(`<div class="panel no-imprimir"><div class="filtros">${selectorSeparar(id)}
+      <button class="btn peq sec" onclick="window.print()">🖨️ Imprimir</button></div></div>`);
+    return;
+  }
   const lista = listaGrupos(id);
   if(s.grupo && !lista.some(x=>x.clave===s.grupo)) s.grupo = '';
   const verPag = s.estado!=='PENDIENTE', verPen = s.estado!=='PAGADO', ambos = !s.estado;
@@ -1169,10 +1150,7 @@ function renderInformeAgrupado(id){
   const controles = `
   <div class="panel no-imprimir">
     <div class="filtros">
-      ${c.grupos.length>1?`<label class="et-f">Separar por:</label>
-      <select onchange="selInf('${id}').agr=+this.value; selInf('${id}').grupo=''; renderInformeAgrupado('${id}')">
-        ${c.grupos.map((x,i)=>`<option value="${i}" ${s.agr===i?'selected':''}>${x.et}</option>`).join('')}
-      </select>`:''}
+      ${selectorSeparar(id)}
       <label class="et-f">${g.et}:</label>
       <select style="max-width:340px" onchange="selInf('${id}').grupo=this.value; renderInformeAgrupado('${id}')">
         <option value="">General — una sección por ${g.et.toLowerCase()}</option>
@@ -1291,6 +1269,7 @@ function renderInformeAgrupado(id){
   </div>
   ${kpis}
   ${resumen}
+  ${panelesAnalisis(filas, verPen)}
   ${secciones || (cargando?'<div class="vacio">⏳ Cargando datos…</div>':'')}
   ${!s.grupo && nSec===0 && !cargando ? `<div class="panel"><div class="vacio">No hay solicitudes con este filtro.</div></div>`:''}`;
 }
@@ -1445,7 +1424,7 @@ function exportarInfCSV(id){
    SEGUIMIENTO DE PAGOS POR BENEFICIARIO (calculado en vivo
    desde Reembolsos C.55 — se actualiza al agregar registros)
    ============================================================ */
-function renderSeguimiento(){
+function renderSeguimiento(controles){
   // Agrupar por beneficiario normalizado (evita duplicados por espacios/mayúsculas)
   const grupos = {};
   for(const r of DATOS.r55){
@@ -1513,6 +1492,7 @@ function renderSeguimiento(){
   const stG = lista.reduce((s,g)=>({n:s.n+g.n, pend:s.pend+g.pend, mTot:s.mTot+g.mTot, mPag:s.mPag+g.mPag}),{n:0,pend:0,mTot:0,mPag:0});
 
   document.getElementById('inf-contenido').innerHTML = `
+  ${controles||''}
   <div class="panel">
     <div class="seg-banda centros" style="text-align:center;font-size:15px">SEGUIMIENTO DE PAGOS POR BENEFICIARIO — REEMBOLSOS</div>
     <div class="seg-actualizado">✅ Actualizado: ${hoyTxt} &nbsp;|&nbsp; Se actualiza automáticamente al agregar registros en Reembolsos C.55</div>
