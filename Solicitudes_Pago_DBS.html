@@ -363,6 +363,7 @@ tfoot td{background:var(--cielo);font-weight:800;color:var(--azul)}
             <option value="r40">Reembolsos C.40</option>
             <option value="r40-informe">Reembolsos C.40 — General, por área o por mes (pagado / pendiente)</option>
             <option value="seguimiento">Seguimiento de Beneficiarios</option>
+            <option value="depto-informe">📍 En el departamento — no enviados a pago (con motivo)</option>
           </select>
           <button class="btn peq sec" onclick="window.print()">🖨️ Imprimir informe</button>
           <button class="btn peq" onclick="cargarDatos()">🔄 Recargar del servidor</button>
@@ -509,6 +510,8 @@ function desempacarGUU(x){
   const raw = String(x.ndoc??'');
   const p = raw.includes('|') ? raw.split('|') : [];
   x.ga = (p[0]||'').trim(); x.ue = (p[1]||'').trim(); x.ua = (p[2]||'').trim();
+  /* Posiciones 4 y 5: ubicacion del expediente y motivo (ver UBICACIONES). */
+  x.ubic = (p[3]||'').trim().toUpperCase(); x.motivo = (p[4]||'').trim();
 }
 /* Filtro GA/UE/UA: letra (opcional) + número (opcional). Ej.: GA + 9, o solo 70 en cualquiera */
 function pasaGUU(r, letra, num){
@@ -523,8 +526,25 @@ function pasaGUU(r, letra, num){
   });
 }
 function empacarGUU(x){
-  const v = [x.ga,x.ue,x.ua].map(t=>String(t??'').trim().replace(/\|/g,''));
+  const v = [x.ga,x.ue,x.ua,x.ubic,x.motivo].map(t=>String(t??'').replace(/[|\r\n]+/g,' ').replace(/\s{2,}/g,' ').trim());
+  while(v.length>3 && !v[v.length-1]) v.pop();     // sin ubicacion/motivo: queda "9|70|9008" como antes
   return v.some(t=>t) ? v.join('|') : '';
+}
+/* ============================================================
+   UBICACION DEL EXPEDIENTE
+   Indica si la solicitud sigue en el departamento (no se pudo enviar
+   a pago) o ya se envio. Se guarda junto a GA/UE/UA en la columna
+   'ndoc' ("9|70|9008|EN EL DEPARTAMENTO|Falta firma"), asi que no hace
+   falta tocar el servidor ni agregar columnas al Sheet.
+   ============================================================ */
+const UB_DEPTO = 'EN EL DEPARTAMENTO', UB_PAGO = 'ENVIADO A PAGO';
+const UBICACIONES = [UB_DEPTO, UB_PAGO];
+function enDepto(r){ return String(r.ubic||'').toUpperCase()===UB_DEPTO && !esSI(r.pagado); }
+function pillUbic(r){
+  const u = String(r.ubic||'').toUpperCase();
+  if(u===UB_DEPTO) return `<span class="pill pendiente" title="${esc(r.motivo?'Motivo: '+r.motivo:'Sin motivo registrado')}">EN DEPTO.</span>`;
+  if(u===UB_PAGO)  return `<span class="pill pagado">ENVIADO</span>`;
+  return '<span style="color:var(--gris)">—</span>';
 }
 const HOJAS = {
   clausulas: {
@@ -540,7 +560,9 @@ const HOJAS = {
       {k:'realizado', et:'Realizado por', tipo:'text'},
       {k:'ga', et:'GA', etc:'GA', tipo:'text'},
       {k:'ue', et:'UE', etc:'UE', tipo:'text'},
-      {k:'ua', et:'UA', etc:'UA', tipo:'text'}
+      {k:'ua', et:'UA', etc:'UA', tipo:'text'},
+      {k:'ubic', et:'¿Dónde está el expediente?', etc:'Ubicación', tipo:'select', ops:UBICACIONES},
+      {k:'motivo', et:'Motivo por el que no se envió a pago', tipo:'text'}
     ],
     agrupador:'clausula', agrupadorEt:'cláusula'
   },
@@ -557,7 +579,9 @@ const HOJAS = {
       {k:'realizado', et:'Realizado por', tipo:'text'},
       {k:'ga', et:'GA', etc:'GA', tipo:'text'},
       {k:'ue', et:'UE', etc:'UE', tipo:'text'},
-      {k:'ua', et:'UA', etc:'UA', tipo:'text'}
+      {k:'ua', et:'UA', etc:'UA', tipo:'text'},
+      {k:'ubic', et:'¿Dónde está el expediente?', etc:'Ubicación', tipo:'select', ops:UBICACIONES},
+      {k:'motivo', et:'Motivo por el que no se envió a pago', tipo:'text'}
     ],
     agrupador:'tipo', agrupadorEt:'tipo de pago'
   },
@@ -574,7 +598,9 @@ const HOJAS = {
       {k:'realizado', et:'Realizado por', tipo:'text'},
       {k:'ga', et:'GA', etc:'GA', tipo:'text'},
       {k:'ue', et:'UE', etc:'UE', tipo:'text'},
-      {k:'ua', et:'UA', etc:'UA', tipo:'text'}
+      {k:'ua', et:'UA', etc:'UA', tipo:'text'},
+      {k:'ubic', et:'¿Dónde está el expediente?', etc:'Ubicación', tipo:'select', ops:UBICACIONES},
+      {k:'motivo', et:'Motivo por el que no se envió a pago', tipo:'text'}
     ],
     agrupador:'favor', agrupadorEt:'área'
   }
@@ -796,7 +822,7 @@ function filasVisibles(hoja){
 function renderHoja(hoja){
   const cfg = HOJAS[hoja], f = filtros[hoja];
   const cont = document.getElementById('v-'+hoja);
-  const otrasCols = cfg.cols.filter(c=>!['memo','favor','fecha','valor','escaneado','realizado','ndoc'].includes(c.k));
+  const otrasCols = cfg.cols.filter(c=>!['memo','favor','fecha','valor','escaneado','realizado','ndoc','motivo'].includes(c.k));
   cont.innerHTML = `
   <div class="kpis" id="kpi-${hoja}"></div>
   <div class="panel">
@@ -889,7 +915,7 @@ function actualizarHoja(hoja){
     return `<tr>
       <td class="envuelve" style="min-width:120px;max-width:170px">${esc(r.memo)}</td>
       <td class="envuelve" style="min-width:170px">${esc(r.favor)}</td>
-      ${cfg.cols.filter(c=>!['memo','favor','fecha','valor','escaneado','realizado','ndoc'].includes(c.k)).map(c=>`<td>${esc(r[c.k])}</td>`).join('')}
+      ${cfg.cols.filter(c=>!['memo','favor','fecha','valor','escaneado','realizado','ndoc','motivo'].includes(c.k)).map(c=>c.k==='ubic'?`<td>${pillUbic(r)}</td>`:`<td>${esc(r[c.k])}</td>`).join('')}
       <td>${esc(fechaISO(r.fecha)||r.fecha)}</td>
       <td class="num">${L(r.valor)}</td>
       <td style="font-size:10.5px">${esc(r.escaneado)}</td>
@@ -925,6 +951,7 @@ function renderInforme(){
   const hoja = document.getElementById('inf-hoja').value;
   if(hoja==='seguimiento'){ renderSeguimiento(); return; }
   if(hoja==='guu-informe'){ renderInformeGUU(); return; }
+  if(hoja==='depto-informe'){ renderInformeDepto(); return; }
   if(INF_AGR[hoja]){ renderInformeAgrupado(hoja); return; }
   const cfg = HOJAS[hoja], d = DATOS[hoja];
   const s = statsHoja(hoja);
@@ -1854,7 +1881,7 @@ function abrirModalRegistro(hoja, idx){
       return `<div class="campo"><label>${c.et}${c.req?' *':''}</label>
         <select id="f-${c.k}"><option value="">—</option>${c.ops.map(o=>`<option ${nval===String(o).trim().toUpperCase()?'selected':''}>${o}</option>`).join('')}</select></div>`;
     }
-    return `<div class="campo ${c.k==='favor'?'ancho':''}"><label>${c.et}${c.req?' *':''}</label>
+    return `<div class="campo ${c.k==='favor'||c.k==='motivo'?'ancho':''}"><label>${c.et}${c.req?' *':''}</label>
       <input id="f-${c.k}" type="${c.tipo}" ${c.tipo==='number'?'step="0.01" min="0"':''} value="${esc(val)}"></div>`;
   }).join('');
 
@@ -1923,6 +1950,10 @@ async function guardarRegistro(){
     nuevo[c.k] = c.tipo==='number' ? (v===''?0:parseFloat(v)) : v;
   }
   for(const c of CHECKS) nuevo[c] = document.getElementById('f-'+c).checked ? 'SI':'NO';
+  /* Si ya esta pagado, el expediente no puede seguir en el departamento. */
+  if(nuevo.pagado==='SI' && nuevo.ubic===UB_DEPTO) nuevo.ubic = UB_PAGO;
+  if(nuevo.ubic===UB_DEPTO && !nuevo.motivo &&
+     !confirm('Marcaste el expediente EN EL DEPARTAMENTO sin escribir el motivo.\n\n¿Guardarlo así de todas formas?')) return;
   nuevo.ndoc = empacarGUU(nuevo);
 
   /* Fecha de pago: se sella el dia en que se marca PAGADO y ahi se
@@ -2094,6 +2125,120 @@ setInterval(()=>{
 /* ============================================================
    EXPORTAR / RESPALDO
    ============================================================ */
+/* ============================================================
+   INFORME: EXPEDIENTES EN EL DEPARTAMENTO (no enviados a pago)
+   Toma de las tres hojas los registros marcados "EN EL DEPARTAMENTO"
+   que todavia no estan pagados, con su motivo y los dias que llevan.
+   ============================================================ */
+const infDepto = {hoja:'', mes:'', q:''};
+function filasDepto(){
+  const out = [];
+  for(const h of Object.keys(HOJAS)){
+    if(infDepto.hoja && infDepto.hoja!==h) continue;
+    (DATOS[h]||[]).forEach(r=>{
+      if(!enDepto(r)) return;
+      if(infDepto.mes!=='' && mesDe(r)!==+infDepto.mes) return;
+      if(infDepto.q){
+        const q = infDepto.q.toLowerCase();
+        if(![r.memo,r.favor,r.motivo,r.realizado].some(v=>String(v||'').toLowerCase().includes(q))) return;
+      }
+      out.push({...r, _hoja:h});
+    });
+  }
+  return out.sort((a,b)=>(diasDe(b)??-1)-(diasDe(a)??-1));   // los mas antiguos primero
+}
+function renderInformeDepto(){
+  const filas = filasDepto();
+  const tot = filas.reduce((s,r)=>s+(+r.valor||0),0);
+  const dias = filas.map(diasDe).filter(d=>d!==null);
+  const prom = dias.length ? Math.round(dias.reduce((a,b)=>a+b,0)/dias.length) : 0;
+  const max = dias.length ? Math.max(...dias) : 0;
+  const porMotivo = {};
+  filas.forEach(r=>{ const m = String(r.motivo||'').trim() || '(sin motivo registrado)';
+    porMotivo[m] = porMotivo[m] || {n:0,tot:0}; porMotivo[m].n++; porMotivo[m].tot += +r.valor||0; });
+  const porHoja = {};
+  filas.forEach(r=>{ porHoja[r._hoja] = porHoja[r._hoja] || {n:0,tot:0}; porHoja[r._hoja].n++; porHoja[r._hoja].tot += +r.valor||0; });
+  const partes = ['Expedientes en el departamento (no enviados a pago)'];
+  if(infDepto.hoja) partes.push(HOJAS[infDepto.hoja].titulo);
+  if(infDepto.mes!=='') partes.push('Mes: '+MESES[+infDepto.mes]);
+  if(infDepto.q) partes.push('Búsqueda: '+infDepto.q);
+  partes.push('Impreso el '+new Date().toLocaleDateString('es-HN'));
+
+  document.getElementById('inf-contenido').innerHTML = `
+  <div class="panel no-imprimir"><div class="filtros">
+    <select onchange="infDepto.hoja=this.value; renderInformeDepto()">
+      <option value="">Hoja: todas</option>
+      ${Object.keys(HOJAS).map(h=>`<option value="${h}" ${infDepto.hoja===h?'selected':''}>${HOJAS[h].titulo}</option>`).join('')}
+    </select>
+    <select onchange="infDepto.mes=this.value; renderInformeDepto()">
+      <option value="">Mes de elaboración: todos</option>
+      ${MESES.map((m,i)=>`<option value="${i}" ${infDepto.mes!==''&&+infDepto.mes===i?'selected':''}>${m}</option>`).join('')}
+    </select>
+    <input type="search" id="q-depto" placeholder="Buscar memorándum, nombre o motivo…" value="${esc(infDepto.q)}" style="min-width:240px"
+      onchange="infDepto.q=this.value; renderInformeDepto()" onkeyup="if(event.key==='Enter'){infDepto.q=this.value; renderInformeDepto()}">
+    <button class="btn peq sec" onclick="infDepto.hoja='';infDepto.mes='';infDepto.q='';renderInformeDepto()">✕ Limpiar filtros</button>
+    <button class="btn peq sec" onclick="exportarDeptoCSV()">⬇ Exportar CSV</button>
+    <button class="btn peq sec" onclick="window.print()">🖨️ Imprimir</button>
+  </div></div>
+  <div class="solo-imprimir">${esc(partes.join('  ·  '))}</div>
+  <div class="kpis">
+    <div class="kpi ambar"><div class="et">En el departamento</div><div class="val">${filas.length}</div><div class="det">solicitudes sin enviar a pago</div></div>
+    <div class="kpi"><div class="et">Monto detenido</div><div class="val">${L(tot)}</div></div>
+    <div class="kpi"><div class="et">Promedio de días</div><div class="val">${prom}</div><div class="det">desde la elaboración</div></div>
+    <div class="kpi ${max>30?'ambar':''}"><div class="et">El más antiguo</div><div class="val">${max}</div><div class="det">días</div></div>
+  </div>
+  <div class="grid2">
+    <div class="panel">
+      <div class="panel-cab"><h2>Por motivo</h2></div>
+      <div class="t-scroll"><table>
+        <thead><tr><th>Motivo</th><th>Solicitudes</th><th>Monto</th></tr></thead>
+        <tbody>${Object.entries(porMotivo).sort((a,b)=>b[1].n-a[1].n).map(([m,x])=>
+          `<tr><td class="envuelve">${esc(m)}</td><td class="num">${x.n}</td><td class="num">${L(x.tot)}</td></tr>`).join('')
+          || '<tr><td colspan="3"><div class="vacio">Sin datos.</div></td></tr>'}</tbody>
+      </table></div>
+    </div>
+    <div class="panel">
+      <div class="panel-cab"><h2>Por hoja</h2></div>
+      <div class="t-scroll"><table>
+        <thead><tr><th>Hoja</th><th>Solicitudes</th><th>Monto</th></tr></thead>
+        <tbody>${Object.entries(porHoja).map(([h,x])=>
+          `<tr><td>${esc(HOJAS[h].titulo)}</td><td class="num">${x.n}</td><td class="num">${L(x.tot)}</td></tr>`).join('')
+          || '<tr><td colspan="3"><div class="vacio">Sin datos.</div></td></tr>'}</tbody>
+      </table></div>
+    </div>
+  </div>
+  <div class="panel">
+    <div class="panel-cab"><h2>Detalle de solicitudes que no se pudieron enviar a pago</h2></div>
+    <div class="t-scroll"><table>
+      <thead><tr><th>Hoja</th><th>Memorándum</th><th>A favor de</th><th>Fecha elab.</th><th>Valor</th><th>Días</th><th>Motivo</th><th>Realizó</th>${puedeEditar()?'<th class="no-imprimir"></th>':''}</tr></thead>
+      <tbody>${filas.map(r=>{
+        const d = diasDe(r), idx = DATOS[r._hoja].findIndex(x=>x===r || (r.id!==undefined && r.id!=='' && String(x.id)===String(r.id)));
+        return `<tr>
+          <td>${esc(HOJAS[r._hoja].titulo)}</td>
+          <td class="envuelve" style="min-width:120px">${esc(r.memo)}</td>
+          <td class="envuelve" style="min-width:160px">${esc(r.favor)}</td>
+          <td>${esc(fechaISO(r.fecha)||r.fecha)}</td>
+          <td class="num">${L(r.valor)}</td>
+          <td class="num ${d!==null&&d>30?'dias-alerta':''}">${d===null?'—':d}</td>
+          <td class="envuelve" style="min-width:200px">${r.motivo?esc(r.motivo):'<span style="color:var(--gris)">(sin motivo)</span>'}</td>
+          <td class="envuelve" style="max-width:110px">${esc(r.realizado)}</td>
+          ${puedeEditar()?`<td class="no-imprimir acciones-td">${idx>=0?`<button title="Editar" onclick="abrirModalRegistro('${r._hoja}',${idx})">✏️</button>`:''}</td>`:''}
+        </tr>`;}).join('')
+        || `<tr><td colspan="9"><div class="vacio">${cargando?'⏳ Cargando datos del servidor…':'No hay solicitudes marcadas "EN EL DEPARTAMENTO" con estos filtros.'}</div></td></tr>`}</tbody>
+      ${filas.length?`<tfoot><tr><th colspan="4" style="text-align:right">Total</th><th class="num">${L(tot)}</th><th colspan="${puedeEditar()?4:3}"></th></tr></tfoot>`:''}
+    </table></div>
+    <div class="pie-tabla">Se listan las solicitudes marcadas "EN EL DEPARTAMENTO" que no están pagadas, de la más antigua a la más reciente. Para cambiar la ubicación o el motivo, edita el registro (✏️).</div>
+  </div>`;
+}
+function exportarDeptoCSV(){
+  const filas = filasDepto();
+  if(!filas.length){ toast('No hay registros para exportar con este filtro.'); return; }
+  const cab = ['Hoja','N° Memorándum','A favor de','Fecha elaboración','Valor (L)','Días','Motivo','Realizado por','GA','UE','UA'];
+  const datos = filas.map(r=>[HOJAS[r._hoja].titulo, r.memo||'', r.favor||'', fechaISO(r.fecha)||r.fecha||'', +r.valor||0,
+    diasDe(r)??'', r.motivo||'', r.realizado||'', r.ga||'', r.ue||'', r.ua||'']);
+  const csv = '\uFEFF' + [cab,...datos].map(f=>f.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(';')).join('\r\n');
+  descargar(csv, 'Informe_En_Departamento_'+hoyISO()+'.csv', 'text/csv;charset=utf-8');
+}
 function exportarCSV(hoja){
   const cfg = HOJAS[hoja];
   const cab = [...cfg.cols.map(c=>c.et),'Verificado','Aprobado','Firmado','Pagado','Estado','Fecha de pago','Días'];
