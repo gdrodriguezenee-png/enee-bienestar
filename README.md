@@ -13,7 +13,7 @@ y quien intente abrir un archivo por URL directa sin permiso queda bloqueado.
 |---|---|
 | Control de Documentos | `Control_de_Documentos_DBS.html` |
 | Correspondencia | `Correspondencia_Bienestar_Social_ENEE.html` |
-| Solicitudes de Pago | `Solicitudes_Pago_DBS2026.html` |
+| Solicitudes de Pago | `Solicitudes_Pago_DBS.html` |
 | Financiamiento de Cuotas | `Financiamiento_Cuotas_DBS.html` |
 | Generador de Memorandums | `Generador_Memorandums_DBS.html` |
 | Generador de Constancias | `Generador_Constancias_ENEE_v5_3.html` |
