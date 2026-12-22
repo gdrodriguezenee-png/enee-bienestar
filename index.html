@@ -2659,14 +2659,14 @@ header .nav-cuelgan{top:100%}
   'use strict';
   var MESES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
   var usuario = null, items = [], pendiente = false, puedeNube = false, ocupado = false, abierta = false, sel = '', ver = new Date();
-  var clave = null, sal = '', caja = null, listo = false, anteriores = [], passUsada = '', previa = false, abriendo = false, suelta = null;
+  var clave = null, sal = '', caja = null, listo = false, anteriores = [], passUsada = '', antes = [], recuperar = false, intentos = 0, esperar = false, abriendo = false, suelta = null;
   function $(id) { return document.getElementById(id); }
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
   function iso(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
   function sesion() { try { return window.Portal && Portal.sesion(); } catch (e) { return null; } }
   function llave() { return 'dbs_agenda_' + usuario; }
   function hoja() { return 'Agenda_' + usuario; }
-  function guardarLocal() { try { localStorage.setItem(llave(), JSON.stringify({ c: caja, p: pendiente })); } catch (e) {} }
+  function guardarLocal() { try { localStorage.setItem(llave(), JSON.stringify({ c: caja, p: pendiente, a: antes })); } catch (e) {} }
   function estado(t) { $('ag-est').textContent = t; }
 
   function jsonp(q, cb) {
@@ -2697,6 +2697,7 @@ header .nav-cuelgan{top:100%}
   function aFilas() {
     var f = [['id','fecha','hora','texto']];
     if (caja) f.push(['ag-v2', 's' + caja.s, 'h' + caja.v, 't' + caja.d]);
+    antes.forEach(function (c, n) { f.push(['ag-antes' + n, 's' + c.s, 'h' + c.v, 't' + c.d]); });
     return f;
   }
   function leer() {
@@ -2707,13 +2708,15 @@ header .nav-cuelgan{top:100%}
       var ok = !err && Array.isArray(filas) && filas.every(function (r) { return !r || !r[0] || r[0] === 'id' || String(r[0]).indexOf('ag-') === 0; });
       puedeNube = ok; listo = true; if (ok) anteriores = [];
       if (ok) {
-        var remota = null;
+        var remota = null, viejas = [];
         filas.forEach(function (r) {
           if (!r) return;
           var c = function (n) { return String(r[n] || '').slice(1); };
           if (r[0] === 'ag-v2') remota = { s: c(1), v: c(2), d: c(3) };
+          else if (String(r[0]).indexOf('ag-antes') === 0) viejas.push({ s: c(1), v: c(2), d: c(3) });
           else if (String(r[0]).indexOf('ag-') === 0) anteriores.push({ id: String(r[0]), f: c(1), h: c(2), t: c(3) });
         });
+        if (!pendiente) antes = viejas;
         /* Un cambio local sin subir solo gana si es de la misma agenda. */
         if (remota && !(pendiente && caja && caja.s === remota.s)) {
           if (pendiente && caja) suelta = caja;   /* anotado sin conexion: se une al abrir */
@@ -2761,39 +2764,87 @@ header .nav-cuelgan{top:100%}
     var u = usuario, p = passPortal();
     if (!window.crypto || !crypto.subtle || !p || abriendo) { pintar(); return; }
     abriendo = true; passUsada = p;
-    var c = caja, tenia = clave, s = c ? c.s : (sal || b64(crypto.getRandomValues(new Uint8Array(16)))), k = null, guardar = false;
+    var c = caja, aparte = false, tenia = clave, s = c ? c.s : (sal || b64(crypto.getRandomValues(new Uint8Array(16)))), k = null, guardar = false;
     derivar(p, s).then(function (x) {
       k = x;
       if (!c) { guardar = !tenia && anteriores.length > 0; return tenia ? items : anteriores; }
       return descifrar(k, c).catch(function () {
-        if (!tenia) throw new Error('previa');
-        guardar = true; return items;             /* cambio su contrasena: se vuelve a cifrar */
+        if (tenia) { guardar = true; return items; }   /* cambio su contrasena: se vuelve a cifrar */
+        /* Antes de darla por ilegible: lista de usuarios fresca y dos relecturas, por si
+           otra PC esta cambiando la contrasena en este momento. */
+        if (!puedeNube || Portal.origen() !== 'sheet') throw new Error('esperar');
+        if (intentos < 2) { intentos++; throw new Error('releer'); }
+        aparte = true; guardar = true; s = b64(crypto.getRandomValues(new Uint8Array(16)));
+        return derivar(p, s).then(function (x) { k = x; return anteriores; });
       });
     }).then(function (datos) {
       if (u !== usuario) return;
-      clave = k; sal = s; items = datos; previa = false;
+      if (aparte) antes = antes.concat([c]);
+      clave = k; sal = s; items = datos; intentos = 0; esperar = false;
       return unirSuelta(p).then(function (unio) { if (u !== usuario) return; if (guardar || unio) cambio(); else { guardarLocal(); pintar(); if (pendiente) subir(); } });
-    }).catch(function () { if (u === usuario) { previa = true; pintar(); } })
+    }).catch(function (e) {
+        if (u !== usuario) return;
+        if (e.message === 'releer') setTimeout(function () { if (u === usuario && !clave) leer(); }, 2500);
+        else { esperar = true; if (!puedeNube) estado('Sin conexión con el Sheet'); }
+        pintar();
+      })
       .then(function () { if (u === usuario) abriendo = false; });
   }
   function pedirClave() {
     if (!window.crypto || !crypto.subtle) return '<div class="ag-t">La agenda necesita abrir el portal por https</div>';
-    if (!previa) return '<div class="ag-t">Abriendo tu agenda...</div>';
-    return '<form class="ag-clave" id="ag-cf" style="display:flex"><b>Tu contraseña cambió</b>' +
-      '<span>Escribe la anterior una sola vez para recuperar tus anotaciones.</span>' +
-      '<input type="password" id="ag-c1" placeholder="Contraseña anterior" autocomplete="off" required>' +
-      '<span id="ag-cm" style="color:var(--rojo)"></span><button type="button" data-olvido="1">No la recuerdo</button></form>';
+    return '<div class="ag-t">Abriendo tu agenda...</div>';
   }
-  /* Solo si la contrasena se cambio desde otro lado (por ejemplo, el administrador). */
+  /* Nunca se pide clave. Si quedo algo cifrado con una clave distinta, solo se ofrece un enlace. */
+  function pieAntes() {
+    if (!antes.length) return '';
+    if (!recuperar) return '<div class="ag-clave"><button type="button" data-rec="1">Tengo notas guardadas con otra clave</button></div>';
+    return '<form class="ag-clave" id="ag-cf" style="display:flex"><span>Clave con la que las guardaste:</span>' +
+      '<input type="password" id="ag-c1" autocomplete="off" required><span id="ag-cm" style="color:var(--rojo)"></span>' +
+      '<button type="submit" style="text-decoration:none;background:var(--azul);color:#fff;border-radius:8px;padding:7px">Recuperar</button>' +
+      '<button type="button" data-olvido="1">Descartarlas</button></form>';
+  }
   function desbloquear() {
-    var c1 = $('ag-c1'), u = usuario, c = caja; if (!c1 || !c || !c1.value) return;
-    var datos;
+    var c1 = $('ag-c1'), u = usuario; if (!c1 || !c1.value) return;
+    var p = c1.value, quedan = [], halladas = [];
     $('ag-cm').textContent = 'Abriendo...';
-    derivar(c1.value, c.s).then(function (k) { return descifrar(k, c); })
-      .then(function (d) { datos = d; passUsada = passPortal(); return derivar(passUsada, c.s); })
-      .then(function (k) { if (u !== usuario) return; clave = k; sal = c.s; items = datos; previa = false; cambio(); })
-      .catch(function () { if ($('ag-cm')) $('ag-cm').textContent = 'Contraseña incorrecta.'; });
+    Promise.all(antes.map(function (c) {
+      return derivar(p, c.s).then(function (k) { return descifrar(k, c); }).then(function (x) { halladas = halladas.concat(x); }).catch(function () { quedan.push(c); });
+    })).then(function () {
+      if (u !== usuario) return;
+      if (!halladas.length && quedan.length === antes.length) { if ($('ag-cm')) $('ag-cm').textContent = 'Esa clave no las abre.'; return; }
+      var hay = {}; items.forEach(function (i) { hay[i.id] = 1; });
+      items = items.concat(halladas.filter(function (i) { return !hay[i.id]; })); antes = quedan; recuperar = false; cambio();
+    });
   }
+  /* Cuando el administrador cambia la contrasena de alguien, su agenda se vuelve a cifrar
+     con la nueva en el mismo momento, para que al usuario le siga abriendo sola. */
+  function migrar(id, vieja, nueva) {
+    var h = 'Agenda_' + String(id).toLowerCase();
+    jsonp('accion=leer&tipo=' + encodeURIComponent(h), function (err, filas) {
+      if (err || !Array.isArray(filas)) return;
+      var f = filas.filter(function (r) { return r && r[0] === 'ag-v2'; })[0]; if (!f) return;
+      var c = { s: String(f[1]).slice(1), v: String(f[2]).slice(1), d: String(f[3]).slice(1) }, iv = crypto.getRandomValues(new Uint8Array(12));
+      derivar(vieja, c.s).then(function (k) { return crypto.subtle.decrypt({ name: 'AES-GCM', iv: bin(c.v) }, k, bin(c.d)); })
+        .then(function (t) { return derivar(nueva, c.s).then(function (k) { return crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv }, k, t); }); })
+        .then(function (d) {
+          f[2] = 'h' + b64(iv); f[3] = 't' + b64(d);
+          jsonp('data=' + encodeURIComponent(JSON.stringify({ accion: 'reescribir', tipo: h, filas: filas })), function () {});
+        }).catch(function () {});
+    });
+  }
+  (function () {
+    if (!window.Portal || !Portal.guardarUsuarios || !window.crypto || !crypto.subtle) return;
+    var original = Portal.guardarUsuarios;
+    Portal.guardarUsuarios = function (lista, cb) {
+      var claves = {}; Portal.usuarios().forEach(function (x) { claves[x.id] = x.pass; });
+      return original.call(Portal, lista, function (err, res) {
+        if (!err) lista.forEach(function (x) {
+          if (claves[x.id] && x.pass && claves[x.id] !== x.pass && String(x.id).toLowerCase() !== usuario) migrar(x.id, claves[x.id], x.pass);
+        });
+        if (cb) cb(err, res);
+      });
+    };
+  })();
 
   function fila(x) {
     var cuando = x.f ? x.f.split('-').reverse().join('/') : 'Sin fecha';
@@ -2815,8 +2866,7 @@ header .nav-cuelgan{top:100%}
     $('ag-cal').innerHTML = h;
     $('ag').classList.toggle('cerrada', !clave); $('ag-btn').style.display = '';
     if (!clave) {
-      if (!$('ag-cf') || !previa) $('ag-lista').innerHTML = pedirClave();
-      $('ag-btn').style.display = previa ? '' : 'none'; $('ag-btn').textContent = 'Recuperar';
+      $('ag-lista').innerHTML = pedirClave(); $('ag-btn').style.display = 'none';
       return;
     }
     var orden = items.slice().sort(function (x, y) { return (x.f + x.h).localeCompare(y.f + y.h); });
@@ -2829,7 +2879,7 @@ header .nav-cuelgan{top:100%}
       grupo('Próximos', de(function (x) { return x.f > hoy && x.f !== sel; })) +
       grupo('Sin fecha', de(function (x) { return !x.f; })) +
       grupo('Anteriores', de(function (x) { return x.f && x.f < hoy && x.f !== sel; }).reverse());
-    $('ag-lista').innerHTML = html || '<div class="ag-t">Sin anotaciones</div>';
+    $('ag-lista').innerHTML = (html || '<div class="ag-t">Sin anotaciones</div>') + pieAntes();
     $('ag-btn').textContent = '+ Agregar';
   }
 
@@ -2851,11 +2901,12 @@ header .nav-cuelgan{top:100%}
       /* La contrasena cambio con el portal abierto: se relee y se vuelve a cifrar. */
       var p = u && listo && !abriendo ? passPortal() : '';
       if (p && p !== passUsada) { passUsada = p; leer(); }
+      else if (p && esperar && !clave && puedeNube && Portal.origen() === 'sheet') { esperar = false; abrirSola(); }
       return;
     }
-    usuario = u; items = []; clave = null; sal = ''; caja = null; listo = false; anteriores = []; passUsada = ''; previa = abriendo = false; suelta = null; $('ag-lista').innerHTML = ''; pendiente = false; puedeNube = false; abierta = false; sel = ''; ver = new Date();
+    usuario = u; items = []; clave = null; sal = ''; caja = null; listo = false; anteriores = []; passUsada = ''; antes = []; recuperar = esperar = abriendo = false; intentos = 0; suelta = null; $('ag-lista').innerHTML = ''; pendiente = false; puedeNube = false; abierta = false; sel = ''; ver = new Date();
     if (u) {
-      try { var o = JSON.parse(localStorage.getItem(llave()) || '{}'); caja = o.c || null; anteriores = o.i || []; pendiente = !!o.p; } catch (e) {}
+      try { var o = JSON.parse(localStorage.getItem(llave()) || '{}'); caja = o.c || null; antes = o.a || []; anteriores = o.i || []; pendiente = !!o.p; } catch (e) {}
       pintar(); estado('Cargando...'); leer();
     }
     ubicar();
@@ -2889,20 +2940,19 @@ header .nav-cuelgan{top:100%}
     sel = sel === f ? '' : f; $('ag-fec').value = sel || iso(new Date()); pintar(); ubicar();
   };
   $('ag-lista').onclick = function (e) {
+    if (e.target.getAttribute('data-rec')) { recuperar = true; pintar(); $('ag-c1').focus(); return; }
     if (e.target.getAttribute('data-olvido')) {
-      if (!confirm('Se BORRARÁ toda tu agenda y no se puede recuperar. ¿Continuar?')) return;
-      var u = usuario, s = b64(crypto.getRandomValues(new Uint8Array(16))); passUsada = passPortal();
-      derivar(passUsada, s).then(function (k) { if (u !== usuario) return; clave = k; sal = s; items = []; anteriores = []; previa = false; cambio(); });
-      return;
+      if (!confirm('Se borrarán para siempre las notas guardadas con la otra clave. Las actuales no se tocan. ¿Continuar?')) return;
+      antes = []; recuperar = false; cambio(); return;
     }
     var id = e.target.getAttribute('data-borrar');
     if (!id || !confirm('¿Borrar esta anotación?')) return;
     items = items.filter(function (x) { return x.id !== id; }); cambio();
   };
   $('ag-lista').addEventListener('submit', function (e) { e.preventDefault(); desbloquear(); });
-  $('ag-lista').addEventListener('keydown', function (e) { if (e.key === 'Enter' && !clave) { e.preventDefault(); desbloquear(); } });
+  $('ag-lista').addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.id === 'ag-c1') { e.preventDefault(); desbloquear(); } });
   $('ag-btn').onclick = function () {
-    if (!clave) { desbloquear(); return; }
+    if (!clave) return;
     if ($('ag-form').requestSubmit) $('ag-form').requestSubmit();
   };
   $('ag-form').onsubmit = function (e) {
