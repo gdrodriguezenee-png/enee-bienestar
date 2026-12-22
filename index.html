@@ -2604,12 +2604,13 @@ header .nav-cuelgan{top:100%}
 
 <!-- AGENDA-DBS: agenda personal por usuario (mini calendario). Bloque independiente. -->
 <style>
-#ag{position:fixed;right:18px;top:150px;width:236px;max-height:calc(100vh - 170px);z-index:60;display:none;flex-direction:column;
-  background:var(--blanco);background:color-mix(in srgb,var(--blanco) 86%,transparent);border:1px solid var(--raya);
-  border-radius:16px;box-shadow:var(--sombra-alta);color:var(--texto);overflow:hidden}
-#ag.abierta{top:96px;bottom:14px;width:330px;max-height:none}
-#ag-tab{position:fixed;right:0;top:220px;z-index:60;display:none;writing-mode:vertical-rl;padding:16px 10px;border-radius:12px 0 0 12px;
-  background:var(--azul);color:#fff;font-size:15px}
+#ag{position:fixed;right:18px;top:80px;width:310px;max-width:calc(100vw - 20px);z-index:60;display:none;flex-direction:column;
+  background:var(--blanco);border:1px solid var(--raya);border-top:3px solid var(--acento);
+  border-radius:14px;box-shadow:0 18px 44px rgba(0,0,0,.45);color:var(--texto);overflow:hidden}
+#ag-tab{position:relative}
+#ag-tab .ag-n{display:none;position:absolute;top:-6px;right:-6px;min-width:19px;height:19px;padding:0 5px;border-radius:10px;
+  background:var(--acento);color:#003366;font:700 12px/19px 'Barlow',sans-serif;text-align:center}
+#ag-tab[aria-expanded="true"]{background:var(--acento);color:#003366}
 #ag .ag-hd{display:flex;align-items:center;gap:4px;padding:10px 12px 4px}
 #ag .ag-hd b{flex:1;font:700 18px 'Barlow Condensed',sans-serif;color:var(--azul-tx);text-transform:capitalize}
 #ag .ag-ic{background:var(--sup2);color:var(--azul-tx);border-radius:8px;width:28px;height:28px;font-size:16px}
@@ -2619,14 +2620,13 @@ header .nav-cuelgan{top:100%}
 #ag .ag-cal button.hay::after{content:'';position:absolute;left:50%;bottom:2px;width:5px;height:5px;margin-left:-2px;border-radius:50%;background:var(--acento)}
 #ag .ag-cal button.hoy{outline:2px solid var(--acento);outline-offset:-2px}
 #ag .ag-cal button.sel{background:var(--azul-med);color:#fff}
-#ag .ag-lista{flex:1;min-height:90px;overflow:auto;padding:0 12px;border-top:1px solid var(--raya)}
+#ag .ag-lista{flex:0 1 auto;min-height:44px;max-height:230px;overflow:auto;padding:0 12px 4px;border-top:1px solid var(--raya)}
 #ag .ag-t{font-size:11px;font-weight:700;text-transform:uppercase;color:var(--gris2);margin:9px 0 4px}
 #ag .ag-it{display:flex;gap:6px;align-items:flex-start;background:var(--sup2);border-radius:9px;padding:7px 9px;margin-bottom:6px;font-size:13px}
 #ag .ag-it div{flex:1;white-space:pre-wrap;overflow-wrap:anywhere}
 #ag .ag-it small{display:block;color:var(--gris2)}
 #ag .ag-it button{background:none;color:var(--gris2);font-size:16px;padding:0 3px}
-#ag form{display:none;gap:6px;flex-wrap:wrap;padding:8px 12px 0}
-#ag.abierta form{display:flex}
+#ag form{display:flex;gap:6px;flex-wrap:wrap;padding:8px 12px 0}
 #ag form input{font-size:13px;padding:6px 8px}
 #ag .ag-clave{display:flex;flex-direction:column;gap:7px;padding:10px 0;font-size:12px}
 #ag .ag-clave input{font-size:13px;padding:7px 9px}
@@ -2636,7 +2636,6 @@ header .nav-cuelgan{top:100%}
 #ag .ag-main{width:100%;background:var(--azul);color:#fff;border-radius:9px;padding:9px;font-size:14px}
 #ag .ag-est{font-size:11px;color:var(--gris2);text-align:center;margin-top:5px}
 </style>
-<button type="button" id="ag-tab">Mi agenda</button>
 <aside id="ag" aria-label="Mi agenda">
   <div class="ag-hd"><b id="ag-mes"></b><button type="button" class="ag-ic" id="ag-ant" aria-label="Mes anterior">&#8249;</button><button type="button" class="ag-ic" id="ag-sig" aria-label="Mes siguiente">&#8250;</button><button type="button" class="ag-ic" id="ag-x" aria-label="Cerrar agenda">&times;</button></div>
   <div class="ag-cal" id="ag-cal"></div>
@@ -2646,14 +2645,14 @@ header .nav-cuelgan{top:100%}
     <input type="date" id="ag-fec" style="flex:1;width:auto" aria-label="Fecha (opcional)">
     <input type="time" id="ag-hor" style="width:105px" aria-label="Hora (opcional)">
   </form>
-  <div class="ag-pie"><button type="button" class="ag-main" id="ag-btn">Abrir mi agenda</button><div class="ag-est" id="ag-est"></div></div>
+  <div class="ag-pie"><button type="button" class="ag-main" id="ag-btn">+ Agregar</button><div class="ag-est" id="ag-est"></div></div>
 </aside>
 <script>
 (function () {
   'use strict';
   var MESES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
-  var usuario = null, items = [], pendiente = false, puedeNube = false, ocupado = false, abierta = false, pestana = false, sel = '', ver = new Date();
-  var clave = null, sal = '', caja = null, listo = false, anteriores = [];
+  var usuario = null, items = [], pendiente = false, puedeNube = false, ocupado = false, abierta = false, sel = '', ver = new Date();
+  var clave = null, sal = '', caja = null, listo = false, anteriores = [], passUsada = '', previa = false, abriendo = false, suelta = null;
   function $(id) { return document.getElementById(id); }
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
   function iso(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
@@ -2675,7 +2674,7 @@ header .nav-cuelgan{top:100%}
     document.head.appendChild(s);
   }
 
-  /* La agenda viaja y se guarda CIFRADA (AES-GCM) con una clave que solo sabe su dueno. */
+  /* La agenda viaja y se guarda CIFRADA (AES-GCM) con la contrasena del portal de su dueno. */
   function b64(buf) { var s = ''; new Uint8Array(buf).forEach(function (c) { s += String.fromCharCode(c); }); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
   function bin(t) { return Uint8Array.from(atob(t.replace(/-/g, '+').replace(/_/g, '/')), function (c) { return c.charCodeAt(0); }); }
   function derivar(pass, s) {
@@ -2699,7 +2698,7 @@ header .nav-cuelgan{top:100%}
       if (u !== usuario) return;
       /* Si llega algo que no es una agenda, NO se escribe: podria ser otra hoja. */
       var ok = !err && Array.isArray(filas) && filas.every(function (r) { return !r || !r[0] || r[0] === 'id' || String(r[0]).indexOf('ag-') === 0; });
-      puedeNube = ok; listo = true;
+      puedeNube = ok; listo = true; if (ok) anteriores = [];
       if (ok) {
         var remota = null;
         filas.forEach(function (r) {
@@ -2709,9 +2708,12 @@ header .nav-cuelgan{top:100%}
           else if (String(r[0]).indexOf('ag-') === 0) anteriores.push({ id: String(r[0]), f: c(1), h: c(2), t: c(3) });
         });
         /* Un cambio local sin subir solo gana si es de la misma agenda. */
-        if (remota && !(pendiente && caja && caja.s === remota.s)) { caja = remota; pendiente = false; guardarLocal(); }
+        if (remota && !(pendiente && caja && caja.s === remota.s)) {
+          if (pendiente && caja) suelta = caja;   /* anotado sin conexion: se une al abrir */
+          caja = remota; pendiente = false;
+        }
       }
-      estado(ok ? 'Agenda cifrada' : 'Guardado solo en esta PC'); pintar();
+      estado(ok ? 'Agenda cifrada' : 'Guardado solo en esta PC'); abrirSola();
     });
   }
   function subir() {
@@ -2723,7 +2725,7 @@ header .nav-cuelgan{top:100%}
     ocupado = true; estado('Guardando...');
     jsonp(q, function (err, res) {
       ocupado = false;
-      if (u !== usuario) return;
+      if (u !== usuario) { if (usuario && pendiente && caja) subir(); return; }
       if (err || (res && res.ok === false)) { estado('Guardado solo en esta PC'); return; }
       if (copia !== JSON.stringify(caja)) { subir(); return; }
       pendiente = false; guardarLocal(); estado('Cifrada y sincronizada');
@@ -2735,44 +2737,61 @@ header .nav-cuelgan{top:100%}
     cifrar().then(function (c) { if (u !== usuario) return; caja = c; pendiente = true; guardarLocal(); subir(); });
   }
 
+  function passPortal() { try { return Portal.buscarUsuario(sesion().id).pass || ''; } catch (e) { return ''; } }
+  function descifrar(k, c) {
+    return crypto.subtle.decrypt({ name: 'AES-GCM', iv: bin(c.v) }, k, bin(c.d)).then(function (t) { return JSON.parse(new TextDecoder().decode(t)); });
+  }
+  function unirSuelta(p) {
+    if (!suelta) return Promise.resolve(false);
+    var c = suelta;
+    return derivar(p, c.s).then(function (k) { return descifrar(k, c); }).then(function (x) {
+      var hay = {}; items.forEach(function (i) { hay[i.id] = 1; });
+      items = items.concat(x.filter(function (i) { return !hay[i.id]; })); suelta = null; return true;
+    }).catch(function () { return false; });
+  }
+  /* Abre la agenda con la contrasena del portal, sin preguntar nada. */
+  function abrirSola() {
+    var u = usuario, p = passPortal();
+    if (!window.crypto || !crypto.subtle || !p || abriendo) { pintar(); return; }
+    abriendo = true; passUsada = p;
+    var c = caja, tenia = clave, s = c ? c.s : (sal || b64(crypto.getRandomValues(new Uint8Array(16)))), k = null, guardar = false;
+    derivar(p, s).then(function (x) {
+      k = x;
+      if (!c) { guardar = !tenia && anteriores.length > 0; return tenia ? items : anteriores; }
+      return descifrar(k, c).catch(function () {
+        if (!tenia) throw new Error('previa');
+        guardar = true; return items;             /* cambio su contrasena: se vuelve a cifrar */
+      });
+    }).then(function (datos) {
+      if (u !== usuario) return;
+      clave = k; sal = s; items = datos; previa = false;
+      return unirSuelta(p).then(function (unio) { if (u !== usuario) return; if (guardar || unio) cambio(); else { guardarLocal(); pintar(); if (pendiente) subir(); } });
+    }).catch(function () { if (u === usuario) { previa = true; pintar(); } })
+      .then(function () { if (u === usuario) abriendo = false; });
+  }
   function pedirClave() {
     if (!window.crypto || !crypto.subtle) return '<div class="ag-t">La agenda necesita abrir el portal por https</div>';
-    if (!listo) return '<div class="ag-t">Cargando...</div>';
-    var nueva = !caja;
-    return '<form class="ag-clave" id="ag-cf" style="display:flex">' +
-      (nueva ? '<b>Crea tu clave de agenda</b><span>Solo tú la sabrás. Si la olvidas, las anotaciones no se pueden recuperar.</span>' : '<b>Agenda bloqueada</b>') +
-      '<input type="password" id="ag-c1" placeholder="Clave de agenda" autocomplete="off" required>' +
-      (nueva ? '<input type="password" id="ag-c2" placeholder="Repetir clave" autocomplete="off" required>' : '') +
-      '<span id="ag-cm" style="color:var(--rojo)"></span>' +
-      (nueva ? '' : '<button type="button" data-olvido="1">Olvidé mi clave</button>') + '</form>';
+    if (!previa) return '<div class="ag-t">Abriendo tu agenda...</div>';
+    return '<form class="ag-clave" id="ag-cf" style="display:flex"><b>Tu contraseña cambió</b>' +
+      '<span>Escribe la anterior una sola vez para recuperar tus anotaciones.</span>' +
+      '<input type="password" id="ag-c1" placeholder="Contraseña anterior" autocomplete="off" required>' +
+      '<span id="ag-cm" style="color:var(--rojo)"></span><button type="button" data-olvido="1">No la recuerdo</button></form>';
   }
+  /* Solo si la contrasena se cambio desde otro lado (por ejemplo, el administrador). */
   function desbloquear() {
-    var c1 = $('ag-c1'), c2 = $('ag-c2'), u = usuario;
-    if (!c1) return;
-    var p = c1.value, aviso = function (t) { if ($('ag-cm')) $('ag-cm').textContent = t; };
-    if (!caja) {
-      var yo = null; try { yo = Portal.buscarUsuario(sesion().id); } catch (e) {}
-      if (p.length < 8) return aviso('Usa al menos 8 caracteres.');
-      if (yo && yo.pass === p) return aviso('Usa una distinta a la del portal.');
-      if (p !== c2.value) return aviso('Las dos claves no son iguales.');
-    }
-    var actual = caja, s = actual ? actual.s : b64(crypto.getRandomValues(new Uint8Array(16)));
-    aviso('Abriendo...');
-    derivar(p, s).then(function (k) {
-      if (!actual) return { k: k, datos: anteriores };
-      return crypto.subtle.decrypt({ name: 'AES-GCM', iv: bin(actual.v) }, k, bin(actual.d))
-        .then(function (t) { return { k: k, datos: JSON.parse(new TextDecoder().decode(t)) }; });
-    }).then(function (r) {
-      if (u !== usuario) return;
-      clave = r.k; sal = s; items = r.datos;
-      if (actual) pintar(); else cambio();
-    }).catch(function () { aviso('Clave incorrecta.'); });
+    var c1 = $('ag-c1'), u = usuario, c = caja; if (!c1 || !c || !c1.value) return;
+    var datos;
+    $('ag-cm').textContent = 'Abriendo...';
+    derivar(c1.value, c.s).then(function (k) { return descifrar(k, c); })
+      .then(function (d) { datos = d; passUsada = passPortal(); return derivar(passUsada, c.s); })
+      .then(function (k) { if (u !== usuario) return; clave = k; sal = c.s; items = datos; previa = false; cambio(); })
+      .catch(function () { if ($('ag-cm')) $('ag-cm').textContent = 'Contraseña incorrecta.'; });
   }
 
   function fila(x) {
     var cuando = x.f ? x.f.split('-').reverse().join('/') : 'Sin fecha';
     return '<div class="ag-it"><div>' + esc(x.t) + '<small>' + esc(cuando + (x.h ? ' · ' + x.h : '')) + '</small></div>' +
-      (abierta ? '<button type="button" data-borrar="' + esc(x.id) + '" aria-label="Borrar">&times;</button>' : '') + '</div>';
+      '<button type="button" data-borrar="' + esc(x.id) + '" aria-label="Borrar">&times;</button>' + '</div>';
   }
   function grupo(titulo, lista) { return lista.length ? '<div class="ag-t">' + titulo + '</div>' + lista.map(fila).join('') : ''; }
 
@@ -2787,36 +2806,50 @@ header .nav-cuelgan{top:100%}
         (items.some(function (x) { return x.f === f; }) ? 'hay' : '') + '">' + i + '</button>';
     }
     $('ag-cal').innerHTML = h;
-    $('ag').classList.toggle('cerrada', !clave);
-    $('ag').classList.toggle('abierta', abierta);
+    $('ag').classList.toggle('cerrada', !clave); $('ag-btn').style.display = '';
     if (!clave) {
-      if (!$('ag-cf')) $('ag-lista').innerHTML = pedirClave();
-      $('ag-btn').textContent = !caja ? 'Crear mi agenda' : 'Desbloquear';
+      if (!$('ag-cf') || !previa) $('ag-lista').innerHTML = pedirClave();
+      $('ag-btn').style.display = previa ? '' : 'none'; $('ag-btn').textContent = 'Recuperar';
       return;
     }
     var orden = items.slice().sort(function (x, y) { return (x.f + x.h).localeCompare(y.f + y.h); });
     var de = function (cond) { return orden.filter(cond); };
-    var html = sel ? grupo('Día seleccionado', de(function (x) { return x.f === sel; }))
-      : grupo('Hoy', de(function (x) { return x.f === hoy; })) +
-        grupo('Próximos', de(function (x) { return x.f > hoy; })) +
-        grupo('Sin fecha', de(function (x) { return !x.f; })) +
-        (abierta ? grupo('Anteriores', de(function (x) { return x.f && x.f < hoy; }).reverse()) : '');
+    var n = de(function (x) { return x.f >= hoy; }).length, b = boton.querySelector('.ag-n');
+    b.textContent = n; b.style.display = n ? 'block' : 'none';
+    var delDia = de(function (x) { return sel && x.f === sel; });
+    var html = (sel ? (grupo(sel.split('-').reverse().join('/'), delDia) || '<div class="ag-t">' + sel.split('-').reverse().join('/') + ': sin anotaciones</div>') : '') +
+      grupo('Hoy', de(function (x) { return x.f === hoy && x.f !== sel; })) +
+      grupo('Próximos', de(function (x) { return x.f > hoy && x.f !== sel; })) +
+      grupo('Sin fecha', de(function (x) { return !x.f; })) +
+      grupo('Anteriores', de(function (x) { return x.f && x.f < hoy && x.f !== sel; }).reverse());
     $('ag-lista').innerHTML = html || '<div class="ag-t">Sin anotaciones</div>';
-    $('ag-btn').textContent = abierta ? '+ Agregar' : 'Abrir mi agenda';
-    $('ag').classList.toggle('abierta', abierta);
+    $('ag-btn').textContent = '+ Agregar';
   }
 
-  /* En pantallas anchas va al costado; en las angostas, una pestana para no tapar los modulos. */
+  /* Boton en la barra; la ventanita cuelga de el y cerrada no ocupa nada. */
+  var boton = document.createElement('button');
+  boton.type = 'button'; boton.id = 'ag-tab'; boton.className = 'b-ghost'; boton.title = 'Mi agenda';
+  boton.setAttribute('aria-expanded', 'false'); boton.setAttribute('aria-controls', 'ag');
+  boton.innerHTML = '&#128197; Agenda<span class="ag-n"></span>';
+  (function () { var r = $('btn-tema'); if (r) r.parentNode.insertBefore(boton, r); })();
   function ubicar() {
-    var ancha = window.innerWidth >= 1650, ver_ = usuario && (ancha || abierta || pestana);
-    $('ag').style.display = ver_ ? 'flex' : 'none';
-    $('ag-tab').style.display = usuario && !ver_ ? 'block' : 'none';
-    $('ag-x').style.display = abierta || !ancha ? '' : 'none';
+    var v = !!usuario && abierta, p = $('ag');
+    p.style.display = v ? 'flex' : 'none'; boton.setAttribute('aria-expanded', String(v));
+    if (!v) return;
+    var r = boton.getBoundingClientRect(), t = Math.max(8, r.bottom + 12), ancho = p.offsetWidth;
+    p.style.top = t + 'px'; p.style.maxHeight = (window.innerHeight - t - 12) + 'px';
+    p.style.right = 'auto'; p.style.left = Math.max(10, Math.min(r.right - ancho, window.innerWidth - ancho - 18)) + 'px';
   }
+  function cerrarAg() { if (!abierta) return; abierta = false; sel = ''; ubicar(); }
   function revisar() {
     var s = sesion(), d = $('dash'), u = s && d && d.style.display === 'flex' ? String(s.id).toLowerCase() : null;
-    if (u === usuario) return;
-    usuario = u; items = []; clave = null; sal = ''; caja = null; listo = false; anteriores = []; $('ag-lista').innerHTML = ''; pendiente = false; puedeNube = false; abierta = pestana = false; sel = ''; ver = new Date();
+    if (u === usuario) {
+      /* La contrasena cambio con el portal abierto: se relee y se vuelve a cifrar. */
+      var p = u && listo && !abriendo ? passPortal() : '';
+      if (p && p !== passUsada) { passUsada = p; leer(); }
+      return;
+    }
+    usuario = u; items = []; clave = null; sal = ''; caja = null; listo = false; anteriores = []; passUsada = ''; previa = abriendo = false; suelta = null; $('ag-lista').innerHTML = ''; pendiente = false; puedeNube = false; abierta = false; sel = ''; ver = new Date();
     if (u) {
       try { var o = JSON.parse(localStorage.getItem(llave()) || '{}'); caja = o.c || null; anteriores = o.i || []; pendiente = !!o.p; } catch (e) {}
       pintar(); estado('Cargando...'); leer();
@@ -2824,18 +2857,26 @@ header .nav-cuelgan{top:100%}
     ubicar();
   }
 
-  $('ag-tab').onclick = function () { pestana = true; ubicar(); };
-  $('ag-x').onclick = function () { abierta = pestana = false; sel = ''; pintar(); ubicar(); };
+  boton.onclick = function () {
+    if (abierta) { cerrarAg(); return; }
+    abierta = true; sel = ''; ver = new Date(); $('ag-fec').value = iso(ver); pintar(); ubicar();
+  };
+  $('ag-x').onclick = function () { cerrarAg(); boton.focus(); };
+  /* mousedown: los clics internos vuelven a dibujar la lista y perderian su origen. */
+  document.addEventListener('mousedown', function (e) { if (!$('ag').contains(e.target) && !boton.contains(e.target)) cerrarAg(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && abierta) { cerrarAg(); boton.focus(); } });
   $('ag-ant').onclick = function () { ver = new Date(ver.getFullYear(), ver.getMonth() - 1, 1); pintar(); };
   $('ag-sig').onclick = function () { ver = new Date(ver.getFullYear(), ver.getMonth() + 1, 1); pintar(); };
   $('ag-cal').onclick = function (e) {
     var f = e.target.getAttribute('data-dia'); if (!f || !clave) return;
-    sel = sel === f ? '' : f; abierta = true; $('ag-fec').value = sel; pintar(); ubicar();
+    sel = sel === f ? '' : f; $('ag-fec').value = sel || iso(new Date()); pintar(); ubicar();
   };
   $('ag-lista').onclick = function (e) {
     if (e.target.getAttribute('data-olvido')) {
       if (!confirm('Se BORRARÁ toda tu agenda y no se puede recuperar. ¿Continuar?')) return;
-      caja = null; anteriores = []; pendiente = true; guardarLocal(); subir(); $('ag-lista').innerHTML = ''; pintar(); return;
+      var u = usuario, s = b64(crypto.getRandomValues(new Uint8Array(16))); passUsada = passPortal();
+      derivar(passUsada, s).then(function (k) { if (u !== usuario) return; clave = k; sal = s; items = []; anteriores = []; previa = false; cambio(); });
+      return;
     }
     var id = e.target.getAttribute('data-borrar');
     if (!id || !confirm('¿Borrar esta anotación?')) return;
@@ -2845,7 +2886,6 @@ header .nav-cuelgan{top:100%}
   $('ag-lista').addEventListener('keydown', function (e) { if (e.key === 'Enter' && !clave) { e.preventDefault(); desbloquear(); } });
   $('ag-btn').onclick = function () {
     if (!clave) { desbloquear(); return; }
-    if (!abierta) { abierta = true; pintar(); ubicar(); return; }
     if ($('ag-form').requestSubmit) $('ag-form').requestSubmit();
   };
   $('ag-form').onsubmit = function (e) {
@@ -2868,9 +2908,9 @@ header .nav-cuelgan{top:100%}
 .navidad #nav-paisaje-dash,.navidad #dash header .nav-cuelgan{display:none!important}
 #nav-fondo .nav-paisaje{height:40vh;min-height:240px;z-index:2}
 #nav-fondo .nav-cuelgan{top:70px;z-index:1;display:block}
-#nav-fondo .nav-luna{top:17%;right:285px}
+#nav-fondo .nav-luna{top:17%;right:9%}
 #nav-fondo .nav-mono{width:min(460px,calc(50vw - 500px))}
-@media(max-width:1500px){#nav-fondo .nav-mono{display:none!important}}
+@media(max-width:1500px){#nav-fondo .nav-luna,#nav-fondo .nav-mono{display:none!important}}
 /* El fondo es oscuro en ambos temas: los textos sueltos van en claro. */
 .navidad #dash .intro h3{color:#f7f0dc}
 .navidad #dash .intro p,.navidad #dash .intro span[style],.navidad #dash .sesion-info,.navidad #dash .grupo-tit{color:#c5d3e3!important}
