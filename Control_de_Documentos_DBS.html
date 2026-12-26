@@ -492,8 +492,11 @@ var LARGO_MAX = 20000;
 function cabe(body){ return JSON.stringify(body).length<=LARGO_MAX; }
 var ESPERA=30000;
 
+var MOTIVO_CARGA='';   // por que no se pudo leer, cuando el servidor si respondio
+
+function tokenPortal(){ return localStorage.getItem(Portal.CONFIG.claveToken) || ''; }
 function pedir(body, cb){
-  body.token = localStorage.getItem(Portal.CONFIG.claveToken) || '';
+  body.token = tokenPortal();
   var corte=new AbortController(), t=setTimeout(function(){ corte.abort(); }, ESPERA), res=null, err=null;
   fetch(SCRIPT_URL, {method:'POST', body:new URLSearchParams({data:JSON.stringify(body)}), credentials:'omit', signal:corte.signal})
     .then(function(r){ return r.json(); })
@@ -502,15 +505,19 @@ function pedir(body, cb){
       clearTimeout(t);
       if(res && res.version) BACKEND_VER=Number(res.version)||0;
       // La sesion vencio: se vuelve a ingresar. Lo pendiente de enviar queda guardado en el equipo.
-      if(res && res.codigo==='sesion' && body.token===localStorage.getItem(Portal.CONFIG.claveToken)){ Portal.salir('expirada'); return; }
-      if(res && (res.codigo==='portal' || res.codigo==='sesion')) cb(new Error(res.error));     // pasajero: se reintenta
+      var portalViejo = !Portal.CONFIG.claveToken;     // guard.js anterior: no entrega la sesion
+      if(res && res.codigo==='sesion' && !portalViejo && body.token===tokenPortal()){ Portal.salir('expirada'); return; }
+      if(res && (res.codigo==='portal' || res.codigo==='sesion')){     // se reintenta
+        err=new Error(portalViejo ? 'El Portal publicado es una versión anterior. Hay que subir index.html y guard.js nuevos.' : res.error);
+        err.aviso=true; cb(err);
+      }
       else cb(err, res);
     });
 }
 function apiPost(body,cb){ pedir(body,cb); }
 function apiGet(tipo,cb){
   pedir({accion:'leer',tipo:tipo}, function(err,res){
-    if(!err && !Array.isArray(res)) err=new Error((res&&res.error)||'Respuesta no válida');
+    if(!err && !Array.isArray(res)){ err=new Error((res&&res.error)||'Respuesta no válida'); err.aviso=!!(res&&res.error); }
     cb(err,res);
   });
 }
@@ -782,7 +789,7 @@ function cargarDatos(silencioso, cb){
           if(Array.isArray(data[tid])) DB[tid]=filtrarFilas(data[tid], tid);
         }
       }
-      cargandoAhora = false; datosListos = true;
+      cargandoAhora = false; datosListos = true; MOTIVO_CARGA='';
       syncStatus('ok','Sincronizado');
       actualizarTabs(); poblarResp(); render();
       if(!silencioso) hideLoad();
@@ -796,16 +803,17 @@ function cargarDatos(silencioso, cb){
 }
 
 function cargarDatosIndividual(silencioso, cb){
-  var lista=tiposPermitidos(), pending=lista.length, errs=0, antes=escrituras;
+  var lista=tiposPermitidos(), pending=lista.length, errs=0, antes=escrituras, motivo='';
   for(var i=0;i<lista.length;i++){
     (function(t){
       apiGet(t.id,function(err,rows){
-        if(err||!Array.isArray(rows)) errs++;
+        if(err||!Array.isArray(rows)){ errs++; if(err&&err.aviso) motivo=err.message; }
         else if(!guardandoAhora&&antes===escrituras) DB[t.id]=filtrarFilas(rows, t.id);
         pending--;
         if(pending===0){
           cargandoAhora = false; if(errs===0) datosListos = true;
-          syncStatus(errs===0?'ok':'err',errs===0?'Sincronizado':'Sin conexión');
+          MOTIVO_CARGA=motivo;
+          syncStatus(errs===0?'ok':'err',errs===0?'Sincronizado':(motivo?'Sin acceso a los datos':'Sin conexión'));
           actualizarTabs(); poblarResp(); render();
           if(!silencioso) hideLoad();
           if(cb) cb(errs?new Error('Sin conexión'):null);
@@ -819,7 +827,7 @@ function recargar(){
   cargarDatos(false, function(err){
     if(!err) toast('Datos actualizados');
     else if(cargandoAhora) toast('Ya se está actualizando','warn');
-    else toast('No se pudo actualizar. Revisa tu internet.','error');
+    else toast('No se pudo actualizar. '+(MOTIVO_CARGA||'Revisa tu internet.'),'error');
   });
 }
 
@@ -976,7 +984,7 @@ function render(){
   tbody.innerHTML='';
   var cols=esCirug?9:(esHoja?7:6);
   if(!filtrados.length){
-    tbody.innerHTML='<tr class="empty-row"><td colspan="'+cols+'">'+(!datosListos?(cargandoAhora?'Cargando...':'No se pudieron cargar los datos. Revisa tu internet y pulsa Actualizar.'):(datos.length?'Ningún registro coincide con los filtros.':'Sin registros en esta sección.'))+'</td></tr>';
+    tbody.innerHTML='<tr class="empty-row"><td colspan="'+cols+'">'+(!datosListos?(cargandoAhora?'Cargando...':'No se pudieron cargar los datos. '+(MOTIVO_CARGA?Portal.esc(MOTIVO_CARGA):'Revisa tu internet y pulsa Actualizar.')):(datos.length?'Ningún registro coincide con los filtros.':'Sin registros en esta sección.'))+'</td></tr>';
   } else {
     for(var j=0;j<filtrados.length;j++){
       var d=filtrados[j];

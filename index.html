@@ -303,8 +303,8 @@ html,body{overflow-x:hidden;overflow-x:clip}
     </div>
     <div class="bd">
       <div class="nota">
-        Los usuarios viven en la hoja <b>Usuarios</b> del Google Sheets. Cualquier cambio que guardes
-        aqu&iacute; se aplica en todas las computadoras y tambi&eacute;n en Control de Documentos.
+        Los usuarios viven en la hoja de Google <b>Portal DBS</b>, con las contrase&ntilde;as cifradas. Cualquier cambio
+        que guardes aqu&iacute; se aplica en todas las computadoras.
       </div>
       <div class="tabla-wrap">
         <table>
@@ -355,7 +355,7 @@ html,body{overflow-x:hidden;overflow-x:clip}
 
 <div id="toast"></div>
 
-<script src="guard.js?v=7"></script>
+<script src="guard.js?v=8"></script>
 <!-- GUARD-FALTANTE: aviso claro cuando guard.js no llego a cargar -->
 <script>
 /* Si se abre este index.html suelto (sin guard.js al lado), antes el boton
@@ -717,15 +717,9 @@ if (!window.Portal) {
     if (nue === act)          { aviso('mp-aviso', 'La nueva contraseña es igual a la actual.'); return; }
 
     var btn = this; btn.disabled = true; btn.textContent = 'Guardando...';
-    Portal.cambiarUsuarios(function (lista) {
-      var yo = lista.filter(function (u) { return u.id === sesion.id; })[0];
-      if (!yo) return 'No se encontró tu usuario';
-      if (act !== yo.pass) return 'La contraseña actual no coincide';
-      yo.pass = nue;
-    }, function (err) {
+    Portal.cambiarClave(act, nue, function (err) {
       btn.disabled = false; btn.textContent = 'Guardar';
       if (err) { aviso('mp-aviso', err.message + '.'); return; }
-      Portal.publicarSSO(Portal.buscarUsuario(sesion.id));
       cerrar('m-mipass'); pintarSesion();
       toast('Contraseña actualizada', 'ok');
     });
@@ -740,7 +734,7 @@ if (!window.Portal) {
       b.disabled = false; b.textContent = 'Refrescar';
       if (err) { toast('No se pudo leer la hoja: ' + err.message, 'err'); return; }
       pintarUsuarios(); alDia(); toast('Lista actualizada', 'ok');
-    }, true);
+    });
   });
 
   $('u-nuevo').addEventListener('click', function () { abrirEditor(''); });
@@ -884,24 +878,14 @@ if (!window.Portal) {
       aviso('e-aviso', 'Marca al menos un módulo, o hazlo administrador.'); return;
     }
 
-    function cambio(lista) {
-      if (lista.some(function (u) { return (!original || u.id !== original.id) && String(u.id).toLowerCase() === d.id.toLowerCase(); }))
-        return 'Ya existe un usuario con ese nombre';
-      if (!original) {
-        lista.push({ id:d.id, nombre:d.nombre, pass:d.pass, rol:d.rol, protegido:false,
-                     tabs:[], permisos:d.permisos, claves:d.claves });
-        return;
-      }
-      var u = lista.filter(function (z) { return z.id === original.id; })[0];
-      if (!u) return 'Otra persona ya eliminó o renombró a este usuario. Refresca la lista';
-      u.id = d.id; u.nombre = d.nombre; u.rol = d.rol; u.permisos = d.permisos; u.claves = d.claves;
-      if (d.pass) u.pass = d.pass;
+    function cambio(cb) {
+      Portal.guardarUsuario(original ? original.id : '',
+        { id:d.id, nombre:d.nombre, rol:d.rol, permisos:d.permisos, claves:d.claves, clave:d.pass }, cb);
     }
-    if (renombrado && window.AgendaRenombrar) window.AgendaRenombrar(original.id, d.id);
     persistir(cambio, this, 'Guardar cambios', function () {
       cerrar('m-editar'); pintarUsuarios();
       // Su fecha de cumpleanos y su lugar en "quien ve el calendario" pasan al nuevo usuario.
-      if (renombrado && window.CumplesRenombrar) window.CumplesRenombrar(original.id, d.id, d.nombre);
+      if (renombrado && window.CumplesRenombrar) window.CumplesRenombrar();
       if (original && original.id === sesion.id) {
         alDia();
       }
@@ -913,8 +897,8 @@ if (!window.Portal) {
     var u = Portal.buscarUsuario(editando);
     if (!u) return;
     if (!confirm('Eliminar a "' + u.nombre + '"?\n\nPerdera el acceso al portal de inmediato.')) return;
-    persistir(function (lista) {
-      for (var i = lista.length - 1; i >= 0; i--) if (lista[i].id === u.id) lista.splice(i, 1);
+    persistir(function (cb) {
+      Portal.eliminarUsuario(u.id, cb);
     }, this, 'Eliminar', function () {
       cerrar('m-editar'); pintarUsuarios(); toast('Usuario eliminado', 'ok');
     });
@@ -923,7 +907,7 @@ if (!window.Portal) {
   // Guarda en la hoja y avisa si no se pudo.
   function persistir(cambio, btn, etiqueta, ok) {
     btn.disabled = true; btn.textContent = 'Guardando...';
-    Portal.cambiarUsuarios(cambio, function (err) {
+    cambio(function (err) {
       btn.disabled = false; btn.textContent = etiqueta;
       if (err) { aviso('e-aviso', err.message + '.'); return; }
       ok();
@@ -937,7 +921,6 @@ if (!window.Portal) {
     if (!sesion) return;
     var s = Portal.sesion();
     if (!s) { Portal.salir('expirada'); return; }
-    if (Portal.origen() === 'sheet') Portal.publicarSSO(Portal.buscarUsuario(s.id));
     mostrarDash(s);
   }
   Portal.cargarUsuarios(function () {
@@ -1245,14 +1228,8 @@ if (!window.Portal) {
      el unico que captura o borra fechas ("Administrar").
    - Alcance: las personas que tienen usuario en la hoja Usuarios.
 
-   BACKEND
-   Hoja "Cumpleanos" del MISMO Google Sheets, con encabezado:
-       id | dia | mes | nombre
-   Se lee con  ?accion=leer&tipo=Cumpleanos          (mismo contrato que Usuarios)
-   Se guarda con ?data={accion:'reescribir',tipo:'Cumpleanos',filas:[...]}
-
-   Si el Apps Script todavia no reconoce esa hoja, el modulo NO se rompe:
-   sigue funcionando con la copia local de cada PC y avisa al administrador.
+   Los datos viven en la pestana "Cumpleanos" de la hoja "Portal DBS" y pasan
+   por el Apps Script del portal (acciones cumples y guardarCumples).
    ========================================================================= */
 (function () {
   'use strict';
@@ -1282,36 +1259,6 @@ if (!window.Portal) {
   function esAdmin() { var s = sesion(); return !!(s && s.rol === 'admin'); }
   function usuarios(){ try { return (window.Portal && Portal.usuarios()) || []; } catch (e) { return []; } }
   function hoy()     { return new Date(); }
-  function urlScript() {
-    try { if (window.Portal && Portal.CONFIG && Portal.CONFIG.scriptUrl) return Portal.CONFIG.scriptUrl; }
-    catch (e) {}
-    return '';
-  }
-
-  /* ---------------- JSONP (mismo patron del portal) ---------------- */
-  function jsonp(url, cb, ms) {
-    if (!url || url.indexOf('http') !== 0) { cb(new Error('Sin URL del Apps Script')); return; }
-    var nombre = '_cum_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
-    var s = document.createElement('script'), listo = false;
-    var t = setTimeout(function () {
-      if (!listo) { listo = true; cb(new Error('Timeout')); }
-      limpiar();
-    }, ms || 15000);
-    function limpiar() {
-      window[nombre] = function () {};
-      if (s.parentNode) s.parentNode.removeChild(s);
-    }
-    window[nombre] = function (data) {
-      if (!listo) { listo = true; clearTimeout(t); cb(null, data); }
-      limpiar();
-    };
-    s.onerror = function () {
-      if (!listo) { listo = true; clearTimeout(t); cb(new Error('Sin conexión')); }
-      limpiar();
-    };
-    s.src = url + (url.indexOf('?') === -1 ? '?' : '&') + 'callback=' + nombre + '&_=' + Date.now();
-    (document.head || document.documentElement).appendChild(s);
-  }
 
   /* ---------------- copia local (respaldo y arranque rapido) ---------------- */
   function leerCache() {
@@ -1374,7 +1321,8 @@ if (!window.Portal) {
   function leerNube(cb) {
     if (LEYENDO) { if (cb) cb(new Error('Ocupado')); return; }
     LEYENDO = true;
-    jsonp(urlScript() + '?accion=leer&tipo=' + encodeURIComponent(HOJA), function (err, filas) {
+    Portal.api('cumples', {}, function (err, r) {
+      var filas = r && r.filas;
       LEYENDO = false;
       if (err || !Array.isArray(filas)) {
         if (!Object.keys(DATOS).length) DATOS = leerCache();
@@ -1395,12 +1343,7 @@ if (!window.Portal) {
   }
 
   function guardarNube(nuevos, cb) {
-    var cuerpo = { accion: 'reescribir', tipo: HOJA, filas: datosAFilas(nuevos) };
-    jsonp(urlScript() + '?data=' + encodeURIComponent(JSON.stringify(cuerpo)), function (err, res) {
-      if (err) { cb(err); return; }
-      if (res && res.ok === false) { cb(new Error(res.error || 'El servidor rechazó el guardado')); return; }
-      cb(null);
-    }, 20000);
+    Portal.api('guardarCumples', { filas: datosAFilas(nuevos) }, function (err) { cb(err); });
   }
 
   /* ---------------- lista para pintar ---------------- */
@@ -1879,33 +1822,8 @@ if (!window.Portal) {
     };
   }
 
-  /* ---------------- renombrar usuario (lo llama el editor de usuarios) ---------------- */
-  /* Mueve la fecha y el permiso de ver del id viejo al nuevo. Solo escribe en la
-     hoja con datos recien leidos de ella, para no pisarla con una copia local vieja. */
-  window.CumplesRenombrar = function (viejo, nuevo, nombre) {
-    function aplicar() {
-      var cambio = false, v = String(viejo).toLowerCase();
-      if (DATOS[viejo]) {
-        DATOS[nuevo] = DATOS[viejo];
-        if (nombre) DATOS[nuevo].n = nombre;
-        delete DATOS[viejo];
-        cambio = true;
-      }
-      if (VER !== '*') {
-        VER = VER.map(function (x) {
-          if (String(x).toLowerCase() === v) { cambio = true; return nuevo; }
-          return x;
-        });
-      }
-      if (!cambio) return;
-      guardarCache();
-      pintarPanel();
-      refrescarCalendario();
-      guardarNube(DATOS, function (err) { if (err) ORIGEN = 'local'; });
-    }
-    if (ORIGEN === 'sheet') aplicar();
-    else leerNube(function (err) { if (!err) aplicar(); });
-  };
+  /* El servidor ya paso la fecha al usuario nuevo; aqui solo se vuelve a leer. */
+  window.CumplesRenombrar = function () { leerNube(); };
 
   /* ---------------- arranque ---------------- */
   var arrancado = false;
@@ -2720,23 +2638,10 @@ header .nav-cuelgan{top:100%}
   function iso(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
   function sesion() { try { return window.Portal && Portal.sesion(); } catch (e) { return null; } }
   function llave() { return 'dbs_agenda_' + usuario; }
-  function hoja() { return 'Agenda_' + usuario; }
   function guardarLocal() { try { localStorage.setItem(llave(), JSON.stringify({ c: caja, p: pendiente, a: antes })); } catch (e) {} }
   function estado(t) { $('ag-est').textContent = t; }
 
-  function jsonp(q, cb) {
-    var url = (window.Portal && Portal.CONFIG && Portal.CONFIG.scriptUrl) || '';
-    if (url.indexOf('http') !== 0) { cb(true); return; }
-    var n = '_ag_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7), s = document.createElement('script'), fin = false;
-    function listo(err, data) { if (fin) return; fin = true; clearTimeout(t); window[n] = function () {}; s.remove(); cb(err, data); }
-    var t = setTimeout(function () { listo(true); }, 20000);
-    window[n] = function (d) { listo(false, d); };
-    s.onerror = function () { listo(true); };
-    s.src = url + (url.indexOf('?') < 0 ? '?' : '&') + q + '&callback=' + n + '&_=' + Date.now();
-    document.head.appendChild(s);
-  }
-
-  /* La agenda viaja y se guarda CIFRADA (AES-GCM) con la contrasena del portal de su dueno. */
+  /* La agenda viaja y se guarda CIFRADA (AES-GCM) con la llave personal que entrega el servidor al ingresar. */
   function b64(buf) { var s = ''; new Uint8Array(buf).forEach(function (c) { s += String.fromCharCode(c); }); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
   function bin(t) { return Uint8Array.from(atob(t.replace(/-/g, '+').replace(/_/g, '/')), function (c) { return c.charCodeAt(0); }); }
   function derivar(pass, s) {
@@ -2757,7 +2662,8 @@ header .nav-cuelgan{top:100%}
   }
   function leer() {
     var u = usuario;
-    jsonp('accion=leer&tipo=' + encodeURIComponent(hoja()), function (err, filas) {
+    Portal.api('agenda', {}, function (err, r) {
+      var filas = r && r.filas;
       if (u !== usuario) return;
       /* Si llega algo que no es una agenda, NO se escribe: podria ser otra hoja. */
       var ok = !err && Array.isArray(filas) && filas.every(function (r) { return !r || !r[0] || r[0] === 'id' || String(r[0]).indexOf('ag-') === 0; });
@@ -2785,10 +2691,10 @@ header .nav-cuelgan{top:100%}
     if (!puedeNube) { estado('Guardado solo en esta PC'); return; }
     if (ocupado) return;
     var u = usuario, copia = JSON.stringify(caja);
-    var q = 'data=' + encodeURIComponent(JSON.stringify({ accion: 'reescribir', tipo: hoja(), filas: aFilas() }));
-    if (q.length > 7500) { estado('Agenda llena para el Sheet: borra anotaciones antiguas'); return; }
+    var filas = aFilas();
+    if (JSON.stringify(filas).length > 44000) { estado('Agenda llena: borra anotaciones antiguas'); return; }
     ocupado = true; estado('Guardando...');
-    jsonp(q, function (err, res) {
+    Portal.api('guardarAgenda', { filas: filas }, function (err, res) {
       ocupado = false;
       if (u !== usuario) { if (usuario && pendiente && caja) subir(); return; }
       if (err || (res && res.ok === false)) { estado('Guardado solo en esta PC'); return; }
@@ -2802,19 +2708,21 @@ header .nav-cuelgan{top:100%}
     cifrar().then(function (c) { if (u !== usuario) return; caja = c; pendiente = true; guardarLocal(); subir(); });
   }
 
-  function passPortal() { try { return Portal.buscarUsuario(sesion().id).pass || ''; } catch (e) { return ''; } }
+  function passPortal() { try { return Portal.llaveAgenda(); } catch (e) { return ''; } }
+  /* Las agendas del portal anterior estan cifradas con la contrasena de cada quien. */
+  function conContrasena(c) { return derivar(Portal.claveSesion(), c.s).then(function (k) { return descifrar(k, c); }); }
   function descifrar(k, c) {
     return crypto.subtle.decrypt({ name: 'AES-GCM', iv: bin(c.v) }, k, bin(c.d)).then(function (t) { return JSON.parse(new TextDecoder().decode(t)); });
   }
   function unirSuelta(p) {
     if (!suelta) return Promise.resolve(false);
     var c = suelta;
-    return derivar(p, c.s).then(function (k) { return descifrar(k, c); }).then(function (x) {
+    return derivar(p, c.s).then(function (k) { return descifrar(k, c); }).catch(function () { return conContrasena(c); }).then(function (x) {
       var hay = {}; items.forEach(function (i) { hay[i.id] = 1; });
       items = items.concat(x.filter(function (i) { return !hay[i.id]; })); suelta = null; return true;
     }).catch(function () { return false; });
   }
-  /* Abre la agenda con la contrasena del portal, sin preguntar nada. */
+  /* Abre la agenda sin preguntar nada. */
   function abrirSola() {
     var u = usuario, p = passPortal();
     if (!window.crypto || !crypto.subtle || !p || abriendo) { pintar(); return; }
@@ -2824,6 +2732,8 @@ header .nav-cuelgan{top:100%}
       k = x;
       if (!c) { guardar = !tenia && anteriores.length > 0; return tenia ? items : anteriores; }
       return descifrar(k, c).catch(function () {
+        return conContrasena(c).then(function (x) { guardar = true; return x; });
+      }).catch(function () {
         if (tenia) { guardar = true; return items; }   /* cambio su contrasena: se vuelve a cifrar */
         /* Antes de darla por ilegible: lista de usuarios fresca y dos relecturas, por si
            otra PC esta cambiando la contrasena en este momento. */
@@ -2871,52 +2781,6 @@ header .nav-cuelgan{top:100%}
       items = items.concat(halladas.filter(function (i) { return !hay[i.id]; })); antes = quedan; recuperar = false; cambio();
     });
   }
-  /* Cuando el administrador cambia la contrasena de alguien, su agenda se vuelve a cifrar
-     con la nueva en el mismo momento, para que al usuario le siga abriendo sola. */
-  var mudanza = null;
-  window.AgendaRenombrar = function (viejo, nuevo) { mudanza = { de: viejo, a: nuevo }; };
-  function mudar(m, luego) {
-    var h = 'Agenda_' + String(m.a).toLowerCase();
-    jsonp('accion=leer&tipo=' + encodeURIComponent('Agenda_' + String(m.de).toLowerCase()), function (err, filas) {
-      if (err || !Array.isArray(filas) || !filas.some(function (r) { return r && r[0] === 'ag-v2'; })) return;
-      jsonp('accion=leer&tipo=' + encodeURIComponent(h), function (e2, hay) {
-        if (!e2 && Array.isArray(hay) && hay.some(function (r) { return r && r[0] === 'ag-v2'; })) return;   /* ya tiene la suya */
-        jsonp('data=' + encodeURIComponent(JSON.stringify({ accion: 'reescribir', tipo: h, filas: filas })), function (e3) { if (!e3 && luego) luego(); });
-      });
-    });
-  }
-  function migrar(id, vieja, nueva) {
-    var h = 'Agenda_' + String(id).toLowerCase();
-    jsonp('accion=leer&tipo=' + encodeURIComponent(h), function (err, filas) {
-      if (err || !Array.isArray(filas)) return;
-      var f = filas.filter(function (r) { return r && r[0] === 'ag-v2'; })[0]; if (!f) return;
-      var c = { s: String(f[1]).slice(1), v: String(f[2]).slice(1), d: String(f[3]).slice(1) }, iv = crypto.getRandomValues(new Uint8Array(12));
-      derivar(vieja, c.s).then(function (k) { return crypto.subtle.decrypt({ name: 'AES-GCM', iv: bin(c.v) }, k, bin(c.d)); })
-        .then(function (t) { return derivar(nueva, c.s).then(function (k) { return crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv }, k, t); }); })
-        .then(function (d) {
-          f[2] = 'h' + b64(iv); f[3] = 't' + b64(d);
-          jsonp('data=' + encodeURIComponent(JSON.stringify({ accion: 'reescribir', tipo: h, filas: filas })), function () {});
-        }).catch(function () {});
-    });
-  }
-  (function () {
-    if (!window.Portal || !Portal.guardarUsuarios || !window.crypto || !crypto.subtle) return;
-    var original = Portal.guardarUsuarios;
-    Portal.guardarUsuarios = function (lista, cb) {
-      var claves = {}, m = mudanza; mudanza = null; Portal.usuarios().forEach(function (x) { claves[x.id] = x.pass; });
-      return original.call(Portal, lista, function (err, res) {
-        if (!err && m) mudar(m, function () {
-          var y = lista.filter(function (x) { return x.id === m.a; })[0];
-          if (y && claves[m.de] && y.pass !== claves[m.de]) migrar(m.a, claves[m.de], y.pass);
-        });
-        if (!err) lista.forEach(function (x) {
-          if (claves[x.id] && x.pass && claves[x.id] !== x.pass && String(x.id).toLowerCase() !== usuario) migrar(x.id, claves[x.id], x.pass);
-        });
-        if (cb) cb(err, res);
-      });
-    };
-  })();
-
   function fila(x) {
     var cuando = x.f ? x.f.split('-').reverse().join('/') : 'Sin fecha';
     return '<div class="ag-it"><div>' + esc(x.t) + '<small>' + esc(cuando + (x.h ? ' · ' + x.h : '')) + '</small></div>' +

@@ -1,15 +1,9 @@
 /* ============================================================================
-   PORTAL DBS — guard.js  (v2)
+   PORTAL DBS — guard.js  (v3)
 
-   Fuente de verdad: la hoja "Usuarios" del Google Sheets que ya usa
-   Control_de_Documentos_DBS. Se lee y se escribe por JSONP contra el mismo
-   Apps Script, asi que los cambios se ven en todas las computadoras.
-
-   Formato de fila en la hoja "Usuarios":
-     0 id | 1 nombre | 2 pass | 3 rol | 4 protegido | 5 tabs | 6 permisos | 7 claves
-   Las columnas 0-5 son las que ya usaba Control de Documentos (no se tocan).
-   Columna 6 (permisos): claves de modulo separadas por "|", o "*" para todo.
-   Columna 7 (claves):   contrasenas por app cuando difieren, "app:clave|app:clave".
+   Los usuarios viven en la hoja de Google "Portal DBS", que solo toca el Apps
+   Script propio del portal (Codigo.gs). Ese servidor revisa la contrasena y
+   nunca la devuelve; al ingresar entrega una sesion que se usa en cada accion.
 
    USO EN UN HTML PROTEGIDO — una linea dentro del <head>:
        <script src="guard.js"></script>
@@ -22,9 +16,9 @@
      1. CONFIGURACION
      ========================================================================== */
   var CONFIG = {
-    // Mismo Apps Script que usa Control_de_Documentos_DBS.html
-    scriptUrl:      'https://script.google.com/macros/s/AKfycbwMTxIe4c53mrNg2EAKiQ3ohY3I_9nfoneuB5BSlNXh8RxJMWBEhe1Rfnc-x7lYRlQ9JA/exec',
-    hoja:           'Usuarios',
+    // Apps Script propio del portal (direccion que termina en /exec)
+    scriptUrl:      'https://script.google.com/macros/s/AKfycbxfAfQH19Xhhx20Keu1mK75zB27kAErPMpfGyz9IctuzTt_GwpWHu_rDk4ePLDpIbuk/exec',
+    claveToken:     'dbs_token',
     loginPage:      'index.html',
     claveSesion:    'dbs_sesion',
     claveCache:     'dbs_usuarios_cache',
@@ -91,16 +85,12 @@
   var TODAS_CLAVES = ARCHIVOS.map(function (a) { return a.clave; });
 
   /* ==========================================================================
-     3. USUARIOS DE RESPALDO
-     Solo se usan si la hoja no responde y no hay copia local guardada.
+     3. USUARIOS
+     El administrador recibe la lista; los demas, solo sus propios datos.
      ========================================================================== */
-  /* Sin lista de respaldo a proposito: este archivo se publica en un repo publico
-     y no debe llevar contrasenas. Los usuarios se leen de la hoja "Usuarios" y
-     quedan en cache local para las siguientes cargas. */
-  var SEMILLA = [];
-
   var USUARIOS = [];      // lista viva
-  var origenDatos = '';   // 'sheet' | 'cache' | 'semilla'
+  var origenDatos = '';   // 'sheet' | 'cache' | ''
+  var LLAVE = '';         // llave de la agenda personal; la entrega el servidor
 
   /* ==========================================================================
      4. UTILIDADES
@@ -166,83 +156,28 @@
   }
 
   /* ==========================================================================
-     5. API JSONP AL APPS SCRIPT
-     Mismo contrato que usa Control_de_Documentos_DBS.html.
+     5. CONEXION CON EL APPS SCRIPT DEL PORTAL
+     Va por POST: la contrasena no queda en ninguna direccion ni historial.
      ========================================================================== */
-  function jsonp(url, cb, ms) {
-    var nombre = '_dbs_' + Math.random().toString(36).slice(2) + '_' + Date.now();
-    var s = document.createElement('script'), listo = false;
-    var t = setTimeout(function () {
-      if (!listo) { listo = true; cb(new Error('Timeout')); }
-      limpiar();
-    }, ms || 15000);
+  function leerToken() { var a = almacen(); return (a && a.getItem(CONFIG.claveToken)) || ''; }
 
-    function limpiar() {
-      // Se deja una funcion vacia: si la respuesta llega tarde, no da error.
-      global[nombre] = function () {};
-      if (s.parentNode) s.parentNode.removeChild(s);
-    }
-    global[nombre] = function (data) {
-      if (!listo) { listo = true; clearTimeout(t); cb(null, data); }
-      limpiar();
-    };
-    s.onerror = function () {
-      if (!listo) { listo = true; clearTimeout(t); cb(new Error('Sin conexión')); }
-      limpiar();
-    };
-    s.src = url + (url.indexOf('?') === -1 ? '?' : '&') + 'callback=' + nombre + '&_=' + Date.now();
-    (document.head || document.documentElement).appendChild(s);
-  }
-
-  function apiLeer(cb) {
-    jsonp(CONFIG.scriptUrl + '?accion=leer&tipo=' + encodeURIComponent(CONFIG.hoja), cb);
-  }
-
-  function apiEscribir(filas, cb) {
-    var cuerpo = { accion: 'reescribir', tipo: CONFIG.hoja, filas: filas };
-    jsonp(CONFIG.scriptUrl + '?data=' + encodeURIComponent(JSON.stringify(cuerpo)), cb, 20000);
-  }
-
-  /* ==========================================================================
-     6. CONVERSION FILA <-> USUARIO
-     ========================================================================== */
-  function filaAUsuario(r) {
-    var permCol = String(r[6] == null ? '' : r[6]).trim();
-    var permisos;
-    if (permCol === '*') permisos = '*';
-    else if (!permCol) permisos = [];                       // sin columna = sin modulos
-    else permisos = permCol.split('|').filter(function (x) { return x; });
-
-    var claves = {};
-    String(r[7] == null ? '' : r[7]).split('|').forEach(function (par) {
-      var i = par.indexOf(':');
-      if (i > 0) claves[par.slice(0, i).trim()] = par.slice(i + 1);
-    });
-
-    var rol = String(r[3] || 'usuario').toLowerCase();
-    if (rol === 'admin' && permCol === '') permisos = '*';  // admin sin columna = acceso total
-
-    return {
-      id:        String(r[0] || '').trim(),
-      nombre:    String(r[1] || ''),
-      pass:      String(r[2] == null ? '' : r[2]),
-      rol:       rol === 'admin' ? 'admin' : 'usuario',
-      protegido: r[4] === true || String(r[4]).toLowerCase() === 'true',
-      tabs:      String(r[5] || '').split('|').filter(function (x) { return x; }),
-      permisos:  permisos,
-      claves:    claves
-    };
-  }
-
-  function usuarioAFila(u) {
-    var permCol = u.permisos === '*' ? '*' : (u.permisos || []).join('|');
-    var clavesCol = Object.keys(u.claves || {})
-      .filter(function (k) { return u.claves[k]; })
-      .map(function (k) { return k + ':' + u.claves[k]; }).join('|');
-    return [
-      u.id, u.nombre, u.pass, u.rol, u.protegido ? 'true' : 'false',
-      (u.tabs || []).join('|'), permCol, clavesCol
-    ];
+  // cb(err, respuesta)
+  function api(accion, datos, cb) {
+    if (CONFIG.scriptUrl.indexOf('http') !== 0) { cb(new Error('Falta conectar el portal con su Apps Script')); return; }
+    var token = leerToken(), cuerpo = { accion: accion, token: token }, k, res = null, err = null;
+    for (k in datos) cuerpo[k] = datos[k];
+    var corte = new AbortController(), reloj = setTimeout(function () { corte.abort(); }, 30000);
+    fetch(CONFIG.scriptUrl, { method: 'POST', body: JSON.stringify(cuerpo), signal: corte.signal, credentials: 'omit',
+                              headers: { 'Content-Type': 'text/plain;charset=utf-8' } })
+      .then(function (r) { return r.json(); })
+      .then(function (r) { res = r; }, function () { err = new Error('Sin conexión con el servidor'); err.red = true; })
+      .then(function () {
+        clearTimeout(reloj);
+        if (res && !res.ok) err = new Error(res.error || 'El servidor rechazó la acción');
+        // El servidor ya no reconoce la sesion (vencio, cambio la clave o se elimino el usuario).
+        if (res && res.codigo === 'sesion' && token === leerToken() && leerSesion()) { salir('expirada'); return; }
+        cb(err, res);
+      });
   }
 
   /* ==========================================================================
@@ -265,95 +200,66 @@
     } catch (e) { return null; }
   }
 
-  // Arranque sincrono: deja USUARIOS utilizable de inmediato.
+  function leerSSO() {
+    try { return JSON.parse(almacen().getItem(CONFIG.claveSSO) || 'null'); } catch (e) { return null; }
+  }
+
+  // Arranque sincrono: con la copia local las paginas abren sin esperar.
   (function arrancar() {
-    var c = leerCache();
-    if (c) {
-      guardarCache(c.lista, c.ts);              // limpia las copias viejas, que si llevaban contrasenas
-      var sso = null;
-      try { sso = JSON.parse(almacen().getItem(CONFIG.claveSSO) || 'null'); } catch (e) {}
-      USUARIOS = c.lista.map(function (u) {     // solo se conoce la clave de quien tiene la sesion abierta
-        var yo = !!sso && String(u.id).toLowerCase() === sso.id;
-        u.pass = yo ? String(sso.pass || '') : ''; u.claves = (yo && sso.claves) || {};
-        return u;
-      });
-      origenDatos = 'cache';
-    }
-    else   { USUARIOS = JSON.parse(JSON.stringify(SEMILLA)); origenDatos = 'semilla'; }
+    var c = leerCache(), sso = leerSSO();
+    if (!c) return;
+    guardarCache(c.lista, c.ts);                // limpia las copias viejas, que si llevaban contrasenas
+    USUARIOS = c.lista.map(function (u) {       // solo se conoce la clave de quien tiene la sesion abierta
+      var yo = !!sso && String(u.id).toLowerCase() === sso.id;
+      u.pass = yo ? String(sso.pass || '') : ''; u.claves = (yo && sso.claves) || {};
+      return u;
+    });
+    origenDatos = 'cache';
   })();
 
-  // Refresco desde la hoja. cb(err, origen). Varias peticiones a la vez comparten
-  // la misma lectura; 'nueva' obliga a leer otra vez.
-  var enCurso = null, turno = 0, aplicado = 0;
-  function cargarUsuarios(cb, nueva) {
-    if (enCurso && !nueva) { enCurso.push(cb); return; }
-    var cola = [cb], mio = ++turno;
-    if (!nueva) enCurso = cola;
-    apiLeer(function (err, filas) {
-      if (enCurso === cola) enCurso = null;
-      function fin(e) { cola.forEach(function (f) { if (f) f(e, origenDatos); }); }
-      if (err || !Array.isArray(filas)) { fin(err || new Error('Respuesta inválida')); return; }
+  // Toma lo que respondio el servidor. 'pass' solo llega al ingresar o al cambiarla.
+  function aplicar(r, pass) {
+    var sso = leerSSO(), mio = String(r.yo.id).toLowerCase();
+    if (pass == null) pass = sso && sso.id === mio ? String(sso.pass || '') : '';
+    USUARIOS = (r.usuarios || [r.yo]).map(function (u) {
+      u.pass = String(u.id).toLowerCase() === mio ? pass : '';
+      u.claves = u.claves || {};
+      return u;
+    });
+    LLAVE = r.yo.llave || ''; origenDatos = 'sheet';
+    guardarCache(USUARIOS);
+    publicarSSO(buscarUsuario(r.yo.id));
+  }
 
-      var lista = [];
-      for (var i = 0; i < filas.length; i++) {
-        var r = filas[i];
-        if (!r || !r[0] || String(r[0]).trim() === '') continue;
-        if (String(r[0]).toLowerCase() === 'id') continue;   // encabezado
-        lista.push(filaAUsuario(r));
-      }
-      if (!lista.length) { fin(new Error('Hoja vacía')); return; }
-
-      if (mio > aplicado) {              // una lectura atrasada no pisa a una mas nueva
-        aplicado = mio;
-        USUARIOS = lista; origenDatos = 'sheet';
-        guardarCache(lista);
-      }
-      fin(null);
+  // Refresco desde el servidor. cb(err, origen)
+  var turno = 0, aplicado = 0;
+  function pedir(accion, datos, cb, pass) {
+    var mio = ++turno, token = leerToken();
+    api(accion, datos, function (err, r) {
+      // Una respuesta atrasada, o de una sesion ya cerrada, no pisa a una mas nueva.
+      if (!err && mio > aplicado && token === leerToken()) { aplicado = mio; aplicar(r, pass); }
+      if (cb) cb(err, origenDatos);
     });
   }
-
-  /* Guarda y vuelve a leer la hoja para confirmar que quedo como se pidio. */
-  function guardarUsuarios(lista, cb) {
-    var filas = lista.map(usuarioAFila);
-    apiEscribir(filas, function (err, res) {
-      if (!err && res && res.ok === false) err = new Error(res.error || 'El servidor rechazó el guardado');
-      cargarUsuarios(function (e2) {
-        if (e2) {
-          if (cb) cb(new Error(err ? err.message + '. Revisa la lista antes de repetir el cambio'
-                                   : 'Se envió el cambio, pero no se pudo confirmar. Refresca la lista y revisa'));
-          return;
-        }
-        var hay = {}, malos = [];
-        USUARIOS.forEach(function (u) { hay[JSON.stringify(usuarioAFila(u))] = 1; });
-        lista.forEach(function (u, i) { if (!hay[JSON.stringify(filas[i].map(String))]) malos.push(u.id); });
-        if (!malos.length && USUARIOS.length === lista.length) { if (cb) cb(null, res); return; }
-        if (cb) cb(new Error(err ? err.message + '. El cambio no se guardó'
-          : 'La hoja no quedó igual a lo que se pidió' + (malos.length ? ' (' + malos.join(', ') + ')' : '') + '. Refresca la lista y revisa'));
-      }, true);
-    });
+  function cargarUsuarios(cb) {
+    if (!leerToken()) { if (cb) cb(new Error('Sin sesión'), origenDatos); return; }
+    pedir('perfil', {}, cb);
   }
 
-  /* Forma segura de cambiar usuarios: lee la hoja en ese momento, aplica solo el
-     cambio pedido y guarda. Asi no se pierde lo que otra persona haya cambiado.
-     'cambio(lista)' modifica la lista, o devuelve un texto si no se puede. */
-  function cambiarUsuarios(cambio, cb) {
-    cargarUsuarios(function (err) {
-      if (err) { cb(new Error('No se pudo leer la hoja de usuarios. Revisa tu internet; no se cambió nada')); return; }
-      var lista = JSON.parse(JSON.stringify(USUARIOS));
-      var no = cambio(lista);
-      if (no) { cb(new Error(no)); return; }
-      global.Portal.guardarUsuarios(lista, cb);
-    }, true);
+  /* Cada accion cambia solo a esa persona, y la valida el servidor. */
+  function guardarUsuario(original, datos, cb) {
+    var s = leerSesion();
+    pedir('guardarUsuario', { original: original, datos: datos }, cb, s && original === s.id && datos.clave ? datos.clave : null);
   }
+  function eliminarUsuario(id, cb) { pedir('eliminarUsuario', { id: id }, cb); }
+  function cambiarClave(actual, nueva, cb) { pedir('cambiarClave', { actual: actual, nueva: nueva }, cb, nueva); }
 
-  /* Google Sheets convierte en numero o fecha lo que lo parece ("010190" pasa a
-     10190) y despues esa clave ya no entra. Devuelve el problema, o ''. */
+  // Devuelve el problema, o ''.
   function claveInvalida(p) {
     p = String(p || '');
     if (p.length < 6) return 'La contraseña debe tener al menos 6 caracteres.';
     if (!/[a-zA-Z\u00C0-\u024F]/.test(p)) return 'La contraseña debe llevar al menos una letra.';
-    if (/^[=+\-'@\s]|\s$/.test(p)) return 'La contrasena no puede empezar con = + - @ o comilla, ni llevar espacios al inicio o al final.';
-    if (/^\d+([.,]\d+)?e\d+$/i.test(p) || !isNaN(Date.parse(p)) && /^\d/.test(p)) return 'Esa contraseña parece una fecha o un número y Google Sheets la cambiaría. Usa otra.';
+    if (p !== p.trim()) return 'La contraseña no puede llevar espacios al inicio o al final.';
     return '';
   }
 
@@ -398,6 +304,7 @@
     var a = almacen(); if (!a) return null;
     var crudo = a.getItem(CONFIG.claveSesion);
     if (!crudo) return null;
+    if (!leerToken()) { a.removeItem(CONFIG.claveSesion); borrarSSO(); return null; }   // sesion del portal anterior
 
     var caja;
     try { caja = JSON.parse(crudo); } catch (e) { a.removeItem(CONFIG.claveSesion); return null; }
@@ -418,36 +325,28 @@
 
   function tocar() { var s = leerSesion(); if (s) { s.ult = ahora(); guardarSesion(s); } }
 
-  // Valida contra la lista en memoria. cb(resultado)
+  // La contrasena la revisa el servidor. cb(resultado)
   function login(id, pass, cb) {
-    function intentar() {
-      if (!USUARIOS.length) {
-        return { ok:false, msg:'Aún no se pudo leer la lista de usuarios. Revisa tu conexión e intenta de nuevo.' };
-      }
-      var u = buscarUsuario(id);
-      if (!u) return { ok:false, msg:'Usuario no encontrado.' };
-      if (!u.pass || String(pass) !== String(u.pass)) return { ok:false, msg:'Contraseña incorrecta.' };
-
-      var t = ahora();
+    api('login', { usuario: id, clave: pass }, function (err, r) {
+      if (err) { cb({ ok:false, msg: err.red ? 'No hay conexión con el servidor. Revisa tu internet e intenta de nuevo.' : err.message + '.' }); return; }
+      almacen().setItem(CONFIG.claveToken, r.token);
+      aplicado = ++turno; aplicar(r, String(pass));
+      var u = buscarUsuario(r.yo.id), t = ahora();
       var ses = { id:u.id, nombre:u.nombre, rol:u.rol, permisos:u.permisos, claves:u.claves,
                   inicio:t, exp:t + CONFIG.duracionMin * 60000, ult:t };
-      guardarSesion(ses); publicarSSO(u);
-      return { ok:true, sesion:ses };
-    }
-
-    // Siempre se compara contra la hoja: asi vale la clave vigente y no una vieja.
-    var r = origenDatos === 'sheet' ? intentar() : null;
-    if (r && r.ok) { cb(r); return; }
-    cargarUsuarios(function (err) {
-      if (err) { cb({ ok:false, msg:'No se pudo leer la lista de usuarios. Revisa tu internet e intenta de nuevo.' }); return; }
-      cb(intentar());
+      guardarSesion(ses);
+      cb({ ok:true, sesion:ses });
     });
   }
 
   function salir(motivo) {
-    var a = almacen();
-    if (a) { a.removeItem(CONFIG.claveSesion); }
+    var a = almacen(), token = leerToken();
+    if (a) { a.removeItem(CONFIG.claveSesion); a.removeItem(CONFIG.claveToken); a.removeItem(CONFIG.claveCache); }
     borrarSSO();
+    if (token && CONFIG.scriptUrl.indexOf('http') === 0) {      // se cierra tambien en el servidor
+      try { fetch(CONFIG.scriptUrl, { method:'POST', keepalive:true, credentials:'omit', headers:{ 'Content-Type':'text/plain;charset=utf-8' },
+                                      body: JSON.stringify({ accion:'salir', token:token }) }).catch(function () {}); } catch (e) {}
+    }
     location.replace(CONFIG.loginPage + (motivo ? '?motivo=' + encodeURIComponent(motivo) : ''));
   }
 
@@ -731,15 +630,18 @@
     usuarios:        function () { return USUARIOS; },
     origen:          function () { return origenDatos; },
     cargarUsuarios:  cargarUsuarios,
-    guardarUsuarios: guardarUsuarios,
     buscarUsuario:   buscarUsuario,
     login:  login,
     salir:  salir,
     cerrarModulo: cerrarModulo,
     sesion: leerSesion,
     tocar: tocar,
-    cambiarUsuarios: cambiarUsuarios,
     claveInvalida: claveInvalida,
+    api: api,
+    guardarUsuario: guardarUsuario,
+    eliminarUsuario: eliminarUsuario,
+    cambiarClave: cambiarClave,
+    llaveAgenda: function () { return LLAVE; },
     publicarSSO: publicarSSO,
     identidad: identidad,
     claveSesion: claveSesion,
