@@ -2,7 +2,8 @@
 <html lang="es">
 <head>
 <!-- PORTAL-DBS-GUARD -->
-<script src="guard.js"></script>
+<meta name="google" content="notranslate">
+<script src="guard.js?v=8"></script>
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -18,26 +19,7 @@
 body{font-family:'Barlow',sans-serif;background:var(--bg);color:var(--texto);font-size:14px}
 h1,h2,h3,.cond{font-family:'Barlow Condensed',sans-serif}
 
-/* ---------- LOGIN ---------- */
-#login-screen{position:fixed;inset:0;background:linear-gradient(135deg,#002244,#005599);
-  display:flex;align-items:center;justify-content:center;z-index:9000}
-.login-box{background:#fff;padding:34px 30px;border-radius:14px;width:340px;
-  box-shadow:0 12px 50px rgba(0,0,0,.35);text-align:center}
-.login-logo{width:60px;height:60px;border-radius:50%;background:var(--acento);color:var(--azul);
-  font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:26px;
-  display:flex;align-items:center;justify-content:center;margin:0 auto 14px}
-.login-box h2{color:var(--azul);font-size:23px;letter-spacing:.5px;text-transform:uppercase}
-.login-box p{color:var(--gris2);font-size:12.5px;margin-bottom:20px}
-.login-box select,.login-box input{width:100%;padding:10px 12px;margin-bottom:11px;
-  border:1px solid var(--gris1);border-radius:7px;font-family:'Barlow',sans-serif;font-size:14px;background:#fbfcfe}
-.login-box button{width:100%;padding:11px;background:var(--azul);color:#fff;border:0;
-  border-radius:7px;font-family:'Barlow Condensed',sans-serif;font-size:16px;letter-spacing:1px;
-  text-transform:uppercase;cursor:pointer}
-.login-box button:hover{background:var(--azul-med)}
-#login-err{color:var(--rojo);font-size:12.5px;min-height:17px;margin-bottom:6px}
-
 /* ---------- HEADER ---------- */
-#app{display:none}
 header{background:var(--azul);color:#fff;padding:11px 20px;display:flex;align-items:center;gap:14px;
   box-shadow:0 2px 12px rgba(0,30,80,.2)}
 .logo{width:40px;height:40px;border-radius:50%;background:var(--acento);color:var(--azul);
@@ -187,21 +169,9 @@ td:last-child{border-right:0}
   .user-pill .nm,.user-pill .rl{display:none}
 }
 </style>
+<link rel="stylesheet" href="dbs-tema.css?v=2">
 </head>
 <body>
-
-<!-- ============ LOGIN ============ -->
-<div id="login-screen">
-  <div class="login-box">
-    <div class="login-logo">ENEE</div>
-    <h2>Financiamiento</h2>
-    <p>Registro de cuotas &mdash; DBS / DDH</p>
-    <select id="lg-user"><option value="">Seleccione usuario...</option></select>
-    <input type="password" id="lg-pass" placeholder="Contrase&ntilde;a" style="display:none" onkeydown="if(event.key==='Enter')entrar()">
-    <div id="login-err"></div>
-    <button onclick="entrar()">Ingresar</button>
-  </div>
-</div>
 
 <!-- ============ APP ============ -->
 <div id="app">
@@ -261,7 +231,7 @@ td:last-child{border-right:0}
           <input type="text" id="m-clave" list="dl-clave" autocomplete="off" oninput="onClaveInput()" placeholder="Escriba la clave...">
           <datalist id="dl-clave"></datalist></div>
         <div class="f"><label>Estado</label>
-          <select id="m-estado">
+          <select id="m-estado" onchange="cambioEstado()">
             <option value="Activo">Activo</option>
             <option value="Suspendido">Suspendido</option>
             <option value="Liquidado">Liquidado</option>
@@ -276,7 +246,7 @@ td:last-child{border-right:0}
       <div class="grid3">
         <div class="f"><label>No. de factura</label><input type="text" id="m-factura"></div>
         <div class="f"><label>Proveedor</label><input type="text" id="m-proveedor"></div>
-        <div class="f"><label>Fecha de factura</label><input type="date" id="m-fecha" onchange="sugerirInicio()"></div>
+        <div class="f"><label>Fecha de factura</label><input type="date" id="m-fecha" onchange="sugerirInicio()"><small id="n-fecha" style="color:#c05000"></small></div>
       </div>
       <div class="grid3">
         <div class="f"><label>Monto total (L)</label>
@@ -286,6 +256,8 @@ td:last-child{border-right:0}
         <div class="f"><label>Inicio de descuento</label>
           <input type="month" id="m-inicio" onchange="previewCalc()"></div>
       </div>
+      <div class="f" id="caja-pausa" style="display:none"><label id="l-pausa" for="m-pausa"></label>
+        <input type="month" id="m-pausa" onchange="previewCalc()"><small id="n-pausa" style="color:var(--gris2)"></small></div>
       <div class="calc-box" id="calc-box"></div>
       <div class="f"><label>Abono extraordinario (L) &mdash; opcional</label>
         <input type="number" id="m-abono" step="0.01" min="0" value="0" oninput="previewCalc()"></div>
@@ -293,7 +265,7 @@ td:last-child{border-right:0}
     </div>
     <div class="modal-foot">
       <button class="btn btn-sec" onclick="cerrar('modal-doc')">Cancelar</button>
-      <button class="btn btn-ok" onclick="guardar()">Guardar</button>
+      <button class="btn btn-ok" id="btn-guardar" onclick="guardar()">Guardar</button>
     </div>
   </div>
 </div>
@@ -317,27 +289,9 @@ td:last-child{border-right:0}
     <div class="modal-head"><h3>Gesti&oacute;n de Usuarios</h3>
       <button class="x" onclick="cerrar('modal-usu')">&times;</button></div>
     <div class="modal-body">
-      <div style="background:var(--azul-claro);border:1px solid var(--raya);border-radius:9px;padding:13px 15px;margin-bottom:15px">
-        <div class="cond" style="font-size:15px;letter-spacing:.6px;text-transform:uppercase;color:var(--azul);margin-bottom:9px"
-             id="usu-form-titulo">Agregar nuevo usuario</div>
-        <div class="grid3">
-          <div class="f"><label>Usuario (login)</label><input type="text" id="u-id" placeholder="ej. gustavo"></div>
-          <div class="f"><label>Nombre completo</label><input type="text" id="u-nombre" placeholder="ej. Gustavo D."></div>
-          <div class="f"><label>Contrase&ntilde;a</label><input type="text" id="u-pass" placeholder="ej. gustavo2026"></div>
-        </div>
-        <div class="grid2">
-          <div class="f"><label>Rol</label>
-            <select id="u-rolsel">
-              <option value="usuario">Usuario (consulta y registro)</option>
-              <option value="admin">Administrador (puede eliminar y gestionar usuarios)</option>
-            </select></div>
-          <div class="f" style="justify-content:flex-end">
-            <div style="display:flex;gap:8px">
-              <button class="btn btn-ok" style="flex:1" onclick="guardarUsuario()" id="u-btn-guardar">Agregar usuario</button>
-              <button class="btn btn-sec" onclick="limpiarFormUsuario()">Limpiar</button>
-            </div>
-          </div>
-        </div>
+      <div style="background:var(--azul-claro);border:1px solid var(--raya);border-radius:9px;padding:13px 15px;margin-bottom:15px;font-size:13.5px;line-height:1.5">
+        <div class="cond" style="font-size:15px;letter-spacing:.6px;text-transform:uppercase;color:var(--azul);margin-bottom:4px">Personas del Portal</div>
+        Aqu&iacute; sale quien tiene permiso de Financiamiento en el Portal. Para agregar o quitar a alguien, o cambiarle la contrase&ntilde;a, h&aacute;galo en el Portal.
       </div>
       <div id="usu-lista"></div>
     </div>
@@ -352,479 +306,215 @@ td:last-child{border-right:0}
 /* ==================================================================
    CONFIGURACION
 ================================================================== */
-var API   = 'https://script.google.com/macros/s/AKfycbwYFUtGUs-EBDrBl8Qny-R-NFYlfD79XfmhyB1MRoRkxT2PUJlZauE8_rFo1vOGWEn-SQ/exec';
-var HOJA  = 'Financiamiento';
-var HOJA_USU = 'UsuariosFin';   // hoja propia: NO tocar la hoja 'Usuarios' compartida
-var HOJA_EMP = 'EMPLEADOS';     // catalogo de empleados (solo lectura)
-/* Si la deteccion automatica de columnas falla, fije aqui los numeros de
-   columna (0 = A, 1 = B, 2 = C ...). Ejemplo: {clave:0, nombre:1, centro:2} */
-var EMP_COLS = {clave:null, nombre:null, centro:null};
+var API = 'https://script.google.com/macros/s/AKfycbyKMLdJuEdWqwgpJc_4GTe-62uHh0F4EafmL5Os5qLH51_jhbj3lrpa8Q5ovO69bBewKw/exec';
 var EMPLEADOS = [];
 var EMP_MAPA  = {};
-var LSKEY = 'enee_financiamiento_v1';
+var MAX_CUOTAS = 120;
 
-/* Usuario base del sistema. Los demas se administran desde el boton
-   "Usuarios" (solo admin) y se guardan en la hoja "Usuarios". */
-var USUARIOS_DEFAULT = [
-  {id:'admin',     nombre:'Administrador',     pass:'Admin2026',   rol:'admin',   protegido:true},
-  {id:'atlantico', nombre:'Litoral Atlantico', pass:'Atlantico26', rol:'usuario'},
-  {id:'norocc',    nombre:'Noroccidente',      pass:'Norocc2026',  rol:'usuario'},
-  {id:'central',   nombre:'Centralizada',      pass:'Central26',   rol:'usuario'}
-];
-var SSO_KEY = 'enee_sso_v1';   // sesion compartida con el Generador de Constancias
-var USAR_USUARIOS_SHEETS = true;
-
-var USUARIOS = USUARIOS_DEFAULT.slice();
-var usuarioActual = null;
+var usuarioActual = null;      // {id, nombre, rol}: lo dice el servidor segun la sesion del Portal
 var DATOS = [];
 var vistaActual = 'Registro';
-var editandoFila = null;
 var ordenCol = null, ordenAsc = true;
-var reloadTimer = null;
+var cargado = false, leyendo = false, falloCarga = '', guardando = false;
 
 var MESES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
 
 /* ==================================================================
    UTILIDADES
 ================================================================== */
-function num(v){ var n = parseFloat(String(v==null?'':v).replace(/[^0-9.\-]/g,'')); return isNaN(n)?0:n; }
+function $(id){ return document.getElementById(id); }
+/* Entiende 1234.5, 1,234.50 y L. 1,234.50 */
+function num(v){ var n = parseFloat(String(v==null?'':v).replace(/^\s*L\.?/i,'').replace(/[,\s]/g,'')); return isNaN(n)?0:n; }
+function red(n){ return Math.round(n*100)/100; }
 function L(n){ return 'L ' + (num(n)).toLocaleString('es-HN',{minimumFractionDigits:2,maximumFractionDigits:2}); }
-function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
-
-function limpiarFecha(v){
-  if(!v) return '';
-  var s = String(v);
-  if(s.indexOf('T')!==-1){
-    var d = new Date(s);
-    if(!isNaN(d)){
-      var dd=String(d.getUTCDate()).padStart(2,'0');
-      var mm=String(d.getUTCMonth()+1).padStart(2,'0');
-      return dd+'/'+mm+'/'+d.getUTCFullYear();
-    }
-  }
-  return s;
-}
-/* Normaliza cualquier cosa a 'YYYY-MM' */
-function mesNorm(v){
-  if(!v) return '';
-  var s = String(v).trim();
-  var m = s.match(/^(\d{4})-(\d{1,2})/);
-  if(m) return m[1]+'-'+String(parseInt(m[2],10)).padStart(2,'0');
-  if(s.indexOf('T')!==-1){
-    var d = new Date(s);
-    if(!isNaN(d)) return d.getUTCFullYear()+'-'+String(d.getUTCMonth()+1).padStart(2,'0');
-  }
-  m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})$/);
-  if(m){ var y=m[3].length===2?'20'+m[3]:m[3]; return y+'-'+String(parseInt(m[2],10)).padStart(2,'0'); }
-  return '';
-}
+function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
+function norm(s){ return String(s==null?'':s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim(); }
+function esIso(v){ return /^\d{4}-\d{2}-\d{2}$/.test(v||''); }
+function fechaTxt(v){ return esIso(v) ? v.split('-').reverse().join('/') : String(v||''); }
 function ymIdx(ym){ var m=String(ym||'').match(/^(\d{4})-(\d{2})$/); return m? (parseInt(m[1],10)*12+parseInt(m[2],10)-1) : null; }
 function idxYm(i){ var y=Math.floor(i/12), m=i%12+1; return y+'-'+String(m).padStart(2,'0'); }
 function ymLabel(ym){ var i=ymIdx(ym); if(i===null) return '-'; return MESES[i%12].substring(0,3)+' '+Math.floor(i/12); }
 function hoyYm(){ var d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'); }
-function corteYm(){ return document.getElementById('corte').value || hoyYm(); }
+function corteYm(){ return $('corte').value || hoyYm(); }
+function copiaDe(d){ var c={}; for(var x in d) if(x!=='_c') c[x]=d[x]; return c; }
 
 function toast(msg,tipo){
-  var t=document.getElementById('toast');
+  var t=$('toast');
   t.textContent=msg; t.className='on'+(tipo?' '+tipo:'');
-  clearTimeout(t._t); t._t=setTimeout(function(){t.className='';},3200);
+  clearTimeout(t._t); t._t=setTimeout(function(){t.className='';},tipo==='err'?6000:3200);
 }
-function cargando(on){ document.getElementById('loading').className = on?'on':''; }
-function cerrar(id){ document.getElementById(id).className='modal'; }
+function cargando(on){ $('loading').className = on?'on':''; }
+function cerrar(id){ $(id).className='modal'; }
+function hayVentana(){ return !!document.querySelector('.modal.on'); }
 
 /* ==================================================================
-   API  (JSONP para leer / POST para escribir)
+   SERVIDOR
+   Todo va con la sesion del Portal. Nunca falla: responde siempre
+   {ok, ...}; si no se pudo, trae error (texto) y codigo.
 ================================================================== */
-var jsonpN = 0;
-function apiGet(tipo, cb){
-  var fn = 'cb_'+(++jsonpN)+'_'+Date.now();
-  var s  = document.createElement('script');
-  var listo = false;
-  window[fn] = function(r){ listo=true; try{cb(r);}catch(e){console.error(e);} limpiar(); };
-  function limpiar(){ try{delete window[fn];}catch(e){window[fn]=undefined;} if(s.parentNode)s.parentNode.removeChild(s); }
-  s.onerror = function(){ if(!listo){ cb(null); limpiar(); } };
-  s.src = API+'?accion=leer&tipo='+encodeURIComponent(tipo)+'&callback='+fn+'&_='+Date.now();
-  document.body.appendChild(s);
-  setTimeout(function(){ if(!listo){ cb(null); limpiar(); } }, 20000);
+async function pedir(accion, datos){
+  var token = function(){ return localStorage.getItem(Portal.CONFIG.claveToken)||''; };
+  var enviado = token(), corte = new AbortController(), t = setTimeout(function(){ corte.abort(); }, 45000), r = null;
+  try{
+    var resp = await fetch(API, {method:'POST', credentials:'omit', signal:corte.signal,
+      body:new URLSearchParams({data:JSON.stringify(Object.assign({}, datos, {accion:accion, token:enviado}))})});
+    r = await resp.json();
+  }catch(e){}
+  clearTimeout(t);
+  if(!r) return {ok:false, codigo:'red', error:'Sin conexi\u00f3n con el servidor. Revise su internet.'};
+  if(r.codigo==='sesion' && enviado===token()) Portal.salir('expirada');
+  if(!r.ok && !r.error) r.error = 'El servidor lo rechaz\u00f3.';
+  return r;
 }
-var ULTIMA_RESPUESTA = '(sin datos)';
-function apiPost(payload, cb){
-  ULTIMA_RESPUESTA = '(esperando...)';
-  fetch(API, {
-    method:'POST',
-    headers:{'Content-Type':'text/plain;charset=utf-8'},
-    body: JSON.stringify(payload)
-  }).then(function(r){ return r.text(); })
-    .then(function(t){
-      ULTIMA_RESPUESTA = t;
-      console.log('Respuesta del servidor:', t);
-      var j = null; try{ j = JSON.parse(t); }catch(e){}
-      var ok = true, msg = '';
-      if(j){
-        if(j.ok===false || j.error || j.success===false || j.status==='error'){
-          ok = false;
-          msg = j.error || j.mensaje || j.message || 'El servidor rechazo la operacion';
-        }
-      }else{
-        if(/error|exception|no se encontr|not found|autoriza/i.test(t)){
-          ok = false; msg = String(t).replace(/<[^>]*>/g,' ').substring(0,180);
-        }
-      }
-      cb(ok, j, msg);
-    })
-    .catch(function(e){
-      ULTIMA_RESPUESTA = 'ERROR DE RED: '+e;
-      console.error(e);
-      cb(false, null, 'No hay conexion con el servidor');
-    });
-}
-function registrarBitacora(accion, no, detalle){
-  var fecha = new Date().toLocaleString('es-HN');
-  var usu = usuarioActual ? usuarioActual.nombre : 'Desconocido';
-  apiPost({accion:'agregar', tipo:'bitacora',
-           cols:[fecha, usu, accion, 'Financiamiento', String(no||''), detalle||'']}, function(){});
-}
-
-/* ==================================================================
-   MAPEO DE COLUMNAS  (hoja "Financiamiento")
-   0 no | 1 clave | 2 nombre | 3 centro | 4 factura | 5 proveedor
-   6 fechaFactura | 7 monto | 8 cuotas | 9 mesInicio | 10 abono
-   11 estado | 12 obs | 13 anio | 14 registradoPor
-================================================================== */
-function filaAObj(f, i){
-  return {
-    fila: i+2,
-    no:            String(f[0]==null?'':f[0]),
-    clave:         String(f[1]==null?'':f[1]).trim(),
-    nombre:        String(f[2]==null?'':f[2]).trim(),
-    centro:        String(f[3]==null?'':f[3]).trim(),
-    factura:       String(f[4]==null?'':f[4]).trim(),
-    proveedor:     String(f[5]==null?'':f[5]).trim(),
-    fechaFactura:  limpiarFecha(f[6]),
-    monto:         num(f[7]),
-    cuotas:        Math.max(1, parseInt(f[8],10)||6),
-    mesInicio:     mesNorm(f[9]),
-    abono:         num(f[10]),
-    estado:        String(f[11]||'Activo').trim() || 'Activo',
-    obs:           String(f[12]==null?'':f[12]),
-    anio:          String(f[13]==null?'':f[13]).trim(),
-    registradoPor: String(f[14]==null?'':f[14]),
-    pagos:         parsePagos(f[15])
-  };
-}
-function objACols(d){
-  return [d.no, d.clave, d.nombre, d.centro, d.factura, d.proveedor, d.fechaFactura,
-          d.monto, d.cuotas, d.mesInicio, d.abono, d.estado, d.obs, d.anio, d.registradoPor,
-          d.pagos && d.pagos.length ? d.pagos.join(',') : ''];
-}
-
-/* Cuotas marcadas a mano: "1,2,5" -> [1,2,5]. Vacio = calculo automatico */
-function parsePagos(v){
-  var t = String(v==null?'':v).trim();
-  if(!t) return [];
-  var out = [], p = t.split(/[,;\s]+/);
-  for(var i=0;i<p.length;i++){
-    var n = parseInt(p[i],10);
-    if(!isNaN(n) && n>0 && out.indexOf(n)===-1) out.push(n);
-  }
-  return out.sort(function(a,b){return a-b;});
-}
+/* De una en una: una lectura nunca trae datos anteriores a algo que ya se guardo. */
+var turno = Promise.resolve();
+function api(accion, datos){ var p = turno.then(function(){ return pedir(accion, datos); }); turno = p; return p; }
 
 /* ==================================================================
    MOTOR DE CALCULO  -- las cuotas bajan solas segun el mes
+
+   - Automatico: cada mes, desde el de inicio, cuenta como una cuota.
+   - Marcadas a mano: solo cuentan las marcadas (0 = ninguna).
+   - Suspendido: los meses en pausa no cuentan y las cuotas que faltan
+     se corren hasta que se reanude.
+   - El abono baja el saldo completo. Cubre las ultimas cuotas, asi que
+     el descuento mensual sigue igual y se termina antes.
 ================================================================== */
+function marcasDe(d){
+  if(!d.pagos) return null;
+  return String(d.pagos).split(',').map(Number).filter(function(x){ return x>0 && x<=d.cuotas; });
+}
+function pausasDe(d){
+  return String(d.pausas||'').split(',').filter(Boolean).map(function(x){ var p=x.split('/'); return {desde:p[0], hasta:p[1]||''}; });
+}
+/* Mes de cada cuota (posicion 1 a n). null = sin mes, porque esta suspendido. */
+function mesesDe(d){
+  var out=[null], m=ymIdx(d.mesInicio), ps=pausasDe(d);
+  for(var k=1;k<=d.cuotas;k++){
+    for(var i=0;i<ps.length && m!==null;i++){
+      if(m > ymIdx(ps[i].desde)){
+        if(!ps[i].hasta) m = null;
+        else if(m < ymIdx(ps[i].hasta)) m = ymIdx(ps[i].hasta);
+      }
+    }
+    out.push(m);
+    if(m!==null) m++;
+  }
+  return out;
+}
 function calc(d, corte){
   var n     = d.cuotas;
-  var base  = n>0 ? Math.round((d.monto/n)*100)/100 : 0;   // cuota mensual
-  var ultima= Math.round((d.monto - base*(n-1))*100)/100;  // ajuste de redondeo
-  var ini   = ymIdx(d.mesInicio);
-  var cor   = ymIdx(corte);
+  var base  = n>0 ? red(d.monto/n) : 0;                    // cuota mensual
+  var ultima= red(d.monto - base*(n-1));                   // ajuste de redondeo
+  var cor   = ymIdx(corte), mes = mesesDe(d), marcas = marcasDe(d);
+  var liquidado = d.estado==='Liquidado';
+  var setPag = {}, cubre = {}, porAbono = {}, k;
+  function monto(k){ return k===n ? ultima : base; }
 
-  var porTiempo = 0;
-  if(ini!==null && cor!==null) porTiempo = cor - ini + 1;   // el mes de inicio ya cuenta 1
-  if(porTiempo<0) porTiempo = 0;
-
-  var porAbono = base>0 ? Math.floor((d.abono+0.005)/base) : 0;
-
-  var manual = (d.pagos && d.pagos.length) ? d.pagos.filter(function(x){return x<=n;}) : null;
-  var pagadas, esManual = false, setPag = {};
-
-  if(manual && manual.length){
-    esManual = true;
-    for(var q=0;q<manual.length;q++) setPag[manual[q]] = 1;
-    pagadas = manual.length;
-  }else{
-    pagadas = porTiempo + porAbono;
-    if(d.estado==='Liquidado') pagadas = n;
-    if(pagadas>n) pagadas = n;
-    if(pagadas<0) pagadas = 0;
-    for(var w=1;w<=pagadas;w++) setPag[w] = 1;
+  for(k=1;k<=n;k++){
+    if(liquidado || (marcas ? marcas.indexOf(k)!==-1 : (mes[k]!==null && cor!==null && mes[k]<=cor))) setPag[k] = 1;
+  }
+  // el abono, de la ultima cuota hacia atras
+  var resto = liquidado ? 0 : num(d.abono);
+  for(k=n;k>=1 && resto>0.004;k--){
+    if(marcas && setPag[k]) continue;
+    cubre[k] = red(Math.min(resto, monto(k)));
+    resto = red(resto - cubre[k]);
+    if(cubre[k] >= monto(k)-0.004){ porAbono[k] = 1; setPag[k] = 1; }
   }
 
-  var pend  = n - pagadas;
-  var abon  = 0;
-  for(var k=1;k<=n;k++) if(setPag[k]) abon += (k===n?ultima:base);
-  abon  = Math.round(abon*100)/100;
-  var saldo = Math.round((d.monto - abon)*100)/100;
-  if(saldo<0) saldo = 0;
+  var pagadas = 0, saldo = d.monto - (liquidado ? 0 : num(d.abono)), fin = '';
+  for(k=1;k<=n;k++){
+    if(setPag[k]){ pagadas++; if(!porAbono[k]) saldo -= monto(k) - (cubre[k]||0); }
+    if(!porAbono[k]) fin = mes[k]===null ? '' : idxYm(mes[k]);
+  }
+  saldo = Math.max(0, red(saldo));
+  var pend = n - pagadas;
+  if(pend===0) saldo = 0;
 
-  var fin = (ini!==null) ? idxYm(ini+n-1) : '';
-  // cuota que corresponde descontar en el mes de corte
+  // lo que corresponde descontar en el mes de corte
   var cuotaMes = 0, nroCuotaMes = 0;
-  if(ini!==null && cor!==null && cor>=ini && cor<=ini+n-1 && d.estado==='Activo' && pend>0){
-    nroCuotaMes = cor - ini + 1;
-    cuotaMes = setPag[nroCuotaMes] ? 0 : (nroCuotaMes===n?ultima:base);
-    if(!cuotaMes) nroCuotaMes = 0;
+  if(d.estado==='Activo' && cor!==null) for(k=1;k<=n;k++){
+    if(mes[k]!==cor || porAbono[k] || (marcas && setPag[k])) continue;
+    nroCuotaMes = k; cuotaMes = red(monto(k) - (cubre[k]||0));
   }
-  var estadoCalc = d.estado;
-  if(d.estado==='Activo' && pend===0) estadoCalc = 'Liquidado';
-
-  return {base:base, ultima:ultima, pagadas:pagadas, pend:pend, abonado:abon,
+  return {base:base, ultima:ultima, pagadas:pagadas, pend:pend, abonado:red(d.monto-saldo),
           saldo:saldo, fin:fin, cuotaMes:cuotaMes, nroCuotaMes:nroCuotaMes,
-          estadoCalc:estadoCalc, esManual:esManual, setPag:setPag};
+          estadoCalc:(d.estado==='Activo' && pend===0) ? 'Liquidado' : d.estado,
+          esManual:!!marcas && !liquidado, setPag:setPag, cubre:cubre, porAbono:porAbono, mes:mes};
 }
-
-/* ==================================================================
-   LOGIN
-================================================================== */
-function poblarLogin(){
-  var s = document.getElementById('lg-user');
-  s.innerHTML = '<option value="">Seleccione usuario...</option>';
-  for(var i=0;i<USUARIOS.length;i++){
-    s.innerHTML += '<option value="'+esc(USUARIOS[i].id)+'">'+esc(USUARIOS[i].nombre)+'</option>';
-  }
-}
-/* PORTAL-DBS-AUTOENTRAR
-   Esta app ya no pide contrasena: la unica clave del sistema es la de
-   index.html. Aqui solo se decide con que nombre se entra.
-     1. Si vienes del portal, entra con tu mismo usuario.
-     2. Si abres el archivo directo, entra con 'admin' (o el primero de la lista).
-   Si algo falla, queda visible el selector de usuario, sin contrasena. */
-function autoEntrarPortal(){
-  if(usuarioActual) return true;
-  if(intentarSSO()) return true;
-  var u = null;
-  for(var i=0;i<USUARIOS.length;i++) if(USUARIOS[i].id==='admin') u = USUARIOS[i];
-  if(!u && USUARIOS.length) u = USUARIOS[0];
-  if(!u) return false;
-  iniciarSesion(u);
-  return true;
-}
-function intentarSSO(){
-  var d = null;
-  try{ d = JSON.parse(localStorage.getItem(SSO_KEY)||'null'); }catch(e){}
-  if(!d || !d.id) return false;
-  if(Date.now() - (d.ts||0) > 12*60*60*1000) return false;   // sesion de mas de 12 h: no vale
-  iniciarSesion({id:d.id, nombre:d.nombre||d.id, pass:'', rol:(d.rol==='admin'?'admin':'usuario')});
-  return true;
-}
-function iniciarSesion(u){
-  usuarioActual = u;
-  document.getElementById('login-screen').style.display='none';
-  document.getElementById('app').style.display='block';
-  document.getElementById('u-nom').textContent = u.nombre;
-  document.getElementById('u-rol').textContent = u.rol;
-  document.getElementById('u-ini').textContent = u.nombre.substring(0,2).toUpperCase();
-  document.getElementById('btn-usuarios').style.display = (u.rol==='admin')? 'inline-block' : 'none';
-  cargarDatos(false);
-  cargarEmpleados();
-  if(reloadTimer) clearInterval(reloadTimer);
-  reloadTimer = setInterval(function(){ try{ cargarDatos(true); }catch(e){} }, 45000);
-}
-function entrar(){
-  var id = document.getElementById('lg-user').value;
-  var e  = document.getElementById('login-err');
-  if(!id){ e.textContent='Seleccione un usuario.'; return; }
-  var u = null;
-  for(var i=0;i<USUARIOS.length;i++) if(USUARIOS[i].id===id) u = USUARIOS[i];
-  /* PORTAL-DBS: la unica contrasena del sistema es la de index.html */
-  if(!u){ e.textContent='Ese usuario ya no existe.'; return; }
-  iniciarSesion(u);
-}
-function salir(){
-  if(reloadTimer) clearInterval(reloadTimer);
-  usuarioActual = null;
-  salirAlPortal();
-}
-/* PORTAL-DBS-SALIR
-   Al salir de un modulo se cierra tambien la sesion del portal y se vuelve
-   a index.html. Antes se quedaba en la pantalla de esta app, que ya no pide
-   contrasena: cualquiera podia volver a entrar eligiendo un nombre. */
-function salirAlPortal(){
-  /* Cierra este modulo SIN cerrar la sesion: la del portal se queda abierta
-     a proposito, para no tener que escribir la clave cada vez que se pasa de
-     un modulo a otro. Se cierra esta pestana y el usuario queda en la del
-     portal, ya conectado, viendo el panel de modulos.
-     El navegador solo deja cerrar las pestanas que abrio el portal; si no
-     puede, medio segundo despues volvemos al portal en esta misma pestana.
-     Para cerrar la sesion de verdad esta el boton SALIR del portal. */
-  try{ if(window.opener && !window.opener.closed) window.opener.focus(); }catch(e){}
-  try{ window.close(); }catch(e){}
-  setTimeout(function(){ location.replace('index.html'); }, 500);
-}
-
 
 /* ==================================================================
    CARGA DE DATOS
 ================================================================== */
-function cargarUsuarios(cb){
-  if(!USAR_USUARIOS_SHEETS){ if(cb) cb(); return; }
-  apiGet(HOJA_USU, function(r){
-    if(r && r.datos && r.datos.length){
-      var lista = [];
-      for(var i=0;i<r.datos.length;i++){
-        var f = r.datos[i];
-        if(!f[0]) continue;
-        lista.push({id:String(f[0]).trim().toLowerCase(),
-                    nombre:String(f[1]||f[0]).trim(),
-                    pass:String(f[2]||''),
-                    rol:String(f[3]||'usuario').trim().toLowerCase(),
-                    protegido: String(f[4]||'').toLowerCase()==='true' || String(f[0]).trim().toLowerCase()==='admin'});
-      }
-      if(lista.length){
-        var hayAdmin = false;
-        for(var j=0;j<lista.length;j++) if(lista[j].id==='admin') hayAdmin = true;
-        if(!hayAdmin) lista.push(USUARIOS_DEFAULT[0]);
-        USUARIOS = lista;
-        poblarLogin();
-      }
-    }
-    if(cb) cb();
-  });
+function mostrarUsuario(){
+  var u = usuarioActual || Portal.identidad() || {};
+  $('u-nom').textContent = u.nombre || u.id || '';
+  $('u-rol').textContent = usuarioActual ? usuarioActual.rol : '';
+  $('u-ini').textContent = String(u.nombre || u.id || '--').substring(0,2).toUpperCase();
+  $('btn-usuarios').style.display = esAdmin() ? 'inline-block' : 'none';
 }
-function guardarUsuariosEnSheets(cb){
-  var filas = [];
-  for(var i=0;i<USUARIOS.length;i++){
-    var u = USUARIOS[i];
-    filas.push([u.id, u.nombre, u.pass, u.rol, u.protegido?'true':'false']);
-  }
-  apiPost({accion:'reescribir', tipo:HOJA_USU, filas:filas}, function(ok){ if(cb) cb(ok); });
-}
-function cargarDatos(silencioso){
+function esAdmin(){ return !!usuarioActual && usuarioActual.rol==='admin'; }
+
+async function cargarDatos(silencioso){
+  if(leyendo) return;
+  leyendo = true;
   if(!silencioso) cargando(true);
-  apiGet(HOJA, function(r){
-    cargando(false);
-    if(r && r.datos){
-      DATOS = [];
-      for(var i=0;i<r.datos.length;i++){
-        var f = r.datos[i];
-        if(!f || (!f[0] && !f[1] && !f[4])) continue;
-        DATOS.push(filaAObj(f,i));
-      }
-      try{ localStorage.setItem(LSKEY, JSON.stringify(DATOS)); }catch(e){}
-      if(!silencioso) toast('Datos actualizados ('+DATOS.length+' registros)','ok');
-    }else{
-      try{
-        var c = localStorage.getItem(LSKEY);
-        if(c){ DATOS = JSON.parse(c); toast('Sin conexion - mostrando copia local','err'); }
-        else if(!silencioso) toast('No se pudo conectar con Google Sheets','err');
-      }catch(e){}
-    }
-    poblarAnios();
+  if(!cargado) render();
+  var r = await api('todo', {entra:!cargado || !silencioso});
+  leyendo = false;
+  if(!silencioso) cargando(false);
+  if(!r.ok){
+    falloCarga = r.error;
+    if(!silencioso && cargado) toast('No se pudo actualizar: '+r.error,'err');
     render();
-  });
+    return;
+  }
+  usuarioActual = r.yo;
+  DATOS = r.datos;
+  if(r.empleados) ponerEmpleados(r.empleados);
+  cargado = true; falloCarga = '';
+  mostrarUsuario();
+  poblarAnios();
+  render();
+  if(!silencioso) toast('Datos actualizados ('+DATOS.length+' registros)','ok');
+}
+/* Deja en pantalla lo que respondio el servidor, sin esperar otra lectura. */
+function ponerRegistro(r){
+  var i = DATOS.findIndex(function(x){ return x.id===r.id; });
+  if(i===-1) DATOS.push(r); else DATOS[i] = r;
+  poblarAnios(); render();
+}
+function porId(id){
+  for(var i=0;i<DATOS.length;i++) if(DATOS[i].id===String(id)) return DATOS[i];
+  return null;
+}
+/* Otra persona lo cambio o lo elimino mientras estaba abierto aqui. */
+function siCambio(r, ventana, reabrir){
+  if(r.codigo==='borrado'){ cerrar(ventana); toast(r.error,'err'); cargarDatos(true); return true; }
+  if(r.codigo!=='cambio' || !r.actual) return false;
+  ponerRegistro(r.actual);
+  if(confirm(r.error+'.\n\nNo se guard\u00f3 nada. \u00bfVer los datos nuevos?\n(Cancelar deja abierta la ventana con lo que usted escribi\u00f3.)')) reabrir(r.actual.id);
+  return true;
 }
 
 /* ==================================================================
-   CATALOGO DE EMPLEADOS  (hoja EMPLEADOS, solo lectura)
+   CATALOGO DE EMPLEADOS  (pestana EMPLEADOS)
 ================================================================== */
-function detectarColumnasEmp(filas){
-  if(EMP_COLS.clave!==null && EMP_COLS.nombre!==null) return EMP_COLS;
-  var muestra = filas.slice(0, 250);
-  var nCols = 0;
-  for(var i=0;i<muestra.length;i++) if(muestra[i].length>nCols) nCols = muestra[i].length;
-
-  var stats = [];
-  for(var c=0;c<nCols;c++){
-    var llenos=0, numericos=0, largo=0, palabras=0, distintos={};
-    for(var r=0;r<muestra.length;r++){
-      var v = String(muestra[r][c]==null?'':muestra[r][c]).trim();
-      if(!v) continue;
-      llenos++;
-      largo += v.length;
-      palabras += v.split(/\s+/).length;
-      distintos[v.toLowerCase()] = 1;
-      if(/^[0-9\-\.]+$/.test(v)) numericos++;
-    }
-    stats.push({
-      col:c, llenos:llenos,
-      fracNum: llenos? numericos/llenos : 0,
-      largoProm: llenos? largo/llenos : 0,
-      palProm: llenos? palabras/llenos : 0,
-      distintos: Object.keys(distintos).length
-    });
-  }
-  var utiles = stats.filter(function(s){ return s.llenos > muestra.length*0.4; });
-  if(!utiles.length) return EMP_COLS;
-
-  // Clave: la columna mas numerica y corta
-  var clave = utiles.slice().sort(function(a,b){
-    if(b.fracNum !== a.fracNum) return b.fracNum - a.fracNum;
-    return a.largoProm - b.largoProm;
-  })[0];
-
-  // Nombre: texto con mas palabras por celda y muchos valores distintos
-  var texto = utiles.filter(function(s){ return s.col!==clave.col && s.fracNum<0.5; });
-  var nombre = texto.slice().sort(function(a,b){
-    var pa = a.palProm*1.5 + (a.distintos/muestra.length)*2;
-    var pb = b.palProm*1.5 + (b.distintos/muestra.length)*2;
-    return pb - pa;
-  })[0];
-
-  // Centro: el otro texto, con menos valores distintos (se repite mucho)
-  var centro = texto.filter(function(s){ return !nombre || s.col!==nombre.col; })
-                    .sort(function(a,b){ return a.distintos - b.distintos; })[0];
-
-  EMP_COLS = {
-    clave:  clave  ? clave.col  : 0,
-    nombre: nombre ? nombre.col : 1,
-    centro: centro ? centro.col : null
-  };
-  console.log('Columnas EMPLEADOS detectadas:', EMP_COLS);
-  return EMP_COLS;
-}
-
-function cargarEmpleados(){
-  apiGet(HOJA_EMP, function(r){
-    if(!r || !r.datos || !r.datos.length){
-      console.warn('No se pudo leer la hoja '+HOJA_EMP);
-      actualizarInfoEmp(0);
-      return;
-    }
-    var filas = r.datos.filter(function(f){
-      return f && f.join('').trim() !== '';
-    });
-    var col = detectarColumnasEmp(filas);
-    EMPLEADOS = []; EMP_MAPA = {};
-    for(var i=0;i<filas.length;i++){
-      var f = filas[i];
-      var cl = String(f[col.clave]==null?'':f[col.clave]).trim();
-      var nb = String(f[col.nombre]==null?'':f[col.nombre]).trim();
-      var ce = col.centro!==null ? String(f[col.centro]==null?'':f[col.centro]).trim() : '';
-      if(!cl && !nb) continue;
-      var e = {clave:cl, nombre:nb, centro:ce};
-      EMPLEADOS.push(e);
-      if(cl) EMP_MAPA[cl.toLowerCase()] = e;
-    }
-    actualizarInfoEmp(EMPLEADOS.length);
-  });
-}
-function actualizarInfoEmp(n){
-  var el = document.getElementById('info-emp');
-  if(el) el.innerHTML = n
-    ? 'Cat&aacute;logo: <b>'+n+'</b> empleados'
-    : '<span style="color:#c05000">Cat&aacute;logo de empleados no disponible</span>';
+function ponerEmpleados(lista){
+  EMPLEADOS = lista; EMP_MAPA = {};
+  for(var i=0;i<lista.length;i++) if(lista[i].clave) EMP_MAPA[lista[i].clave.toLowerCase()] = lista[i];
 }
 
 /* Busca coincidencias por clave o por nombre */
 function buscarEmpleados(q, porNombre){
-  q = String(q||'').toLowerCase().trim();
+  q = norm(q);
   if(q.length < 2) return [];
   var out = [];
   for(var i=0;i<EMPLEADOS.length && out.length<30;i++){
     var e = EMPLEADOS[i];
     var campo = porNombre ? e.nombre : e.clave;
-    if(String(campo).toLowerCase().indexOf(q) !== -1) out.push(e);
+    if(norm(campo).indexOf(q) !== -1) out.push(e);
   }
   return out;
 }
@@ -844,7 +534,7 @@ function aplicarEmpleado(e){
   if(!e) return;
   if(e.clave)  document.getElementById('m-clave').value  = e.clave;
   if(e.nombre) document.getElementById('m-nombre').value = e.nombre;
-  if(e.centro) document.getElementById('m-centro').value = e.centro;
+  document.getElementById('m-centro').value = e.centro || '';
 }
 function onClaveInput(){
   var v = document.getElementById('m-clave').value;
@@ -879,7 +569,7 @@ function poblarAnios(){
   sel.value = prev;
 }
 function filtrar(){
-  var q      = document.getElementById('buscar').value.toLowerCase().trim();
+  var q      = norm(document.getElementById('buscar').value);
   var est    = document.getElementById('f-estado').value;
   var anioF  = document.getElementById('f-anio').value;
   var anioAct= String(new Date().getFullYear());
@@ -888,7 +578,7 @@ function filtrar(){
   for(var i=0;i<DATOS.length;i++){
     var d = DATOS[i];
     var c = calc(d, corte);
-    var txt = (d.no+' '+d.clave+' '+d.nombre+' '+d.centro+' '+d.factura+' '+d.proveedor+' '+d.obs).toLowerCase();
+    var txt = norm(d.no+' '+d.clave+' '+d.nombre+' '+d.centro+' '+d.factura+' '+d.proveedor+' '+d.obs);
     var dAnio = d.anio || (d.mesInicio? d.mesInicio.substring(0,4) : anioAct);
     if( (!q || txt.indexOf(q)!==-1) &&
         (!est || c.estadoCalc===est) &&
@@ -902,6 +592,7 @@ function filtrar(){
       var y = b[ordenCol]!==undefined ? b[ordenCol] : b._c[ordenCol];
       if(typeof x==='number' && typeof y==='number') return ordenAsc? x-y : y-x;
       x=String(x).toLowerCase(); y=String(y).toLowerCase();
+      if(/^\d+$/.test(x) && /^\d+$/.test(y)) return ordenAsc? x-y : y-x;   // No. 2 antes que No. 10
       return ordenAsc ? (x<y?-1:x>y?1:0) : (x>y?-1:x<y?1:0);
     });
   }
@@ -923,13 +614,21 @@ function setVista(v){
 }
 
 function render(){
+  if(!cargado){
+    $('kpis').innerHTML = ''; $('info').innerHTML = '';
+    $('tabla-wrap').innerHTML = '<table><tbody><tr><td class="vacio">'+(falloCarga
+      ? 'No se pudieron cargar los datos: '+esc(falloCarga)+'<br><br><button class="btn btn-sec" onclick="cargarDatos(false)">Reintentar</button>'
+      : 'Cargando datos...')+'</td></tr></tbody></table>';
+    return;
+  }
   var lista = filtrar();
   var corte = corteYm();
   pintarKpis(lista, corte);
   document.getElementById('info').innerHTML =
     'Mes de corte: <b>'+ymLabel(corte)+'</b> &nbsp;&bull;&nbsp; Registros mostrados: <b>'+lista.length+
     '</b> de <b>'+DATOS.length+'</b> &nbsp;&bull;&nbsp; Usuario: <b>'+esc(usuarioActual?usuarioActual.nombre:'')+'</b>'+
-    ' &nbsp;&bull;&nbsp; <span id="info-emp">'+(EMPLEADOS.length? 'Cat&aacute;logo: <b>'+EMPLEADOS.length+'</b> empleados':'')+'</span>';
+    ' &nbsp;&bull;&nbsp; <span id="info-emp">'+(EMPLEADOS.length? 'Cat&aacute;logo: <b>'+EMPLEADOS.length+'</b> empleados':'<span style="color:#c05000">Cat&aacute;logo de empleados vac&iacute;o</span>')+'</span>'+
+    (falloCarga ? ' &nbsp;&bull;&nbsp; <span style="color:#cc2233">Sin actualizar: '+esc(falloCarga)+'</span>' : '');
 
   if(vistaActual==='Empleado') pintarEmpleado(lista, corte);
   else                         pintarRegistro(lista, corte);
@@ -970,6 +669,7 @@ function pintarRegistro(lista, corte){
   }
   for(var i=0;i<lista.length;i++){
     var d=lista[i], c=d._c;
+    var id = esc(d.id.replace(/[^\w-]/g,''));
     var pct = d.cuotas? Math.round(c.pagadas/d.cuotas*100) : 0;
     h += '<tr>'+
       '<td>'+esc(d.no)+'</td>'+
@@ -989,10 +689,10 @@ function pintarRegistro(lista, corte){
       '<td class="num">'+L(c.saldo)+'</td>'+
       '<td>'+badge(c.estadoCalc)+'</td>'+
       '<td style="white-space:nowrap">'+
-        '<button class="icon-btn" title="Ver plan de cuotas" onclick="verPlan('+d.fila+')">&#x1F4C5;</button>'+
-        '<button class="icon-btn" title="Editar" onclick="abrirModal('+d.fila+')">&#x270F;</button>'+
-        (usuarioActual && usuarioActual.rol==='admin'
-          ? '<button class="icon-btn" title="Eliminar" onclick="eliminar('+d.fila+')">&#x1F5D1;</button>' : '')+
+        '<button class="icon-btn" title="Ver plan de cuotas" onclick="verPlan(\''+id+'\')">&#x1F4C5;</button>'+
+        '<button class="icon-btn" title="Editar" onclick="abrirModal(\''+id+'\')">&#x270F;</button>'+
+        (esAdmin()
+          ? '<button class="icon-btn" title="Eliminar" onclick="eliminar(\''+id+'\')">&#x1F5D1;</button>' : '')+
       '</td></tr>';
   }
   document.getElementById('tabla-wrap').innerHTML = h+'</tbody></table>';
@@ -1052,66 +752,62 @@ function pintarEmpleado(lista, corte){
 /* ==================================================================
    PLAN DE CUOTAS (detalle mes a mes)
 ================================================================== */
-var planFila = null;   // financiamiento abierto en el modal de plan
-var planEdit = null;   // copia de trabajo de las cuotas marcadas
+var planBase = null;     // el financiamiento tal como estaba al abrir la ventana
+var planEdit = null;     // cuotas marcadas a mano; null = automatico por mes
+var planTocado = false;
 
-function verPlan(fila){
-  var d = null;
-  for(var i=0;i<DATOS.length;i++) if(DATOS[i].fila===fila) d = DATOS[i];
+function verPlan(id){
+  var d = porId(id);
   if(!d) return;
-  planFila = fila;
-  var c0 = calc(d, corteYm());
-  // arranca desde lo que hay: manual si existe, si no lo calculado automaticamente
-  planEdit = [];
-  for(var k=1;k<=d.cuotas;k++) if(c0.setPag[k]) planEdit.push(k);
+  planBase = copiaDe(d);
+  planEdit = marcasDe(d);
+  planTocado = false;
   pintarPlan();
-  document.getElementById('modal-plan').className = 'modal on';
+  $('modal-plan').className = 'modal on';
 }
-
+/* El financiamiento como quedaria si se guarda ahora. */
+function planCopia(){
+  var c = copiaDe(planBase);
+  if(!planTocado) return c;
+  c.pagos = planEdit===null ? '' : (planEdit.join(',') || '0');
+  if(c.estado==='Liquidado') c.estado = 'Activo';
+  if(planEdit!==null && c.estado==='Activo' && calc(c, corteYm()).pend===0) c.estado = 'Liquidado';
+  return c;
+}
 function togglePlan(k){
+  if(planEdit===null){            // pasa a mano desde lo que se ve en pantalla
+    var c = calc(planCopia(), corteYm());
+    planEdit = [];
+    for(var j=1;j<=planBase.cuotas;j++) if(c.setPag[j] && !c.porAbono[j]) planEdit.push(j);
+  }
   var i = planEdit.indexOf(k);
   if(i===-1) planEdit.push(k); else planEdit.splice(i,1);
   planEdit.sort(function(a,b){return a-b;});
+  planTocado = true;
   pintarPlan();
 }
 function planTodas(){
-  var d = filaDe(planFila); if(!d) return;
   planEdit = [];
-  for(var k=1;k<=d.cuotas;k++) planEdit.push(k);
-  pintarPlan();
+  for(var k=1;k<=planBase.cuotas;k++) planEdit.push(k);
+  planTocado = true; pintarPlan();
 }
-function planNinguna(){ planEdit = []; pintarPlan(); }
-function planAuto(){
-  var d = filaDe(planFila); if(!d) return;
-  var copia = {}; for(var x in d) copia[x] = d[x];
-  copia.pagos = [];                       // fuerza el calculo por mes
-  var c = calc(copia, corteYm());
-  planEdit = [];
-  for(var k=1;k<=d.cuotas;k++) if(c.setPag[k]) planEdit.push(k);
-  pintarPlan();
-}
-function filaDe(fila){
-  for(var i=0;i<DATOS.length;i++) if(DATOS[i].fila===fila) return DATOS[i];
-  return null;
-}
+function planNinguna(){ planEdit = []; planTocado = true; pintarPlan(); }
+function planAuto(){ planEdit = null; planTocado = true; pintarPlan(); }
 
 function pintarPlan(){
-  var d = filaDe(planFila); if(!d) return;
-  var corte = corteYm();
-  var copia = {}; for(var x in d) copia[x] = d[x];
-  copia.pagos = planEdit.slice();
-  var c = calc(copia, corte);
-  var ini = ymIdx(d.mesInicio), cor = ymIdx(corte);
+  var d = planCopia(), corte = corteYm(), c = calc(d, corte), cor = ymIdx(corte);
 
   var h = '<div class="calc-box">'+
     '<div><span>Empleado</span><b style="font-size:15px">'+esc(d.nombre||d.clave)+'</b></div>'+
     '<div><span>Monto total</span><b>'+L(d.monto)+'</b></div>'+
     '<div><span>Cuota mensual</span><b>'+L(c.base)+'</b></div>'+
     '<div><span>Pagadas</span><b>'+c.pagadas+' / '+d.cuotas+'</b></div>'+
+    (d.abono>0? '<div><span>Abono</span><b>'+L(d.abono)+'</b></div>' : '')+
     '<div><span>Saldo</span><b>'+L(c.saldo)+'</b></div>'+
     '</div>';
   h += '<div style="font-size:13px;color:#8899aa;margin-bottom:10px">Factura '+esc(d.factura)+
-       ' &mdash; '+esc(d.proveedor)+' &mdash; Corte: '+ymLabel(corte)+'</div>';
+       ' &mdash; '+esc(d.proveedor)+' &mdash; Corte: '+ymLabel(corte)+' &mdash; <b id="plan-modo">'+
+       (d.estado==='Liquidado' && planEdit===null ? 'Liquidado' : planEdit===null ? 'Autom&aacute;tico seg&uacute;n el mes' : 'Marcadas a mano')+'</b></div>';
   h += '<div style="display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin-bottom:10px">'+
        '<span style="font-family:\'Barlow Condensed\',sans-serif;font-size:12.5px;letter-spacing:.6px;'+
        'text-transform:uppercase;color:#8899aa">Marcar cuotas:</span>'+
@@ -1121,355 +817,230 @@ function pintarPlan(){
        '</div>';
   h += '<table class="plan-tab"><thead><tr><th style="width:38px"></th><th>Cuota</th><th>Mes</th>'+
        '<th>Monto</th><th>Saldo despues</th><th>Estado</th></tr></thead><tbody>';
-  var acum = 0;
+  var sal = d.monto - (d.estado==='Liquidado' ? 0 : d.abono);
   for(var k=1;k<=d.cuotas;k++){
-    var m  = (ini!==null)? idxYm(ini+k-1) : '';
-    var mo = (k===d.cuotas? c.ultima : c.base);
-    var pagada = !!c.setPag[k];
-    if(pagada) acum += mo;
-    var sal = Math.round((d.monto-acum)*100)/100; if(sal<0) sal=0;
-    var actual = (ini!==null && cor!==null && (ini+k-1)===cor);
+    var mo = (k===d.cuotas? c.ultima : c.base), cub = c.cubre[k]||0;
+    var abono = !!c.porAbono[k], pagada = !!c.setPag[k];
+    if(pagada && !abono) sal = red(sal - (mo-cub));
+    var actual = (c.mes[k]!==null && c.mes[k]===cor);
     h += '<tr class="'+(actual?'act':(pagada?'pag':''))+'" style="cursor:pointer" onclick="togglePlan('+k+')">'+
       '<td style="text-align:center"><input type="checkbox" '+(pagada?'checked':'')+
         ' onclick="event.stopPropagation();togglePlan('+k+')" style="width:16px;height:16px;cursor:pointer"></td>'+
-      '<td>'+k+'</td><td>'+ymLabel(m)+'</td><td class="num">'+L(mo)+'</td>'+
-      '<td class="num">'+L(sal)+'</td>'+
-      '<td>'+(pagada?'<span class="badge b-act">Pagada</span>':'<span class="badge b-sus">Pendiente</span>')+
-      (actual?' <span class="badge b-mora">Mes actual</span>':'')+'</td></tr>';
+      '<td>'+k+'</td><td>'+(c.mes[k]===null? 'En pausa' : ymLabel(idxYm(c.mes[k])))+'</td><td class="num">'+L(mo)+
+        (cub && !abono? '<br><small style="color:#8899aa">menos abono '+L(cub)+'</small>' : '')+'</td>'+
+      '<td class="num">'+L(Math.max(0,sal))+'</td>'+
+      '<td>'+(abono?'<span class="badge b-act">Por abono</span>':pagada?'<span class="badge b-act">Pagada</span>':'<span class="badge b-sus">Pendiente</span>')+
+      (actual?' <span class="badge b-mora">Mes de corte</span>':'')+'</td></tr>';
   }
   h += '</tbody></table>';
   h += '<div style="font-size:11.5px;color:#8899aa;margin-top:9px">'+
-       'Haga clic en una fila para marcarla como pagada o pendiente, luego guarde.</div>';
-  document.getElementById('plan-body').innerHTML = h;
+       'Haga clic en una fila para marcarla como pagada o pendiente, luego guarde. Al marcar a mano, las cuotas '+
+       'dejan de bajar solas cada mes; con &laquo;Autom&aacute;tico por mes&raquo; vuelven a hacerlo.</div>';
+  $('plan-body').innerHTML = h;
 }
 
-function guardarPlan(){
-  var d = filaDe(planFila);
-  if(!d){ cerrar('modal-plan'); return; }
-  var copia = {}; for(var x in d) copia[x] = d[x];
-  copia.pagos = planEdit.slice();
-  var c = calc(copia, corteYm());
-  if(c.pend===0 && copia.estado==='Activo') copia.estado = 'Liquidado';
-  if(c.pend>0  && copia.estado==='Liquidado') copia.estado = 'Activo';
-
-  cargando(true);
-  apiPost({accion:'editar', tipo:HOJA, fila:planFila, cols:objACols(copia)}, function(ok, j, msg){
-    cargando(false);
-    if(ok){
-      d.pagos  = planEdit.slice();
-      d.estado = copia.estado;
-      toast('Cuotas actualizadas: '+c.pagadas+' de '+d.cuotas+' pagadas','ok');
-      registrarBitacora('Marco cuotas', d.no,
-        (d.clave||d.nombre)+' - pagadas: '+(planEdit.length?planEdit.join(','):'ninguna'));
-      cerrar('modal-plan');
-      render();
-      setTimeout(function(){ cargarDatos(true); }, 1200);
-    }else{
-      toast('NO SE GUARDO: '+(msg||'error desconocido'),'err');
-    }
-  });
+async function guardarPlan(){
+  if(guardando) return;
+  if(!planTocado){ cerrar('modal-plan'); return; }
+  var d = planCopia(), c = calc(d, corteYm());
+  guardando = true; cargando(true);
+  var r = await api('guardar', {registro:d, antes:planBase});
+  guardando = false; cargando(false);
+  if(r.ok){
+    ponerRegistro(r.registro);
+    cerrar('modal-plan');
+    toast('Cuotas actualizadas: '+c.pagadas+' de '+d.cuotas+' pagadas','ok');
+  }else if(!siCambio(r, 'modal-plan', verPlan)) toast('NO SE GUARDO: '+r.error,'err');
 }
 
 /* ==================================================================
    MODAL NUEVO / EDITAR
 ================================================================== */
-function poblarCuotas(){
-  var s = document.getElementById('m-cuotas');
-  s.innerHTML = '';
-  for(var i=1;i<=24;i++) s.innerHTML += '<option value="'+i+'">'+i+(i===1?' cuota':' cuotas')+'</option>';
+var editando = null;      // el registro tal como estaba al abrir; null = nuevo
+var codigoNuevo = '';     // el mismo codigo si se reintenta: asi no se guarda dos veces
+var noSugerido = '';
+
+function poblarCuotas(actual){
+  var s = $('m-cuotas'), h = '', tope = Math.max(24, actual||0);
+  for(var i=1;i<=tope;i++) if(i<=24 || i===actual) h += '<option value="'+i+'">'+i+(i===1?' cuota':' cuotas')+'</option>';
+  s.innerHTML = h;
 }
 function siguienteNo(){
   var max = 0;
-  for(var i=0;i<DATOS.length;i++){
-    var n = parseInt(String(DATOS[i].no).replace(/\D/g,''),10);
-    if(!isNaN(n) && n>max) max = n;
-  }
+  for(var i=0;i<DATOS.length;i++) if(/^\d{1,9}$/.test(DATOS[i].no)) max = Math.max(max, +DATOS[i].no);
   return String(max+1);
 }
 function sugerirInicio(){
-  var f = document.getElementById('m-fecha').value;
+  var f = $('m-fecha').value;
   if(!f) return;
   var p = f.split('-');
   var idx = parseInt(p[0],10)*12 + parseInt(p[1],10) - 1 + 1; // mes siguiente
-  if(!document.getElementById('m-inicio').value) document.getElementById('m-inicio').value = idxYm(idx);
+  if(!$('m-inicio').value) $('m-inicio').value = idxYm(idx);
   previewCalc();
+}
+/* Suspensiones del registro segun lo que dice la ventana. */
+function pausasDelForm(){
+  var ps = pausasDe(editando||{}), est = $('m-estado').value, u = ps[ps.length-1];
+  var abierta = u && !u.hasta ? ps.pop() : null;
+  if(est==='Suspendido') ps.push({desde:$('m-pausa').value||hoyYm(), hasta:''});
+  else if(abierta) ps.push({desde:abierta.desde, hasta:(est==='Activo' && $('m-pausa').value) || (hoyYm()>abierta.desde? hoyYm() : abierta.desde)});
+  return ps.map(function(p){ return p.desde+'/'+p.hasta; }).join(',');
+}
+/* Al suspender se pregunta hasta que mes se desconto; al reactivar, desde cuando otra vez. */
+function cambioEstado(){
+  var ps = pausasDe(editando||{}), u = ps[ps.length-1], abierta = u && !u.hasta ? u : null, est = $('m-estado').value;
+  var ver = est==='Suspendido' || (est==='Activo' && abierta);
+  $('caja-pausa').style.display = ver ? '' : 'none';
+  if(ver){
+    $('l-pausa').textContent = est==='Suspendido' ? '\u00daltimo mes descontado' : 'Se reanuda el descuento en';
+    $('n-pausa').textContent = est==='Suspendido'
+      ? 'Desde el mes siguiente no se descuenta y el saldo se queda igual.'
+      : 'Los meses que estuvo suspendido no se cuentan como pagados.';
+    $('m-pausa').value = est==='Suspendido' ? (abierta ? abierta.desde : hoyYm()) : hoyYm();
+  }
+  previewCalc();
+}
+function delForm(){
+  var d = editando ? copiaDe(editando) : {id:'', pagos:''};
+  d.no        = $('m-no').value.trim();
+  d.clave     = $('m-clave').value.trim();
+  d.nombre    = $('m-nombre').value.trim();
+  d.centro    = $('m-centro').value.trim();
+  d.factura   = $('m-factura').value.trim();
+  d.proveedor = $('m-proveedor').value.trim();
+  // una fecha antigua que no se entiende se conserva mientras no se elija otra
+  d.fechaFactura = $('m-fecha').value || (editando && !esIso(editando.fechaFactura) ? editando.fechaFactura : '');
+  d.monto     = red(num($('m-monto').value));
+  d.cuotas    = parseInt($('m-cuotas').value,10)||12;
+  d.mesInicio = $('m-inicio').value;
+  d.abono     = red(num($('m-abono').value));
+  d.estado    = $('m-estado').value;
+  d.obs       = $('m-obs').value.trim();
+  d.pausas    = pausasDelForm();
+  return d;
 }
 function previewCalc(){
-  var monto  = num(document.getElementById('m-monto').value);
-  var cuotas = parseInt(document.getElementById('m-cuotas').value,10)||12;
-  var inicio = document.getElementById('m-inicio').value;
-  var abono  = num(document.getElementById('m-abono').value);
-  var tmp = {monto:monto, cuotas:cuotas, mesInicio:inicio, abono:abono, estado:'Activo'};
-  var c = calc(tmp, corteYm());
-  document.getElementById('calc-box').innerHTML =
+  var d = delForm(), c = calc(d, corteYm());
+  $('calc-box').innerHTML =
     '<div><span>Cuota mensual</span><b>'+L(c.base)+'</b></div>'+
-    '<div><span>Primer descuento</span><b>'+ymLabel(inicio)+'</b></div>'+
+    '<div><span>Primer descuento</span><b>'+ymLabel(d.mesInicio)+'</b></div>'+
     '<div><span>Ultimo descuento</span><b>'+ymLabel(c.fin)+'</b></div>'+
-    '<div><span>Pagadas al corte</span><b>'+c.pagadas+' / '+cuotas+'</b></div>'+
-    '<div><span>Saldo al corte</span><b>'+L(c.saldo)+'</b></div>';
+    '<div><span>Pagadas al corte</span><b>'+c.pagadas+' / '+d.cuotas+'</b></div>'+
+    '<div><span>Saldo al corte</span><b>'+L(c.saldo)+'</b></div>'+
+    (c.esManual? '<div style="grid-column:1/-1;font-size:12.5px;color:#c05000">Tiene cuotas marcadas a mano. Se conservan al guardar.</div>' : '');
 }
-function abrirModal(fila){
-  editandoFila = (fila===undefined? null : fila);
-  poblarCuotas();
-  var d = null;
-  if(editandoFila!==null) for(var i=0;i<DATOS.length;i++) if(DATOS[i].fila===editandoFila) d = DATOS[i];
+function abrirModal(id){
+  if(!cargado){ toast('Espere a que carguen los datos','err'); return; }
+  var d = id===undefined ? null : porId(id);
+  if(id!==undefined && !d) return;
+  editando = d ? copiaDe(d) : null;
+  codigoNuevo = crypto.randomUUID ? crypto.randomUUID() : 'n'+Date.now()+Math.random().toString(36).slice(2)+'0000000000';
+  noSugerido = siguienteNo();
+  poblarCuotas(d ? d.cuotas : 12);
 
-  document.getElementById('md-titulo').textContent = d? 'Editar Financiamiento' : 'Nuevo Financiamiento';
-  document.getElementById('m-no').value        = d? d.no : siguienteNo();
-  document.getElementById('m-clave').value     = d? d.clave : '';
-  document.getElementById('m-nombre').value    = d? d.nombre : '';
-  document.getElementById('m-centro').value    = d? d.centro : '';
-  document.getElementById('m-factura').value   = d? d.factura : '';
-  document.getElementById('m-proveedor').value = d? d.proveedor : '';
-  document.getElementById('m-monto').value     = d? d.monto : '';
-  document.getElementById('m-cuotas').value    = d? String(d.cuotas) : '12';
-  document.getElementById('m-inicio').value    = d? d.mesInicio : '';
-  document.getElementById('m-abono').value     = d? d.abono : 0;
-  document.getElementById('m-estado').value    = d? d.estado : 'Activo';
-  document.getElementById('m-obs').value       = d? d.obs : '';
+  $('md-titulo').textContent = d? 'Editar Financiamiento' : 'Nuevo Financiamiento';
+  $('m-no').value        = d? d.no : noSugerido;
+  $('m-clave').value     = d? d.clave : '';
+  $('m-nombre').value    = d? d.nombre : '';
+  $('m-centro').value    = d? d.centro : '';
+  $('m-factura').value   = d? d.factura : '';
+  $('m-proveedor').value = d? d.proveedor : '';
+  $('m-monto').value     = d? d.monto : '';
+  $('m-cuotas').value    = d? String(d.cuotas) : '12';
+  $('m-inicio').value    = d? d.mesInicio : '';
+  $('m-abono').value     = d? d.abono : 0;
+  $('m-estado').value    = d? d.estado : 'Activo';
+  $('m-obs').value       = d? d.obs : '';
+  $('m-fecha').value     = d && esIso(d.fechaFactura) ? d.fechaFactura : '';
+  $('n-fecha').textContent = d && d.fechaFactura && !esIso(d.fechaFactura) ? 'Escrita antes: '+d.fechaFactura : '';
 
-  // fecha de factura dd/mm/aaaa -> yyyy-mm-dd
-  var fv = '';
-  if(d && d.fechaFactura){
-    var m = d.fechaFactura.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
-    if(m) fv = m[3]+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0');
-  }
-  document.getElementById('m-fecha').value = fv;
-
-  previewCalc();
-  document.getElementById('modal-doc').className = 'modal on';
+  cambioEstado();
+  $('modal-doc').className = 'modal on';
 }
-function guardar(){
-  var monto  = num(document.getElementById('m-monto').value);
-  var clave  = document.getElementById('m-clave').value.trim();
-  var nombre = document.getElementById('m-nombre').value.trim();
-  var inicio = document.getElementById('m-inicio').value;
-  if(!clave && !nombre){ toast('Ingrese la clave o el nombre del empleado','err'); return; }
-  if(monto<=0){ toast('Ingrese un monto valido','err'); return; }
-  if(!inicio){ toast('Seleccione el mes de inicio de descuento','err'); return; }
+async function guardar(confirmado){
+  if(guardando) return;
+  var d = delForm();
+  if(!d.clave && !d.nombre){ toast('Ingrese la clave o el nombre del empleado','err'); return; }
+  if(d.monto<=0){ toast('Ingrese un monto v\u00e1lido','err'); return; }
+  if(!d.mesInicio){ toast('Seleccione el mes de inicio de descuento','err'); return; }
+  if(d.abono<0 || d.abono>d.monto){ toast('El abono no puede ser mayor que el monto total','err'); return; }
+  if(!d.estado){ toast('Seleccione el estado','err'); return; }
 
-  var fIso = document.getElementById('m-fecha').value;
-  var fTxt = '';
-  if(fIso){ var p=fIso.split('-'); fTxt = p[2]+'/'+p[1]+'/'+p[0]; }
-
-  var orig = null;
-  if(editandoFila!==null) for(var i=0;i<DATOS.length;i++) if(DATOS[i].fila===editandoFila) orig = DATOS[i];
-
-  var d = {
-    no:            document.getElementById('m-no').value.trim(),
-    clave:         clave,
-    nombre:        nombre,
-    centro:        document.getElementById('m-centro').value.trim(),
-    factura:       document.getElementById('m-factura').value.trim(),
-    proveedor:     document.getElementById('m-proveedor').value.trim(),
-    fechaFactura:  fTxt,
-    monto:         monto,
-    cuotas:        parseInt(document.getElementById('m-cuotas').value,10)||12,
-    mesInicio:     inicio,
-    abono:         num(document.getElementById('m-abono').value),
-    estado:        document.getElementById('m-estado').value,
-    obs:           document.getElementById('m-obs').value.trim(),
-    anio:          orig && orig.anio ? orig.anio : inicio.substring(0,4),
-    registradoPor: orig && orig.registradoPor ? orig.registradoPor : (usuarioActual?usuarioActual.nombre:'')
-  };
-
-  cargando(true);
-  var payload = (editandoFila!==null)
-    ? {accion:'editar',  tipo:HOJA, fila:editandoFila, cols:objACols(d)}
-    : {accion:'agregar', tipo:HOJA, cols:objACols(d)};
-
-  apiPost(payload, function(ok, j, msg){
-    cargando(false);
-    if(ok){
-      cerrar('modal-doc');
-      toast(editandoFila!==null? 'Financiamiento actualizado' : 'Financiamiento registrado','ok');
-      registrarBitacora(editandoFila!==null?'Edito':'Agrego', d.no,
-        (d.clave||d.nombre)+' - '+L(d.monto)+' en '+d.cuotas+' cuotas desde '+d.mesInicio);
-      setTimeout(function(){ cargarDatos(true); }, 1200);
-      editandoFila = null;
-    }else{
-      toast('NO SE GUARDO: '+(msg||'error desconocido'),'err');
-      console.warn('Payload enviado:', payload);
-    }
-  });
+  var nuevo = !editando;
+  guardando = true; cargando(true);
+  var r = await api('guardar', {registro:d, antes:editando, codigo:codigoNuevo, confirmado:confirmado===true,
+                                noAuto:nuevo && (d.no===noSugerido || !d.no)});
+  guardando = false; cargando(false);
+  if(r.ok){
+    ponerRegistro(r.registro);
+    cerrar('modal-doc');
+    toast(nuevo? 'Financiamiento registrado con el No. '+r.registro.no : 'Financiamiento actualizado','ok');
+  }else if(r.codigo==='duplicado' && r.actual){
+    if(confirm('Ya existe el No. '+r.actual.no+', de '+r.actual.nombre+'.\n\n\u00bfGuardar de todos modos con el mismo n\u00famero?')) guardar(true);
+  }else if(!siCambio(r, 'modal-doc', abrirModal)) toast('NO SE GUARDO: '+r.error,'err');
 }
-function eliminar(fila){
-  var d = null;
-  for(var i=0;i<DATOS.length;i++) if(DATOS[i].fila===fila) d = DATOS[i];
-  if(!d) return;
+async function eliminar(id){
+  var d = porId(id);
+  if(!d || guardando) return;
   if(!confirm('Eliminar el financiamiento No. '+d.no+' de '+(d.nombre||d.clave)+'?')) return;
-  cargando(true);
-  apiPost({accion:'eliminar', tipo:HOJA, fila:fila}, function(ok){
-    cargando(false);
-    if(ok){
-      toast('Registro eliminado','ok');
-      registrarBitacora('Elimino', d.no, (d.clave||d.nombre)+' - '+L(d.monto));
-      setTimeout(function(){ cargarDatos(true); }, 1200);
-    }else toast('No se pudo eliminar','err');
-  });
+  guardando = true; cargando(true);
+  var r = await api('eliminar', {id:d.id});
+  guardando = false; cargando(false);
+  if(r.ok){
+    DATOS = DATOS.filter(function(x){ return x.id!==d.id; });
+    poblarAnios(); render();
+    toast('Registro eliminado','ok');
+  }else toast('No se pudo eliminar: '+r.error,'err');
 }
 
 /* ==================================================================
-   DIAGNOSTICO DE CONEXION
+   DIAGNOSTICO DE CONEXION  (solo lee: no escribe nada en la hoja)
 ================================================================== */
-function diagnostico(){
+async function diagnostico(){
   cargando(true);
-  apiGet(HOJA, function(r){
-    var t = 'DIAGNOSTICO DE CONEXION\n';
-    t += '========================================\n';
-    t += 'URL del script:\n' + API + '\n\n';
-    t += 'Hoja destino: "' + HOJA + '"\n\n';
-    if(r===null){
-      t += '1) LECTURA: FALLO — el script no respondio.\n';
-      t += '   Causas: la URL /exec es incorrecta, el despliegue no esta\n';
-      t += '   como "Cualquier persona", o no hay internet.\n';
-    }else if(r && r.datos){
-      t += '1) LECTURA: OK — ' + r.datos.length + ' filas leidas de la hoja.\n';
-    }else{
-      t += '1) LECTURA: respuesta inesperada:\n   ' + JSON.stringify(r).substring(0,300) + '\n';
-    }
-    t += '\n2) ESCRITURA: enviando fila de prueba...\n';
-
-    apiPost({accion:'agregar', tipo:HOJA,
-      cols:['TEST','TEST','** PRUEBA DE CONEXION - BORRAR **','','','','',0,1,hoyYm(),0,'Suspendido',
-            'Fila generada por el diagnostico', String(new Date().getFullYear()), 'diagnostico']},
-      function(ok, j, msg){
-        cargando(false);
-        t += ok
-          ? '   ESCRITURA: OK — se envio la fila. Revise la hoja "'+HOJA+'":\n'+
-            '   si aparece la fila TEST, el guardado funciona (puede borrarla).\n'+
-            '   Si NO aparece, la hoja "'+HOJA+'" no existe o el script no\n'+
-            '   reconoce ese nombre de tipo.\n'
-          : '   ESCRITURA: FALLO — ' + (msg||'error desconocido') + '\n';
-        t += '\n----------------------------------------\n';
-        t += 'RESPUESTA CRUDA DEL SERVIDOR:\n' + String(ULTIMA_RESPUESTA).substring(0,600);
-        alert(t);
-        cargarDatos(true);
-      });
-  });
+  var t0 = Date.now(), r = await api('todo', {entra:true});
+  cargando(false);
+  alert('DIAGN\u00d3STICO DE CONEXI\u00d3N\n\n'+(r.ok
+    ? 'Conexi\u00f3n: bien ('+((Date.now()-t0)/1000).toFixed(1)+' segundos)\n'+
+      'Financiamientos en la hoja: '+r.datos.length+'\n'+
+      'Empleados en el cat\u00e1logo: '+r.empleados.length+'\n'+
+      'Su usuario: '+r.yo.nombre+' ('+r.yo.rol+')\n\nNo se escribi\u00f3 nada en la hoja.'
+    : 'Conexi\u00f3n: FALL\u00d3\n'+r.error));
 }
 
 /* ==================================================================
-   GESTION DE USUARIOS  (solo admin)
+   USUARIOS  (solo admin)
+   Las personas, sus claves y permisos son del Portal. Aqui solo se
+   decide quien es administrador de esta app.
 ================================================================== */
-var editandoUsuario = null;
-
-function abrirUsuarios(){
-  if(!usuarioActual || usuarioActual.rol!=='admin'){ toast('Solo un administrador puede gestionar usuarios','err'); return; }
-  limpiarFormUsuario();
-  pintarUsuarios();
-  document.getElementById('modal-usu').className = 'modal on';
+async function abrirUsuarios(){
+  if(!esAdmin()) return;
+  $('usu-lista').innerHTML = '<div class="vacio">Trayendo la lista del Portal...</div>';
+  $('modal-usu').className = 'modal on';
+  pintarUsuarios(await api('usuarios', {}));
 }
-function pintarUsuarios(){
-  var h = '<table><thead><tr><th>Usuario</th><th>Nombre</th><th>Contrase&ntilde;a</th><th>Rol</th><th>Acciones</th></tr></thead><tbody>';
-  for(var i=0;i<USUARIOS.length;i++){
-    var u = USUARIOS[i];
-    h += '<tr>'+
-      '<td><b>'+esc(u.id)+'</b></td>'+
-      '<td>'+esc(u.nombre)+'</td>'+
-      '<td><span id="pw-'+i+'" style="letter-spacing:2px">&bull;&bull;&bull;&bull;&bull;&bull;</span> '+
-        '<button class="icon-btn" title="Mostrar/ocultar" onclick="verPass('+i+')">&#x1F441;</button></td>'+
-      '<td>'+(u.rol==='admin'
-              ? '<span class="badge b-act">Administrador</span>'
-              : '<span class="badge b-liq">Usuario</span>')+
-        (u.protegido? ' <span class="badge b-sus">Protegido</span>':'')+'</td>'+
-      '<td style="white-space:nowrap">'+
-        '<button class="icon-btn" title="Editar" onclick="editarUsuario('+i+')">&#x270F;</button>'+
-        (u.protegido? '' : '<button class="icon-btn" title="Eliminar" onclick="eliminarUsuario('+i+')">&#x1F5D1;</button>')+
+function pintarUsuarios(r){
+  if(!r.ok){ $('usu-lista').innerHTML = '<div class="vacio">'+esc(r.error)+'</div>'; return; }
+  var h = '<table><thead><tr><th>Usuario</th><th>Nombre</th><th>Rol</th></tr></thead><tbody>';
+  if(!r.usuarios.length) h += '<tr><td colspan="3" class="vacio">Nadie todav&iacute;a.</td></tr>';
+  r.usuarios.forEach(function(u){
+    h += '<tr><td><b>'+esc(u.usr)+'</b></td><td>'+esc(u.nombre)+'</td><td>'+
+      (u.jefe ? '<span class="badge b-act">Administrador del Portal</span>'
+       : !r.portal || u.usr===usuarioActual.id ? '<span class="badge '+(u.rol==='admin'?'b-act':'b-liq')+'">'+(u.rol==='admin'?'Administrador':'Usuario')+'</span>'
+       : '<select data-usr="'+esc(u.usr)+'" onchange="cambiarRol(this)" style="padding:6px 9px;border:1px solid var(--gris1);border-radius:7px;font-family:inherit;font-size:13.5px;background:#fff">'+
+         '<option value="usuario"'+(u.rol!=='admin'?' selected':'')+'>Usuario (consulta y registro)</option>'+
+         '<option value="admin"'+(u.rol==='admin'?' selected':'')+'>Administrador (tambi&eacute;n elimina)</option></select>')+
       '</td></tr>';
-  }
+  });
   h += '</tbody></table>';
-  h += '<div style="font-size:12.5px;color:var(--gris2);margin-top:9px">'+
-       'Los usuarios se guardan en la hoja <b>'+HOJA_USU+'</b> del Google Sheets. '+
-       'El usuario <b>admin</b> est&aacute; protegido y no se puede eliminar.</div>';
-  document.getElementById('usu-lista').innerHTML = h;
+  $('usu-lista').innerHTML = h + (r.portal ? '' :
+    '<div style="font-size:12.5px;color:var(--naranja);margin-top:9px">La lista completa solo la ve un administrador del Portal.</div>');
 }
-function verPass(i){
-  var el = document.getElementById('pw-'+i);
-  if(el.getAttribute('data-on')==='1'){
-    el.textContent = '\u2022\u2022\u2022\u2022\u2022\u2022'; el.setAttribute('data-on','0');
-  }else{
-    el.textContent = USUARIOS[i].pass || '(sin clave)'; el.setAttribute('data-on','1');
-  }
-}
-function limpiarFormUsuario(){
-  editandoUsuario = null;
-  document.getElementById('u-id').value = '';
-  document.getElementById('u-id').disabled = false;
-  document.getElementById('u-nombre').value = '';
-  document.getElementById('u-pass').value = '';
-  document.getElementById('u-rolsel').value = 'usuario';
-  document.getElementById('usu-form-titulo').textContent = 'Agregar nuevo usuario';
-  document.getElementById('u-btn-guardar').textContent = 'Agregar usuario';
-}
-function editarUsuario(i){
-  var u = USUARIOS[i];
-  editandoUsuario = i;
-  document.getElementById('u-id').value = u.id;
-  document.getElementById('u-id').disabled = true;
-  document.getElementById('u-nombre').value = u.nombre;
-  document.getElementById('u-pass').value = u.pass;
-  document.getElementById('u-rolsel').value = u.rol==='admin'?'admin':'usuario';
-  document.getElementById('usu-form-titulo').textContent = 'Editando: '+u.nombre;
-  document.getElementById('u-btn-guardar').textContent = 'Guardar cambios';
-}
-function guardarUsuario(){
-  var id  = document.getElementById('u-id').value.trim().toLowerCase();
-  var nom = document.getElementById('u-nombre').value.trim();
-  var pw  = document.getElementById('u-pass').value.trim();
-  var rol = document.getElementById('u-rolsel').value;
-
-  if(!id){ toast('Ingrese el usuario de login','err'); return; }
-  if(!/^[a-z0-9._-]+$/.test(id)){ toast('El usuario solo admite letras, numeros, punto, guion o guion bajo','err'); return; }
-  if(!nom){ toast('Ingrese el nombre completo','err'); return; }
-  if(pw.length<4){ toast('La contrasena debe tener al menos 4 caracteres','err'); return; }
-
-  if(editandoUsuario===null){
-    for(var i=0;i<USUARIOS.length;i++){
-      if(USUARIOS[i].id===id){ toast('Ya existe un usuario con ese login','err'); return; }
-    }
-    USUARIOS.push({id:id, nombre:nom, pass:pw, rol:rol, protegido:false});
-  }else{
-    var u = USUARIOS[editandoUsuario];
-    u.nombre = nom; u.pass = pw;
-    if(!u.protegido) u.rol = rol;
-    if(usuarioActual && usuarioActual.id===u.id){
-      usuarioActual = u;
-      document.getElementById('u-nom').textContent = u.nombre;
-      document.getElementById('u-ini').textContent = u.nombre.substring(0,2).toUpperCase();
-    }
-  }
-
-  var accion = editandoUsuario===null? 'Agrego usuario' : 'Edito usuario';
-  cargando(true);
-  guardarUsuariosEnSheets(function(ok){
-    cargando(false);
-    if(ok){
-      toast(editandoUsuario===null? 'Usuario agregado' : 'Usuario actualizado','ok');
-      registrarBitacora(accion, '', id+' ('+rol+')');
-    }else{
-      toast('Guardado local, pero no se pudo sincronizar con Sheets','err');
-    }
-    limpiarFormUsuario();
-    pintarUsuarios();
-    poblarLogin();
-  });
-}
-function eliminarUsuario(i){
-  var u = USUARIOS[i];
-  if(u.protegido){ toast('Este usuario esta protegido','err'); return; }
-  if(usuarioActual && usuarioActual.id===u.id){ toast('No puede eliminar el usuario con el que inicio sesion','err'); return; }
-  if(!confirm('Eliminar al usuario "'+u.nombre+'" ('+u.id+')?')) return;
-  USUARIOS.splice(i,1);
-  cargando(true);
-  guardarUsuariosEnSheets(function(ok){
-    cargando(false);
-    if(ok){ toast('Usuario eliminado','ok'); registrarBitacora('Elimino usuario','',u.id); }
-    else toast('Eliminado local, pero no se pudo sincronizar con Sheets','err');
-    limpiarFormUsuario();
-    pintarUsuarios();
-    poblarLogin();
-  });
+async function cambiarRol(s){
+  s.disabled = true;
+  var r = await api('guardarRol', {usr:s.getAttribute('data-usr'), rol:s.value});
+  toast(r.ok ? 'Rol actualizado' : 'NO SE GUARDO: '+r.error, r.ok ? 'ok' : 'err');
+  pintarUsuarios(r.ok ? r : await api('usuarios', {}));
 }
 
 /* ==================================================================
@@ -1482,11 +1053,11 @@ function exportar(){
                'Abonado','Saldo','Cuota '+ymLabel(corte),'Estado','Cuotas pagadas','Observaciones']];
   for(var i=0;i<lista.length;i++){
     var d=lista[i], c=d._c;
-    rows.push([d.no,d.clave,d.nombre,d.centro,d.factura,d.proveedor,d.fechaFactura,
+    rows.push([d.no,d.clave,d.nombre,d.centro,d.factura,d.proveedor,fechaTxt(d.fechaFactura),
                d.monto.toFixed(2), d.cuotas, c.base.toFixed(2), ymLabel(d.mesInicio), ymLabel(c.fin),
                c.pagadas, c.pend, c.abonado.toFixed(2), c.saldo.toFixed(2),
                c.cuotaMes.toFixed(2), c.estadoCalc,
-               (d.pagos&&d.pagos.length? d.pagos.join(' ') : 'auto'), d.obs]);
+               (!d.pagos ? 'auto' : d.pagos==='0' ? 'ninguna' : d.pagos.replace(/,/g,' ')), d.obs]);
   }
   var csv = rows.map(function(r){
     return r.map(function(v){ return '"'+String(v==null?'':v).replace(/"/g,'""')+'"'; }).join(',');
@@ -1496,19 +1067,53 @@ function exportar(){
   a.href = URL.createObjectURL(blob);
   a.download = 'Financiamiento_DBS_'+corte+'.csv';
   a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); }, 4000);
   toast('Archivo CSV generado','ok');
 }
 
 /* ==================================================================
    INICIO
 ================================================================== */
-document.getElementById('corte').value = hoyYm();
+/* Firefox no trae selector de mes: ahi el campo sale como texto. En ese caso se
+   muestra una lista de meses y el ano; el campo original guarda el valor. */
+function mesesEnFirefox(ids, obligar){
+  var p = document.createElement('input'); p.type = 'month';
+  if(p.type==='month' && !obligar) return;
+  var base = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value');
+  ids.forEach(function(id){
+    var e = $(id), caja = document.createElement('span'), h = '<option value="">Mes...</option>';
+    for(var i=0;i<12;i++) h += '<option value="'+String(i+1).padStart(2,'0')+'">'+MESES[i]+'</option>';
+    caja.style.cssText = 'display:flex;gap:6px';
+    caja.innerHTML = '<select aria-label="Mes" style="flex:1;min-width:0">'+h+'</select><input type="number" aria-label="A\u00f1o" min="2000" max="2100" style="width:84px" placeholder="A\u00f1o">';
+    var m = caja.children[0], a = caja.children[1];
+    e.style.display = 'none';
+    e.parentNode.insertBefore(caja, e);
+    Object.defineProperty(e, 'value', {get:function(){ return base.get.call(e); }, set:function(v){
+      base.set.call(e, v); var q = String(v||'').split('-'); a.value = q[1] ? q[0] : ''; m.value = q[1] || '';
+    }});
+    caja.addEventListener('change', function(ev){
+      ev.stopPropagation();
+      if(m.value && !a.value) a.value = new Date().getFullYear();
+      base.set.call(e, m.value && /^20\d\d$/.test(a.value) ? a.value+'-'+m.value : '');
+      e.dispatchEvent(new Event('change'));
+    });
+  });
+}
+
+/* "Cerrar" cierra solo este modulo; la sesion del Portal sigue abierta. */
+function salir(){ Portal.cerrarModulo(); }
+
+try{ localStorage.removeItem('enee_financiamiento_v1'); }catch(e){}   // copia que dejaba la version anterior
+mesesEnFirefox(['corte','m-inicio','m-pausa']);
+$('corte').value = hoyYm();
 poblarCuotas();
-poblarLogin();
-cargarUsuarios(function(){ autoEntrarPortal(); });
-autoEntrarPortal();
+mostrarUsuario();
+cargarDatos(false);
+// Trae lo que registren los demas, sin interrumpir a quien esta escribiendo
+setInterval(function(){ if(!document.hidden && !guardando && !hayVentana()) cargarDatos(cargado); }, 45000);
+document.addEventListener('visibilitychange', function(){ if(!document.hidden && cargado && !guardando && !hayVentana()) cargarDatos(true); });
 document.addEventListener('keydown', function(e){
-  if(e.key==='Escape'){ cerrar('modal-doc'); cerrar('modal-plan'); cerrar('modal-usu'); }
+  if(e.key==='Escape' && !guardando){ cerrar('modal-doc'); cerrar('modal-plan'); cerrar('modal-usu'); }
 });
 </script>
 <!-- RESPALDO-MENSUAL-DBS -->
@@ -1540,21 +1145,16 @@ document.addEventListener('keydown', function(e){
     quien:   function(){ return usuarioActual ? usuarioActual.nombre : ''; },
     hojas: function(obj){
       var h = [];
-      h.push(obj('Financiamientos', DATOS || [],
+      h.push(obj('Financiamientos', DATOS.map(function(d){ var c = copiaDe(d); c.fechaFactura = fechaTxt(d.fechaFactura); return c; }),
         ['no','clave','nombre','centro','factura','proveedor','fechaFactura','monto',
-         'cuotas','mesInicio','abono','estado','obs','anio','registradoPor','pagos'],
+         'cuotas','mesInicio','abono','estado','obs','anio','registradoPor','pagos','pausas'],
         {no:'No.', clave:'Clave', nombre:'Empleado', centro:'Centro de trabajo',
          factura:'Factura', proveedor:'Proveedor', fechaFactura:'Fecha factura',
          monto:'Monto', cuotas:'Cuotas', mesInicio:'Mes inicio', abono:'Abonado',
          estado:'Estado', obs:'Observaciones', anio:'Anio',
-         registradoPor:'Registrado por', pagos:'Cuotas marcadas'}, true));
+         registradoPor:'Registrado por', pagos:'Cuotas marcadas', pausas:'Suspensiones'}, true));
       h.push(obj('Empleados', EMPLEADOS || [], ['clave','nombre','centro'],
         {clave:'Clave', nombre:'Empleado', centro:'Centro de trabajo'}, true));
-      var us = [];
-      for(var i = 0; i < USUARIOS.length; i++)
-        us.push({id:USUARIOS[i].id, nombre:USUARIOS[i].nombre, rol:USUARIOS[i].rol});
-      h.push(obj('Usuarios', us, ['id','nombre','rol'],
-        {id:'Usuario', nombre:'Nombre', rol:'Rol'}, true));
       return h;
     }
   };
