@@ -485,45 +485,34 @@ function aNumero(v){
   else s=s.replace(/,/g,'');
   return parseFloat(s);
 }
-/* Google rechaza direcciones de mas de unos 8,000 caracteres: un texto asi
-   nunca se podia guardar y la cola lo reintentaba para siempre. */
-var LARGO_MAX = 7500;
-function cabe(body){ return encodeURIComponent(JSON.stringify(body)).length<=LARGO_MAX; }
+/* ===== CONEXION CON EL APPS SCRIPT =====
+   Todo va por POST y lleva la sesion del portal: asi no queda en ninguna
+   direccion, y ya no existe el limite de 8,000 caracteres que tenian. */
+var LARGO_MAX = 20000;
+function cabe(body){ return JSON.stringify(body).length<=LARGO_MAX; }
+var ESPERA=30000;
 
+function pedir(body, cb){
+  body.token = localStorage.getItem(Portal.CONFIG.claveToken) || '';
+  var corte=new AbortController(), t=setTimeout(function(){ corte.abort(); }, ESPERA), res=null, err=null;
+  fetch(SCRIPT_URL, {method:'POST', body:new URLSearchParams({data:JSON.stringify(body)}), credentials:'omit', signal:corte.signal})
+    .then(function(r){ return r.json(); })
+    .then(function(r){ res=r; }, function(){ err=new Error('Sin respuesta del servidor'); })
+    .then(function(){
+      clearTimeout(t);
+      if(res && res.version) BACKEND_VER=Number(res.version)||0;
+      // La sesion vencio: se vuelve a ingresar. Lo pendiente de enviar queda guardado en el equipo.
+      if(res && res.codigo==='sesion' && body.token===localStorage.getItem(Portal.CONFIG.claveToken)){ Portal.salir('expirada'); return; }
+      if(res && (res.codigo==='portal' || res.codigo==='sesion')) cb(new Error(res.error));     // pasajero: se reintenta
+      else cb(err, res);
+    });
+}
+function apiPost(body,cb){ pedir(body,cb); }
 function apiGet(tipo,cb){
-  var cbName='_gs_'+tipo.replace(/[^a-z]/gi,'')+'_'+nombreCallback();
-  var s=document.createElement('script');
-  var done=false;
-  var t=setTimeout(function(){if(!done){done=true;cb(new Error('Timeout'));}window[cbName]=nada;if(s.parentNode)s.parentNode.removeChild(s);},15000);
-  window[cbName]=function(data){if(!done){done=true;clearTimeout(t);cb(null,data);}window[cbName]=nada;if(s.parentNode)s.parentNode.removeChild(s);};
-  s.onerror=function(){if(!done){done=true;clearTimeout(t);cb(new Error('Error'));}window[cbName]=nada;};
-  s.src=SCRIPT_URL+'?accion=leer&tipo='+tipo+'&callback='+cbName+'&_='+Date.now();
-  document.head.appendChild(s);
-}
-
-/* Nombre unico para cada peticion JSONP.
-   Antes se usaba solo Date.now(): dos peticiones lanzadas en el MISMO
-   milisegundo (la cola cada 5 s y el refresco cada 30 s se cruzan a
-   menudo) recibian el mismo nombre, la segunda pisaba a la primera y
-   el callback de la primera NUNCA se ejecutaba. La cola se quedaba con
-   colaEnviando=true y ya no volvia a enviar nada: "solo sale
-   reintentando". */
-function nada(){}   // una respuesta que llega tarde no debe dar error
-var _cbSeq = 0;
-function nombreCallback(){
-  _cbSeq++;
-  return Date.now().toString(36) + '_' + _cbSeq + '_' + Math.random().toString(36).slice(2,8);
-}
-
-function apiPost(body,cb){
-  var cbName='_gsp_'+nombreCallback();
-  var s=document.createElement('script');
-  var done=false;
-  var t=setTimeout(function(){if(!done){done=true;cb(new Error('Timeout'));}window[cbName]=nada;if(s.parentNode)s.parentNode.removeChild(s);},15000);
-  window[cbName]=function(data){if(!done){done=true;clearTimeout(t);cb(null,data);}window[cbName]=nada;if(s.parentNode)s.parentNode.removeChild(s);};
-  s.onerror=function(){if(!done){done=true;clearTimeout(t);cb(new Error('Error'));}window[cbName]=nada;};
-  s.src=SCRIPT_URL+'?data='+encodeURIComponent(JSON.stringify(body))+'&callback='+cbName+'&_='+Date.now();
-  document.head.appendChild(s);
+  pedir({accion:'leer',tipo:tipo}, function(err,res){
+    if(!err && !Array.isArray(res)) err=new Error((res&&res.error)||'Respuesta no válida');
+    cb(err,res);
+  });
 }
 
 /* Lee la hoja "Usuarios" y entrega sus filas tal como estan. */
@@ -766,17 +755,8 @@ function filaAObjCirug(f){
   };
 }
 
-// Peticion JSONP a leerTodo: trae los 6 tipos en una sola llamada
-function apiGetTodo(cb){
-  var cbName='_gst_'+nombreCallback();
-  var s=document.createElement('script');
-  var done=false;
-  var t=setTimeout(function(){if(!done){done=true;cb(new Error('Timeout'));}window[cbName]=nada;if(s.parentNode)s.parentNode.removeChild(s);},20000);
-  window[cbName]=function(data){if(!done){done=true;clearTimeout(t);cb(null,data);}window[cbName]=nada;if(s.parentNode)s.parentNode.removeChild(s);};
-  s.onerror=function(){if(!done){done=true;clearTimeout(t);cb(new Error('Error'));}window[cbName]=nada;};
-  s.src=SCRIPT_URL+'?accion=leerTodo&callback='+cbName+'&_='+Date.now();
-  document.head.appendChild(s);
-}
+// Trae todas las secciones en una sola llamada
+function apiGetTodo(cb){ pedir({accion:'leerTodo'},cb); }
 
 function filtrarFilas(rows, tipo){
   return rows.filter(function(r){
@@ -816,8 +796,8 @@ function cargarDatos(silencioso, cb){
 }
 
 function cargarDatosIndividual(silencioso, cb){
-  var pending=TIPOS.length, errs=0, antes=escrituras;
-  for(var i=0;i<TIPOS.length;i++){
+  var lista=tiposPermitidos(), pending=lista.length, errs=0, antes=escrituras;
+  for(var i=0;i<lista.length;i++){
     (function(t){
       apiGet(t.id,function(err,rows){
         if(err||!Array.isArray(rows)) errs++;
@@ -831,7 +811,7 @@ function cargarDatosIndividual(silencioso, cb){
           if(cb) cb(errs?new Error('Sin conexión'):null);
         }
       });
-    })(TIPOS[i]);
+    })(lista[i]);
   }
 }
 
@@ -1501,6 +1481,7 @@ function guardar(){
     showLoad('Actualizando...');
     var esCirugEdit=(tipoActual==='Cirugia');
     var editData={accion:'editar',tipo:tipoActual,no_original:noEdicion,no:noEdicion,remite:remite,resp:resp,fecha:fecha,asunto:asunto,fact:fact,clave:clave,centro:centro,hospital:hospital,monto:monto,diagnostico:diagnostico,anio:anioEdit};
+    if(viejo) editData.esperado=viejo.remite;
     if(esCirugEdit) editData.cols=[noVal,remite,clave,centro,fecha,hospital,monto,diagnostico];
     apiPost(editData,function(err,res){
       guardandoAhora = false; btnG.disabled=false;
@@ -1523,6 +1504,8 @@ function guardar(){
 
 function eliminar(l){
   var d=l[0], t=getTipo(tipoActual);
+  // El script anterior borraba el ULTIMO de los repetidos, no el que se ve aqui.
+  if(l.length>1 && BACKEND_VER<5){ toast('El N '+d.no+' está repetido. Bórralo directamente en la hoja de Google.','warn'); return; }
   confirmar({
     icono:'&#128465;', titulo:'Borrar registro',
     mensaje:'Vas a borrar el <b>N '+d.no+'</b> de '+t.label+' (a\u00f1o <b>'+anioDe(d)+'</b>)'+
@@ -1530,15 +1513,15 @@ function eliminar(l){
             (d.asunto?'<br>Asunto: <b>'+esc(d.asunto)+'</b>':''),
     nota:(l.length>1?avisoRepetido(l)+'<br><br>':'')+'Se borra también de la hoja de Google y no se puede recuperar.',
     textoSi:'Sí, borrar', textoNo:'No, cancelar'
-  }, function(){ eliminarConfirmado(tipoActual, d.no, anioDe(d)); });
+  }, function(){ eliminarConfirmado(tipoActual, d.no, anioDe(d), d.remite); });
 }
 
 /* Se identifica por numero y año, no por su lugar en la lista: la lista se
    refresca sola y el lugar podia ser ya el de otro registro. */
-function eliminarConfirmado(tipo, no, anio){
+function eliminarConfirmado(tipo, no, anio, esperado){
   showLoad('Eliminando...');
   guardandoAhora = true;
-  apiPost({accion:'eliminar',tipo:tipo,no:no,anio:anio},function(err,res){
+  apiPost({accion:'eliminar',tipo:tipo,no:no,anio:anio,esperado:esperado},function(err,res){
     guardandoAhora = false;
     if(!err&&res&&res.ok){
       escrituras++;
@@ -1666,7 +1649,18 @@ function guardarPermisos(){
   var uid = permisosUID, btn = document.getElementById('btn-permisos'), u = Portal.buscarUsuario(uid);
   btn.disabled = true;
   function fin(msg){ btn.disabled=false; if(msg) toast(msg,'error'); }
-  // Se relee la hoja y solo se cambia la columna de pestanas de esa persona.
+  function listo(){
+    ACCESOS[uid.toLowerCase()] = tabs;
+    fin(); toast('Accesos guardados. Se aplican cuando la persona vuelva a abrir la app.');
+    renderUsuarios(); cerrarPermisos();
+  }
+  if(BACKEND_VER>=5){
+    apiPost({accion:'accesos', id:uid, nombre:u?u.nombre:uid, tabs:tabs}, function(e3,res){
+      if(e3||!res||!res.ok) fin('No se guardaron los accesos. Intenta de nuevo.'); else listo();
+    });
+    return;
+  }
+  // Script anterior: se relee la hoja y solo se cambia la columna de pestanas de esa persona.
   leerAccesos(function(err, filas){
     if(err){ fin('No se pudo leer la lista. No se cambió nada.'); return; }
     var fila = filas.filter(function(r){ return String(r[0]).trim().toLowerCase()===uid.toLowerCase(); })[0];
@@ -1676,9 +1670,7 @@ function guardarPermisos(){
     if(!cabe(cuerpo)){ fin('La lista de usuarios es demasiado larga para guardarse.'); return; }
     apiPost(cuerpo, function(e2,res){
       if(e2||!res||!res.ok){ fin('No se guardaron los accesos. Intenta de nuevo.'); return; }
-      ACCESOS[uid.toLowerCase()] = tabs;
-      fin(); toast('Accesos guardados. Se aplican cuando la persona vuelva a abrir la app.');
-      renderUsuarios(); cerrarPermisos();
+      listo();
     });
   });
 }
@@ -1687,8 +1679,7 @@ function registrarBitacora(accion, tipo, no, detalle, quien){
   var fecha = new Date().toLocaleString('es-HN');
   var usuario = quien || (usuarioActual ? usuarioActual.nombre : 'Desconocido');
   BITACORA.unshift({fecha:fecha,usuario:usuario,accion:accion,tipo:tipo,no:no,detalle:detalle||''});
-  apiPost({accion:'agregar',tipo:'bitacora',cols:[fecha,usuario,accion,tipo,String(no),detalle||'']},
-    function(err,res){ if(err||!res||!res.ok) console.log('Bitacora error'); });
+  // En la hoja la anota el Apps Script (version 5) al guardar, editar o borrar.
 }
 
 /* La hoja puede haber convertido el texto en fecha: se muestra igual que las demas. */
