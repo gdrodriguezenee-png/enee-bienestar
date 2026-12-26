@@ -399,7 +399,7 @@ td.marca .mal{color:var(--err-tx)}
         <div class="rejilla g2" style="margin-bottom:13px">
           <div><label class="lb">Guardar empleados en esta computadora</label>
             <select id="e-guardar-on">
-              <option value="no">No — leerlos siempre de la planilla</option>
+              <option value="no">No — leerlos siempre de la hoja</option>
               <option value="si">Sí — mantener un catálogo local</option>
             </select></div>
           <div><label class="lb">&nbsp;</label>
@@ -407,8 +407,8 @@ td.marca .mal{color:var(--err-tx)}
               Borrar los empleados guardados</button></div>
           <div style="grid-column:1/-1" id="e-borrar-caja"><label class="lb">&nbsp;</label>
             <label class="chk"><input type="checkbox" id="e-borrar-sheet">
-              Borrar también la hoja <b id="e-borrar-hoja">Empleados44</b> del Google Sheets
-              (la hoja de planilla general nunca se toca)</label></div>
+              Borrar también la hoja <b id="e-borrar-hoja">Empleados</b> del archivo Clausula 44
+              (antes se deja una copia en otra pestaña)</label></div>
         </div>
         <div class="acciones" style="margin-bottom:12px">
           <button class="b-sec" id="e-releer">Releer empleados del Sheet</button>
@@ -460,19 +460,13 @@ td.marca .mal{color:var(--err-tx)}
         <h3>Conexión con Google Sheets</h3>
         <div class="rejilla g2">
           <div><label class="lb">Hoja de memorandos</label><input value="Clausula44" readonly tabindex="-1"></div>
-          <div><label class="lb">Hoja de empleados</label><input value="Empleados44" readonly tabindex="-1"></div>
-          <div><label class="lb">Hoja de planilla (lista general, solo lectura)</label>
-            <input value="EMPLEADOS" readonly tabindex="-1"></div>
-          <div><label class="lb">Buscar también en la planilla</label>
-            <select id="cf-plan-on"><option value="si">Sí, cuando la clave no esté en la hoja de empleados</option>
-              <option value="no">No, solo la hoja de empleados</option></select></div>
+          <div><label class="lb">Hoja de empleados (archivo Clausula 44)</label><input value="Empleados" readonly tabindex="-1"></div>
         </div>
-        <p class="nota" style="margin-top:12px">Los datos de los empleados se jalan de estas hojas:
-          primero <b id="cf-orden-1">Empleados44</b> y, si la clave no está ahí, <b id="cf-orden-2">la planilla</b>.
-          Ninguna de las dos se modifica al generar memorandos.<br>
+        <p class="nota" style="margin-top:12px">Los datos de los empleados se jalan de la hoja <b>Empleados</b>
+          del archivo <b>Clausula 44</b>. No se modifica al generar memorandos.<br>
           La conexión está protegida por el Portal. Los usuarios y sus contraseñas se administran ahí.</p>
         <div class="acciones" style="margin-top:12px">
-          <button class="b-sec" id="cf-plan-probar">Probar las hojas de empleados</button>
+          <button class="b-sec" id="cf-plan-probar">Probar la hoja de empleados</button>
           <span id="cf-plan-estado" style="font-size:13px;color:var(--gris2)"></span>
         </div>
         <div class="acciones" style="margin-top:14px">
@@ -637,7 +631,6 @@ var LS = { cfg:'c44_cfg', borr:'c44_borrador', emp:'c44_empleados',
 ['c44_usuarios','c44_sesion'].forEach(function(k){ try{ localStorage.removeItem(k); }catch(e){} });
 
 var CFG_DEF = {
-  planillaOn:true,   // lista general del depto, solo lectura
   guardarEmp:false,   // por defecto NO se guardan empleados en esta computadora
   para:'Lic. Ana Lourdes Aguilar', paraCargo:'Gerencia Financiera',
   de:'Departamento de Bienestar Social',
@@ -667,7 +660,7 @@ var CFG_DEF = {
 
 // Apps Script propio de Clausula 44. Las hojas que usa estan fijas ahi, no aqui.
 var SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyTNfHsAlvFyTXTETYfTv77V0jtlv-an0trUxZ_wsHEofDRt2Z28xsiSnz1ZZzi2OLC/exec';
-var H_EMP = 'Empleados44', H_PLANILLA = 'EMPLEADOS';
+var H_EMP = 'Empleados';
 
 var MESES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto',
              'septiembre','octubre','noviembre','diciembre'];
@@ -767,7 +760,7 @@ function sync(estado, txt){ var e=$('sync'); e.className='sync '+(estado||''); e
    3. ESTADO
    ========================================================================== */
 var CFG = Object.assign({}, CFG_DEF, leerLS(LS.cfg, {}));
-['url','hMemos','hEmp','hUsr','hPlanilla'].forEach(function(k){ delete CFG[k]; });   // ahora los fija el servidor
+['url','hMemos','hEmp','hUsr','hPlanilla','planillaOn'].forEach(function(k){ delete CFG[k]; });   // ahora los fija el servidor
 // El catalogo local solo se usa si esta permitido; si no, los empleados se
 // leen de la planilla y no queda ninguna copia en esta computadora.
 var EMPLEADOS = CFG.guardarEmp ? leerLS(LS.emp, []) : [];
@@ -839,10 +832,8 @@ $('btn-tema').addEventListener('click', function(){ fijarTema(tema()==='oscuro'?
    7. CUADRO DE PAGO
    ========================================================================== */
 /* ---------- Empleados leidos del Google Sheets ----------
-   Se leen una sola vez por sesion (primero la hoja de empleados del sistema
-   y despues, si esta activada, la planilla general) y quedan en memoria, asi
-   escribir una clave no dispara una peticion por tecla. Solo se leen: estas
-   hojas nunca se escriben desde aca. */
+   Se leen una sola vez por sesion y quedan en memoria, asi
+   escribir una clave no dispara una peticion por tecla. Aqui solo se leen. */
 var PLANILLA = null, planillaCargando = false, planillaError = '', planillaHojas = [];
 
 function cargarPlanilla(cb){
@@ -854,7 +845,6 @@ function cargarPlanilla(cb){
     if(err){ planillaError = err.message; if(cb) cb(err); return; }
     var lista = [], vistas = {}, usadas = [];
     res.hojas.forEach(function(h){
-      if(h.nombre===H_PLANILLA && !CFG.planillaOn) return;
       var antes = lista.length;
       aEmpleados(h.filas).lista.forEach(function(e){
         var k = String(e.clave || '').trim().toLowerCase();
@@ -1882,7 +1872,7 @@ $('e-borrar-todo').addEventListener('click', function(){
   var msg = n ? 'Esto borra los '+n+' empleado(s) guardados en esta computadora'
               : 'En esta computadora ya no hay empleados guardados';
   if(tambienHoja) msg += '\ny vacía la hoja "'+H_EMP+'" del Google Sheets, PARA TODOS (antes se deja una copia en otra pestaña)';
-  msg += '.\n\nLa hoja de planilla general NO se toca.\n\n¿Seguir?';
+  msg += '.\n\n¿Seguir?';
   if(!confirm(msg)) return;
 
   if(!tambienHoja){
@@ -2546,24 +2536,16 @@ $('h-traer').addEventListener('click', function(){
    13. CONFIGURACION
    ========================================================================== */
 function pintarConfig(){
-  $('cf-plan-on').value = CFG.planillaOn ? 'si' : 'no';
   $('cf-para').value=CFG.para; $('cf-paracargo').value=CFG.paraCargo; $('cf-de').value=CFG.de;
   $('cf-valor').value=CFG.valor; $('cf-prefijo').value=CFG.prefijoNo||'DBS';
   $('cf-cc').value=CFG.cc||'';
   $('cf-f1n').value=CFG.f1n; $('cf-f1c').value=CFG.f1c;
   $('cf-f2n').value=CFG.f2n; $('cf-f2c').value=CFG.f2c;
   $('cf-adjuntos').value=CFG.adjuntos;
-  pintarOrdenHojas();
-}
-function pintarOrdenHojas(){
-  $('cf-orden-1').textContent = H_EMP;
-  $('cf-orden-2').textContent = CFG.planillaOn
-    ? H_PLANILLA : '(sin planilla: solo esa hoja)';
 }
 $('cf-guardar').addEventListener('click', function(){
-  CFG.planillaOn = $('cf-plan-on').value==='si';
   PLANILLA=null; planillaError=''; planillaHojas=[];   // que se vuelvan a leer las hojas nuevas
-  guardarLS(LS.cfg,CFG); pintarOrdenHojas(); pintarModoEmp(); pintarEstadoSheet();
+  guardarLS(LS.cfg,CFG); pintarModoEmp(); pintarEstadoSheet();
   toast('Configuración guardada','ok');
   cargarPlanilla(function(){ pintarEstadoSheet(); pintarTabla(); });
 });
@@ -2595,13 +2577,12 @@ $('cf-valor').addEventListener('input', function(){
 
 $('cf-plan-probar').addEventListener('click', function(){
   var b=this, e=$('cf-plan-estado');
-  CFG.planillaOn = $('cf-plan-on').value==='si';
   PLANILLA=null; planillaError=''; planillaHojas=[];
   b.disabled=true; b.textContent='Probando...';
   e.innerHTML='<span class="chip">leyendo…</span>';
   var t0=Date.now();
   cargarPlanilla(function(err){
-    b.disabled=false; b.textContent='Probar las hojas de empleados';
+    b.disabled=false; b.textContent='Probar la hoja de empleados';
     var ms=((Date.now()-t0)/1000).toFixed(1);
     pintarEstadoSheet();
     if(err){
