@@ -1,7 +1,6 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<script src="demo.js"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Portal DBS — Bienestar Social ENEE</title>
@@ -202,6 +201,8 @@ td{padding:8px 12px;font-size:14px;border-top:1px solid var(--gris1);vertical-al
 .seccion{font-family:'Barlow Condensed',sans-serif;font-weight:600;font-size:13px;text-transform:uppercase;
   letter-spacing:1px;color:var(--gris2);margin:18px 0 8px;display:flex;align-items:center;gap:10px}
 .seccion::after{content:'';flex:1;height:1px;background:var(--gris1)}
+/* El adorno navideno se salia por la derecha y sacaba una barra horizontal. */
+html,body{overflow-x:hidden;overflow-x:clip}
 #toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(90px);z-index:400;
   background:#003366;color:#fff;padding:12px 22px;border-radius:10px;font-size:14px;
   box-shadow:0 10px 30px rgba(0,20,60,.35);transition:transform .28s;pointer-events:none;max-width:90vw}
@@ -217,7 +218,6 @@ td{padding:8px 12px;font-size:14px;border-top:1px solid var(--gris1);vertical-al
   .tabla-wrap{overflow-x:auto}
 }
 </style>
-<link rel="stylesheet" href="dbs-portal.css">
 </head>
 <body>
 
@@ -266,7 +266,7 @@ td{padding:8px 12px;font-size:14px;border-top:1px solid var(--gris1);vertical-al
     <div class="intro">
       <div>
         <h3 id="d-saludo">Bienvenido</h3>
-        <p id="d-sub">Estos son los modulos a los que tienes acceso.</p>
+        <p id="d-sub">Estos son los módulos a los que tienes acceso.</p>
       </div>
       <div class="sesion-info" id="d-sesion"></div>
     </div>
@@ -281,9 +281,9 @@ td{padding:8px 12px;font-size:14px;border-top:1px solid var(--gris1);vertical-al
     <div class="hd"><h3>Cambiar mi contrase&ntilde;a</h3><button type="button" data-cerrar="m-mipass">&times;</button></div>
     <div class="bd">
       <div class="aviso" id="mp-aviso"></div>
-      <div class="campo"><label class="lb">Contrase&ntilde;a actual</label><input type="password" id="mp-act"></div>
-      <div class="campo"><label class="lb">Nueva contrase&ntilde;a</label><input type="password" id="mp-new"></div>
-      <div class="campo"><label class="lb">Repetir la nueva</label><input type="password" id="mp-rep"></div>
+      <div class="campo"><label class="lb" for="mp-act">Contrase&ntilde;a actual</label><input type="password" id="mp-act"></div>
+      <div class="campo"><label class="lb" for="mp-new">Nueva contrase&ntilde;a</label><input type="password" id="mp-new"></div>
+      <div class="campo"><label class="lb" for="mp-rep">Repetir la nueva</label><input type="password" id="mp-rep"></div>
     </div>
     <div class="ft">
       <button class="b-sec" type="button" data-cerrar="m-mipass">Cancelar</button>
@@ -325,17 +325,17 @@ td{padding:8px 12px;font-size:14px;border-top:1px solid var(--gris1);vertical-al
     <div class="bd">
       <div class="aviso" id="e-aviso"></div>
       <div class="fila2">
-        <div class="campo"><label class="lb">Usuario (para ingresar)</label><input type="text" id="e-id" placeholder="ej. marcia"></div>
-        <div class="campo"><label class="lb">Nombre visible</label><input type="text" id="e-nombre" placeholder="ej. Marcia Lopez"></div>
+        <div class="campo"><label class="lb" for="e-id">Usuario (para ingresar)</label><input type="text" id="e-id" placeholder="ej. marcia"></div>
+        <div class="campo"><label class="lb" for="e-nombre">Nombre visible</label><input type="text" id="e-nombre" placeholder="ej. Marcia Lopez"></div>
       </div>
       <div class="fila2">
         <div class="campo">
-          <label class="lb">Contrase&ntilde;a del portal</label>
+          <label class="lb" for="e-pass">Contrase&ntilde;a del portal</label>
           <div class="wrap">
             <input type="text" id="e-pass" placeholder="deja vac&iacute;o para no cambiarla">
           </div>
         </div>
-        <div class="campo"><label class="lb">Rol</label>
+        <div class="campo"><label class="lb" for="e-rol">Rol</label>
           <select id="e-rol"><option value="usuario">Usuario</option><option value="admin">Administrador (ve todo)</option></select>
         </div>
       </div>
@@ -355,7 +355,7 @@ td{padding:8px 12px;font-size:14px;border-top:1px solid var(--gris1);vertical-al
 
 <div id="toast"></div>
 
-<script src="guard.js?v=6"></script>
+<script src="guard.js?v=7"></script>
 <!-- GUARD-FALTANTE: aviso claro cuando guard.js no llego a cargar -->
 <script>
 /* Si se abre este index.html suelto (sin guard.js al lado), antes el boton
@@ -383,8 +383,8 @@ if (!window.Portal) {
 (function () {
   var EXTRA = [
     { clave: 'c44', archivo: 'Generador_Clausula44_DBS.html',
-      titulo: 'Generador Clausula 44',
-      desc:   'Memorandos de transporte de trabajadores (Clausula 44).',
+      titulo: 'Generador Cláusula 44',
+      desc:   'Memorandos de transporte de trabajadores (Cláusula 44).',
       icon: '🚌', color: '#00557a', colorOsc: '#5fc0e0',
       grupo: 'Generadores', app: 'c44' }
   ];
@@ -532,10 +532,10 @@ if (!window.Portal) {
   var editando = null;   // id del usuario en edicion, o '' si es nuevo
 
   var MOTIVOS = {
-    expirada: 'Tu sesion expiro o no habias iniciado sesion. Ingresa de nuevo.',
-    salida:   'Sesion cerrada correctamente.',
-    portal:   'Los modulos solo se abren desde el portal. Ingresa y elige el modulo.',
-    denegado: 'No tienes permiso para abrir ese modulo.'
+    expirada: 'Tu sesión expiró o no habías iniciado sesión. Ingresa de nuevo.',
+    salida:   'Sesión cerrada correctamente.',
+    portal:   'Los módulos solo se abren desde el portal. Ingresa y elige el módulo.',
+    denegado: 'No tienes permiso para abrir ese módulo.'
   };
 
   /* ---------------- helpers de interfaz ---------------- */
@@ -555,6 +555,9 @@ if (!window.Portal) {
   document.addEventListener('click', function (e) {
     var c = e.target.getAttribute && e.target.getAttribute('data-cerrar');
     if (c) cerrar(c);
+  });
+  // mousedown: al seleccionar texto y soltar afuera, la ventana no debe cerrarse.
+  document.addEventListener('mousedown', function (e) {
     if (e.target.classList && e.target.classList.contains('modal')) e.target.classList.remove('on');
   });
   document.addEventListener('keydown', function (e) {
@@ -572,7 +575,7 @@ if (!window.Portal) {
   $('form-login').addEventListener('submit', function (ev) {
     ev.preventDefault();
     var usuario = $('f-usuario').value.trim(), pass = $('f-pass').value;
-    if (!usuario || !pass) { aviso('aviso', 'Escribe tu usuario y tu contrasena.'); return; }
+    if (!usuario || !pass) { aviso('aviso', 'Escribe tu usuario y tu contraseña.'); return; }
 
     var btn = $('btn-entrar');
     btn.disabled = true; btn.textContent = 'Verificando...';
@@ -582,7 +585,7 @@ if (!window.Portal) {
       if (!r.ok) { aviso('aviso', r.msg); $('f-pass').value = ''; $('f-pass').focus(); return; }
       aviso('aviso', '');
       if (destino && Portal.enCatalogo(destino) && Portal.puede(r.sesion, destino)) { Portal.darPase(destino); location.replace(encodeURI(destino)); return; }
-      if (destino) aviso('aviso', 'Iniciaste sesion, pero no tienes permiso para "' + destino + '".', 'info');
+      if (destino) aviso('aviso', 'Iniciaste sesión, pero no tienes permiso para "' + destino + '".', 'info');
       mostrarDash(r.sesion);
     });
   });
@@ -605,9 +608,9 @@ if (!window.Portal) {
     var o = Portal.origen();
     var etq = o === 'sheet'   ? ['ok',  'Sincronizado con el Sheet']
             : o === 'cache'   ? ['',    'Usando la copia guardada en esta PC']
-                              : ['err', 'Sin conexion: lista de respaldo'];
+                              : ['err', 'Sin conexión: lista de respaldo'];
     $('d-sesion').innerHTML =
-      'Sesion iniciada: <b>' + new Date(sesion.inicio).toLocaleTimeString('es-HN') + '</b><br>' +
+      'Sesión iniciada: <b>' + new Date(sesion.inicio).toLocaleTimeString('es-HN') + '</b><br>' +
       'Vence: <b>' + new Date(sesion.exp).toLocaleTimeString('es-HN') + '</b><br>' +
       '<span class="sync ' + etq[0] + '">' + etq[1] + '</span>';
   }
@@ -615,13 +618,13 @@ if (!window.Portal) {
   function pintarTarjetas() {
     var lista = Portal.permitidos(sesion), cont = $('d-contenido');
     if (!lista.length) {
-      $('d-sub').textContent = 'Todavia no tienes modulos asignados.';
-      cont.innerHTML = '<div class="vacio"><div class="em">&#128274;</div><h3>Sin modulos asignados</h3>' +
-        '<p>Tu usuario no tiene ningun archivo habilitado. Solicita acceso al administrador.</p></div>';
+      $('d-sub').textContent = 'Todavía no tienes módulos asignados.';
+      cont.innerHTML = '<div class="vacio"><div class="em">&#128274;</div><h3>Sin módulos asignados</h3>' +
+        '<p>Tu usuario no tiene ningún archivo habilitado. Solicita acceso al administrador.</p></div>';
       return;
     }
-    $('d-sub').innerHTML = 'Tienes acceso a ' + lista.length + (lista.length === 1 ? ' modulo.' : ' modulos.') +
-      ' <span style="color:#8899aa">Cada uno abre en su propia pestana; este panel se queda abierto.</span>';
+    $('d-sub').innerHTML = 'Tienes acceso a ' + lista.length + (lista.length === 1 ? ' módulo.' : ' módulos.') +
+      ' <span style="color:#8899aa">Cada uno abre en su propia pestaña; este panel se queda abierto.</span>';
 
     var grupos = [], mapa = {};
     lista.forEach(function (a) {
@@ -649,8 +652,8 @@ if (!window.Portal) {
       // Casi siempre es un guard.js viejo servido desde cache.
       cont.innerHTML =
         '<div class="vacio"><div class="em">&#9888;</div>' +
-        '<h3>No se pudieron dibujar los modulos</h3>' +
-        '<p>Suele pasar cuando el navegador guardo una version vieja de <b>guard.js</b>.<br>' +
+        '<h3>No se pudieron dibujar los módulos</h3>' +
+        '<p>Suele pasar cuando el navegador guardó una versión vieja de <b>guard.js</b>.<br>' +
         'Recarga con <b>Ctrl + F5</b>. Si sigue igual, avisa al administrador.</p>' +
         '<p style="font-size:12px;opacity:.7">Detalle: ' + esc(err && err.message) + '</p>' +
         '<button class="b-azul" style="margin-top:14px" onclick="location.reload()">Recargar</button></div>';
@@ -682,10 +685,22 @@ if (!window.Portal) {
 
   // Si se cierra sesion desde la pestana de un modulo, este panel vuelve al login.
   window.addEventListener('storage', function (e) {
-    if (e.key === Portal.CONFIG.claveSesion && sesion && !Portal.sesion()) {
-      location.replace(Portal.CONFIG.loginPage + '?motivo=salida');
-    }
+    if (e.key !== Portal.CONFIG.claveSesion || !sesion) return;
+    var s = Portal.sesion();
+    if (!s) location.replace(Portal.CONFIG.loginPage + '?motivo=salida');
+    else if (s.id !== sesion.id) location.replace(Portal.CONFIG.loginPage);
   });
+
+  // Usar el panel cuenta como actividad; si la sesion vence, vuelve al ingreso.
+  var ultToque = 0;
+  ['click', 'keydown', 'scroll', 'mousemove'].forEach(function (ev) {
+    window.addEventListener(ev, function () {
+      if (sesion && Date.now() - ultToque > 60000) { ultToque = Date.now(); Portal.tocar(); }
+    }, { passive: true });
+  });
+  function vigilar() { if (sesion && !Portal.sesion()) Portal.salir('expirada'); }
+  setInterval(vigilar, 30000);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) vigilar(); });
 
   /* ---------------- CAMBIAR MI CONTRASENA ---------------- */
   $('btn-mipass').addEventListener('click', function () {
@@ -695,23 +710,24 @@ if (!window.Portal) {
 
   $('mp-guardar').addEventListener('click', function () {
     var act = $('mp-act').value, nue = $('mp-new').value, rep = $('mp-rep').value;
-    var yo = Portal.buscarUsuario(sesion.id);
-    if (!yo) { aviso('mp-aviso', 'No se encontro tu usuario.'); return; }
-    if (act !== yo.pass)      { aviso('mp-aviso', 'La contrasena actual no coincide.'); return; }
-    if (nue.length < 6)       { aviso('mp-aviso', 'La nueva contrasena debe tener al menos 6 caracteres.'); return; }
-    if (nue !== rep)          { aviso('mp-aviso', 'Las dos contrasenas nuevas no son iguales.'); return; }
-    if (nue === act)          { aviso('mp-aviso', 'La nueva contrasena es igual a la actual.'); return; }
+    var mala = Portal.claveInvalida(nue);
+    if (!act)                 { aviso('mp-aviso', 'Escribe tu contraseña actual.'); return; }
+    if (mala)                 { aviso('mp-aviso', mala); return; }
+    if (nue !== rep)          { aviso('mp-aviso', 'Las dos contraseñas nuevas no son iguales.'); return; }
+    if (nue === act)          { aviso('mp-aviso', 'La nueva contraseña es igual a la actual.'); return; }
 
     var btn = this; btn.disabled = true; btn.textContent = 'Guardando...';
-    var lista = JSON.parse(JSON.stringify(Portal.usuarios()));
-    lista.forEach(function (u) { if (u.id === yo.id) u.pass = nue; });
-
-    Portal.guardarUsuarios(lista, function (err) {
+    Portal.cambiarUsuarios(function (lista) {
+      var yo = lista.filter(function (u) { return u.id === sesion.id; })[0];
+      if (!yo) return 'No se encontró tu usuario';
+      if (act !== yo.pass) return 'La contraseña actual no coincide';
+      yo.pass = nue;
+    }, function (err) {
       btn.disabled = false; btn.textContent = 'Guardar';
-      if (err) { aviso('mp-aviso', 'No se pudo guardar: ' + err.message); return; }
-      Portal.publicarSSO(Portal.buscarUsuario(yo.id));
+      if (err) { aviso('mp-aviso', err.message + '.'); return; }
+      Portal.publicarSSO(Portal.buscarUsuario(sesion.id));
       cerrar('m-mipass'); pintarSesion();
-      toast('Contrasena actualizada', 'ok');
+      toast('Contraseña actualizada', 'ok');
     });
   });
 
@@ -723,8 +739,8 @@ if (!window.Portal) {
     Portal.cargarUsuarios(function (err) {
       b.disabled = false; b.textContent = 'Refrescar';
       if (err) { toast('No se pudo leer la hoja: ' + err.message, 'err'); return; }
-      pintarUsuarios(); pintarSesion(); toast('Lista actualizada', 'ok');
-    });
+      pintarUsuarios(); alDia(); toast('Lista actualizada', 'ok');
+    }, true);
   });
 
   $('u-nuevo').addEventListener('click', function () { abrirEditor(''); });
@@ -739,7 +755,7 @@ if (!window.Portal) {
         ? '<span class="tag todo">Acceso total</span>'
         : (u.permisos && u.permisos.length
             ? u.permisos.map(function (c) { return '<span class="tag">' + esc(Portal.metaArchivo(c).titulo) + '</span>'; }).join('')
-            : '<span style="color:#8899aa">Sin modulos</span>');
+            : '<span style="color:#8899aa">Sin módulos</span>');
       return '<tr><td><b>' + esc(u.id) + '</b>' + (u.protegido ? ' 🔒' : '') + '</td>' +
         '<td>' + esc(u.nombre) + '</td>' +
         '<td><span class="rolchip ' + esc(u.rol) + '">' + esc(u.rol) + '</span></td>' +
@@ -765,10 +781,10 @@ if (!window.Portal) {
     var idFijo = !!u && (u.protegido || u.id === sesion.id);
     $('e-id').disabled  = idFijo;
     $('e-id').title     = idFijo ? (u.protegido ? 'Usuario protegido: no se puede renombrar'
-                                                : 'No puedes cambiar tu propio usuario con la sesion abierta') : '';
+                                                : 'No puedes cambiar tu propio usuario con la sesión abierta') : '';
     $('e-nombre').value = u ? u.nombre : '';
     $('e-pass').value   = '';
-    $('e-pass').placeholder = u ? 'deja vacio para no cambiarla' : 'minimo 6 caracteres';
+    $('e-pass').placeholder = u ? 'deja vacío para no cambiarla' : 'mínimo 6 caracteres';
     $('e-rol').value    = u ? u.rol : 'usuario';
     $('e-eliminar').style.display = (u && !u.protegido && u.id !== sesion.id) ? '' : 'none';
 
@@ -781,8 +797,8 @@ if (!window.Portal) {
   function notaAdmin() {
     var esAdmin = $('e-rol').value === 'admin';
     $('e-nota-admin').textContent = esAdmin
-      ? 'Los administradores ven todos los modulos, sin importar lo que marques abajo.'
-      : 'Marca los modulos que este usuario podra abrir.';
+      ? 'Los administradores ven todos los módulos, sin importar lo que marques abajo.'
+      : 'Marca los módulos que este usuario podrá abrir.';
     $('e-permisos').style.opacity = esAdmin ? '.5' : '1';
   }
 
@@ -805,8 +821,8 @@ if (!window.Portal) {
       return '<label class="perm' + (on ? ' on' : '') + '" data-perm="' + esc(a.clave) + '">' +
         '<input type="checkbox" ' + (on ? 'checked' : '') + '>' +
         '<div class="tx"><b>' + esc(a.titulo) + '</b>' +
-        '<small>' + (pideClave ? 'escribe aqui su clave de esta app'
-                               : 'entra solo con la sesion del portal') + '</small>' +
+        '<small>' + (pideClave ? 'escribe aquí su clave de esta app'
+                               : 'entra solo con la sesión del portal') + '</small>' +
         campoClave + '</div></label>';
     }).join('');
 
@@ -848,37 +864,46 @@ if (!window.Portal) {
     });
 
     if (!d.id) { aviso('e-aviso', 'Escribe el usuario para ingresar.'); return; }
-    if (d.id.indexOf('|') !== -1) { aviso('e-aviso', 'El usuario no puede llevar el caracter "|".'); return; }
+    if (d.id.indexOf('|') !== -1) { aviso('e-aviso', 'El usuario no puede llevar el carácter "|".'); return; }
+    if ((!original || renombrado) && (!/^[a-z0-9\u00e0-\u00ff._ -]+$/.test(d.id) || !/[a-z]/.test(d.id))) {
+      aviso('e-aviso', 'El usuario solo puede llevar letras, números, punto, guion o espacio, y al menos una letra.'); return;
+    }
     if (!d.nombre) { aviso('e-aviso', 'Escribe el nombre visible.'); return; }
-    if (!original && d.pass.length < 6) { aviso('e-aviso', 'La contrasena debe tener al menos 6 caracteres.'); return; }
-    if (d.pass && d.pass.length < 6)    { aviso('e-aviso', 'La contrasena debe tener al menos 6 caracteres.'); return; }
+    if (!original || d.pass) {
+      var mala = Portal.claveInvalida(d.pass);
+      if (mala) { aviso('e-aviso', mala); return; }
+    }
+    if (Object.keys(d.claves).some(function (k) { return d.claves[k].indexOf('|') !== -1; })) {
+      aviso('e-aviso', 'La clave de la app no puede llevar el carácter "|".'); return;
+    }
     if (repetido || (!original && Portal.buscarUsuario(d.id))) { aviso('e-aviso', 'Ya existe un usuario con ese nombre.'); return; }
     if (original && original.id === sesion.id && d.rol !== 'admin') {
       aviso('e-aviso', 'No puedes quitarte a ti mismo el rol de administrador.'); return;
     }
     if (d.rol !== 'admin' && !d.permisos.length) {
-      aviso('e-aviso', 'Marca al menos un modulo, o hazlo administrador.'); return;
+      aviso('e-aviso', 'Marca al menos un módulo, o hazlo administrador.'); return;
     }
 
-    var lista = JSON.parse(JSON.stringify(Portal.usuarios()));
-    if (original) {
-      lista.forEach(function (u) {
-        if (u.id !== original.id) return;
-        u.id = d.id;
-        u.nombre = d.nombre; u.rol = d.rol; u.permisos = d.permisos; u.claves = d.claves;
-        if (d.pass) u.pass = d.pass;
-      });
-    } else {
-      lista.push({ id:d.id, nombre:d.nombre, pass:d.pass, rol:d.rol, protegido:false,
-                   tabs:[], permisos:d.permisos, claves:d.claves });
+    function cambio(lista) {
+      if (lista.some(function (u) { return (!original || u.id !== original.id) && String(u.id).toLowerCase() === d.id.toLowerCase(); }))
+        return 'Ya existe un usuario con ese nombre';
+      if (!original) {
+        lista.push({ id:d.id, nombre:d.nombre, pass:d.pass, rol:d.rol, protegido:false,
+                     tabs:[], permisos:d.permisos, claves:d.claves });
+        return;
+      }
+      var u = lista.filter(function (z) { return z.id === original.id; })[0];
+      if (!u) return 'Otra persona ya eliminó o renombró a este usuario. Refresca la lista';
+      u.id = d.id; u.nombre = d.nombre; u.rol = d.rol; u.permisos = d.permisos; u.claves = d.claves;
+      if (d.pass) u.pass = d.pass;
     }
-    persistir(lista, this, 'Guardar cambios', function () {
+    if (renombrado && window.AgendaRenombrar) window.AgendaRenombrar(original.id, d.id);
+    persistir(cambio, this, 'Guardar cambios', function () {
       cerrar('m-editar'); pintarUsuarios();
       // Su fecha de cumpleanos y su lugar en "quien ve el calendario" pasan al nuevo usuario.
       if (renombrado && window.CumplesRenombrar) window.CumplesRenombrar(original.id, d.id, d.nombre);
       if (original && original.id === sesion.id) {
-        sesion = Portal.sesion(); Portal.publicarSSO(Portal.buscarUsuario(sesion.id));
-        mostrarDash(sesion);
+        alDia();
       }
       toast(original ? 'Usuario actualizado' : 'Usuario creado', 'ok');
     });
@@ -888,27 +913,35 @@ if (!window.Portal) {
     var u = Portal.buscarUsuario(editando);
     if (!u) return;
     if (!confirm('Eliminar a "' + u.nombre + '"?\n\nPerdera el acceso al portal de inmediato.')) return;
-    var lista = Portal.usuarios().filter(function (x) { return x.id !== u.id; });
-    persistir(lista, this, 'Eliminar', function () {
+    persistir(function (lista) {
+      for (var i = lista.length - 1; i >= 0; i--) if (lista[i].id === u.id) lista.splice(i, 1);
+    }, this, 'Eliminar', function () {
       cerrar('m-editar'); pintarUsuarios(); toast('Usuario eliminado', 'ok');
     });
   });
 
   // Guarda en la hoja y avisa si no se pudo.
-  function persistir(lista, btn, etiqueta, ok) {
+  function persistir(cambio, btn, etiqueta, ok) {
     btn.disabled = true; btn.textContent = 'Guardando...';
-    Portal.guardarUsuarios(lista, function (err) {
+    Portal.cambiarUsuarios(cambio, function (err) {
       btn.disabled = false; btn.textContent = etiqueta;
-      if (err) { aviso('e-aviso', 'No se pudo guardar en el Sheet: ' + err.message +
-        '. Revisa tu conexion; nada se modifico.'); return; }
+      if (err) { aviso('e-aviso', err.message + '.'); return; }
       ok();
     });
   }
 
   /* ---------------- ARRANQUE ---------------- */
   // La lista cacheada permite entrar de inmediato; el refresco corre en segundo plano.
+  // Pone al dia nombre, rol y permisos segun la hoja; si ya no existe, sale.
+  function alDia() {
+    if (!sesion) return;
+    var s = Portal.sesion();
+    if (!s) { Portal.salir('expirada'); return; }
+    if (Portal.origen() === 'sheet') Portal.publicarSSO(Portal.buscarUsuario(s.id));
+    mostrarDash(s);
+  }
   Portal.cargarUsuarios(function () {
-    if (sesion) { pintarSesion(); pintarTarjetas(); }
+    alDia();
     if ($('m-usuarios').classList.contains('on')) pintarUsuarios();
   });
 
@@ -919,13 +952,13 @@ if (!window.Portal) {
     mostrarDash(actual);
     if (destino) {
       var tit = Portal.metaArchivo(destino).titulo;
-      if (Portal.puede(actual, destino)) toast('Los modulos se abren desde aqui. Haz clic en "' + tit + '".', '', 9000);
+      if (Portal.puede(actual, destino)) toast('Los módulos se abren desde aquí. Haz clic en "' + tit + '".', '', 9000);
       else toast('Tu usuario no tiene permiso para abrir "' + tit + '".', 'err', 9000);
     }
   } else {
     var m = params.get('motivo');
     if (m && MOTIVOS[m]) aviso('aviso', MOTIVOS[m], m === 'salida' ? 'info' : 'err');
-    if (destino && !m) aviso('aviso', 'Debes iniciar sesion para abrir "' + destino + '".', 'info');
+    if (destino && !m) aviso('aviso', 'Debes iniciar sesión para abrir "' + destino + '".', 'info');
     $('f-usuario').focus();
   }
 })();
@@ -964,12 +997,12 @@ if (!window.Portal) {
       }
       var h = [ obj('Usuarios', us, ['id','nombre','rol','protegido','permisos','tabs'],
         {id:'Usuario', nombre:'Nombre', rol:'Rol', protegido:'Protegido',
-         permisos:'Modulos permitidos', tabs:'Pestanas'}, true) ];
+         permisos:'Módulos permitidos', tabs:'Pestañas'}, true) ];
       var a = MODULOS(), mods = [];
       for(i = 0; i < a.length; i++)
         mods.push({clave:a[i].clave, titulo:a[i].titulo, archivo:a[i].archivo, grupo:a[i].grupo});
       h.push(obj('Modulos', mods, ['clave','titulo','archivo','grupo'],
-        {clave:'Clave', titulo:'Modulo', archivo:'Archivo', grupo:'Grupo'}, true));
+        {clave:'Clave', titulo:'Módulo', archivo:'Archivo', grupo:'Grupo'}, true));
       return h;
     }
   };
@@ -1087,7 +1120,7 @@ if (!window.Portal) {
     if(generando) return;
     var res = armarHojas();
     if(!res.total){
-      alert('Todavia no hay informacion cargada para respaldar.\n\nEspera a que la app termine de cargar los datos e intenta de nuevo.');
+      alert('Todavía no hay información cargada para respaldar.\n\nEspera a que la app termine de cargar los datos e intenta de nuevo.');
       return;
     }
     generando = true;
@@ -1114,7 +1147,7 @@ if (!window.Portal) {
             t.push('');
           }
           bajarBlobRespaldo(new Blob(['﻿' + t.join('\r\n')], {type:'text/csv;charset=utf-8;'}), base + '.csv');
-          alert('No se pudo cargar el componente de Excel (sin internet).\n\nSe descargo un archivo CSV con la misma informacion: ' + base + '.csv');
+          alert('No se pudo cargar el componente de Excel (sin internet).\n\nSe descargó un archivo CSV con la misma información: ' + base + '.csv');
         }
         marcarHecho();
         ocultarAviso();
@@ -1132,7 +1165,7 @@ if (!window.Portal) {
     var st = document.createElement('style');
     st.id = 'dbs-resp-css';
     st.textContent =
-      '#dbs-resp-aviso{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:99998;' +
+      '#dbs-resp-aviso{position:fixed;bottom:64px;left:50%;transform:translateX(-50%);z-index:99998;' +
         'max-width:min(560px,94vw);background:#003366;color:#fff;border-radius:12px;' +
         'box-shadow:0 10px 34px rgba(0,20,60,.4);padding:14px 18px;' +
         'font-family:Barlow,Segoe UI,system-ui,sans-serif;font-size:13.5px;line-height:1.5}' +
@@ -1168,7 +1201,7 @@ if (!window.Portal) {
     b.id = 'dbs-resp-pill';
     b.type = 'button';
     b.textContent = '🗄 Respaldo';
-    b.title = 'Descargar una copia de toda la informacion de esta app';
+    b.title = 'Descargar una copia de toda la información de esta app';
     b.onclick = generar;
     document.body.appendChild(b);
   }
@@ -1179,7 +1212,7 @@ if (!window.Portal) {
     d.id = 'dbs-resp-aviso';
     d.innerHTML =
       '<b>Respaldo de ' + etiquetaMes() + ' pendiente</b>' +
-      'Descarga una copia en Excel de toda la informacion de ' + CFG.titulo +
+      'Descarga una copia en Excel de toda la información de ' + CFG.titulo +
       ', para que si algo falla no se pierda nada.' +
       '<div class="acc"><button type="button" class="si">Descargar respaldo</button>' +
       '<button type="button" class="no">Ahora no</button></div>';
@@ -1265,7 +1298,7 @@ if (!window.Portal) {
       limpiar();
     }, ms || 15000);
     function limpiar() {
-      try { delete window[nombre]; } catch (e) { window[nombre] = undefined; }
+      window[nombre] = function () {};
       if (s.parentNode) s.parentNode.removeChild(s);
     }
     window[nombre] = function (data) {
@@ -1273,7 +1306,7 @@ if (!window.Portal) {
       limpiar();
     };
     s.onerror = function () {
-      if (!listo) { listo = true; clearTimeout(t); cb(new Error('Sin conexion')); }
+      if (!listo) { listo = true; clearTimeout(t); cb(new Error('Sin conexión')); }
       limpiar();
     };
     s.src = url + (url.indexOf('?') === -1 ? '?' : '&') + 'callback=' + nombre + '&_=' + Date.now();
@@ -1365,7 +1398,7 @@ if (!window.Portal) {
     var cuerpo = { accion: 'reescribir', tipo: HOJA, filas: datosAFilas(nuevos) };
     jsonp(urlScript() + '?data=' + encodeURIComponent(JSON.stringify(cuerpo)), function (err, res) {
       if (err) { cb(err); return; }
-      if (res && res.ok === false) { cb(new Error(res.error || 'El servidor rechazo el guardado')); return; }
+      if (res && res.ok === false) { cb(new Error(res.error || 'El servidor rechazó el guardado')); return; }
       cb(null);
     }, 20000);
   }
@@ -1571,7 +1604,11 @@ if (!window.Portal) {
       ORIGEN = 'cargando'; pintarPanel(); leerNube();
     };
     var ba = cont.querySelector('[data-cum="adm"]');
-    if (ba) ba.onclick = function () { abrirAdmin(); };
+    /* Se lee la hoja antes de abrir: se edita siempre sobre lo mas reciente. */
+    if (ba) ba.onclick = function () {
+      ba.disabled = true; ba.textContent = 'Leyendo...';
+      leerNube(function () { pintarPanel(); abrirAdmin(); });
+    };
   }
 
   /* ---------------- modal generico ---------------- */
@@ -1586,7 +1623,7 @@ if (!window.Portal) {
         '<div class="bd"></div><div class="ft"></div></div>';
       document.body.appendChild(m);
       m.querySelector('.x').onclick = function () { m.classList.remove('on'); };
-      m.addEventListener('click', function (e) { if (e.target === m) m.classList.remove('on'); });
+      m.addEventListener('mousedown', function (e) { if (e.target === m) m.classList.remove('on'); });
     }
     m.querySelector('.hd h3').innerHTML = titulo;
     m.querySelector('.bd').innerHTML = cuerpo;
@@ -1638,7 +1675,7 @@ if (!window.Portal) {
 
   function abrirCalendario() {
     var m = modal('cum-m-cal', '&#128197; Calendario de cumplea&ntilde;os', cuerpoCalendario(),
-      '<span class="cum-nota" style="margin:0">Visible para todo el personal del portal.</span>' +
+      '<span class="cum-nota" style="margin:0">' + (VER === '*' ? 'Visible para todo el personal del portal.' : 'Visible solo para las personas elegidas.') + '</span>' +
       '<div class="sp"></div><button type="button" class="cum-b" data-cum="hoy">Mes actual</button>');
     enlazarCal(m);
   }
@@ -1820,7 +1857,10 @@ if (!window.Portal) {
 
       btn.disabled = true; btn.textContent = 'Guardando...';
       est.innerHTML = '';
-      guardarNube(nuevos, function (err) {
+      /* Si la hoja no se pudo leer, no se escribe: borraria las fechas que tiene. */
+      var enviar = ORIGEN === 'sheet' ? guardarNube
+        : function (n, cb) { cb(new Error('no se pudo leer la hoja, y guardar borraría lo que tiene')); };
+      enviar(nuevos, function (err) {
         btn.disabled = false; btn.textContent = 'Guardar';
         DATOS = nuevos;
         guardarCache();
@@ -2833,6 +2873,18 @@ header .nav-cuelgan{top:100%}
   }
   /* Cuando el administrador cambia la contrasena de alguien, su agenda se vuelve a cifrar
      con la nueva en el mismo momento, para que al usuario le siga abriendo sola. */
+  var mudanza = null;
+  window.AgendaRenombrar = function (viejo, nuevo) { mudanza = { de: viejo, a: nuevo }; };
+  function mudar(m, luego) {
+    var h = 'Agenda_' + String(m.a).toLowerCase();
+    jsonp('accion=leer&tipo=' + encodeURIComponent('Agenda_' + String(m.de).toLowerCase()), function (err, filas) {
+      if (err || !Array.isArray(filas) || !filas.some(function (r) { return r && r[0] === 'ag-v2'; })) return;
+      jsonp('accion=leer&tipo=' + encodeURIComponent(h), function (e2, hay) {
+        if (!e2 && Array.isArray(hay) && hay.some(function (r) { return r && r[0] === 'ag-v2'; })) return;   /* ya tiene la suya */
+        jsonp('data=' + encodeURIComponent(JSON.stringify({ accion: 'reescribir', tipo: h, filas: filas })), function (e3) { if (!e3 && luego) luego(); });
+      });
+    });
+  }
   function migrar(id, vieja, nueva) {
     var h = 'Agenda_' + String(id).toLowerCase();
     jsonp('accion=leer&tipo=' + encodeURIComponent(h), function (err, filas) {
@@ -2851,8 +2903,12 @@ header .nav-cuelgan{top:100%}
     if (!window.Portal || !Portal.guardarUsuarios || !window.crypto || !crypto.subtle) return;
     var original = Portal.guardarUsuarios;
     Portal.guardarUsuarios = function (lista, cb) {
-      var claves = {}; Portal.usuarios().forEach(function (x) { claves[x.id] = x.pass; });
+      var claves = {}, m = mudanza; mudanza = null; Portal.usuarios().forEach(function (x) { claves[x.id] = x.pass; });
       return original.call(Portal, lista, function (err, res) {
+        if (!err && m) mudar(m, function () {
+          var y = lista.filter(function (x) { return x.id === m.a; })[0];
+          if (y && claves[m.de] && y.pass !== claves[m.de]) migrar(m.a, claves[m.de], y.pass);
+        });
         if (!err) lista.forEach(function (x) {
           if (claves[x.id] && x.pass && claves[x.id] !== x.pass && String(x.id).toLowerCase() !== usuario) migrar(x.id, claves[x.id], x.pass);
         });

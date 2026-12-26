@@ -28,6 +28,7 @@
     loginPage:      'index.html',
     claveSesion:    'dbs_sesion',
     claveCache:     'dbs_usuarios_cache',
+    clavePase:      'dbs_pase',      // pase de un solo uso que da el portal al abrir un modulo
     claveSSO:       'enee_sso_v1',   // convencion que ya leen Financiamiento y Constancias
     semilla:        'ENEE-DBS-2026-CAMBIA-ESTO',
     duracionMin:    480,   // 8 h
@@ -43,8 +44,13 @@
   var ARCHIVOS = [
     { clave: 'cdd',  archivo: 'Control_de_Documentos_DBS.html',
       titulo: 'Control de Documentos',
-      desc:   'Registro de memorandos, oficios, dictamenes, circulares y cirugias.',
+      desc:   'Registro de memorandos, oficios, dictámenes, circulares y cirugías.',
       icon: '📋', color: '#003366', colorOsc: '#7db0e6', grupo: 'Control' },
+
+    { clave: 'noro', archivo: 'Control_de_Documentos_DBS_Noroccidente.html',
+      titulo: 'Control de Documentos Noroccidente',
+      desc:   'Documentos de Bienestar Social de la región Noroccidental.',
+      icon: '🗂️', color: '#2f5d8a', colorOsc: '#8db9e4', grupo: 'Control' },
 
     { clave: 'corr', archivo: 'Correspondencia_Bienestar_Social_ENEE.html',
       titulo: 'Correspondencia',
@@ -58,23 +64,28 @@
 
     { clave: 'fin',  archivo: 'Financiamiento_Cuotas_DBS.html',
       titulo: 'Financiamiento de Cuotas',
-      desc:   'Calculo y seguimiento de financiamientos y cuotas.',
+      desc:   'Cálculo y seguimiento de financiamientos y cuotas.',
       icon: '📊', color: '#006680', colorOsc: '#54b8d1', grupo: 'Control' },
 
     { clave: 'memo', archivo: 'Generador_Memorandums_DBS.html',
-      titulo: 'Generador de Memorandums',
-      desc:   'Redaccion e impresion de memorandums con formato oficial.',
+      titulo: 'Generador de Memorándums',
+      desc:   'Redacción e impresión de memorándums con formato oficial.',
       icon: '📝', color: '#5a0080', colorOsc: '#bb92db', grupo: 'Generadores', app: 'memo', backend: true },
 
     { clave: 'cons', archivo: 'Generador_Constancias_ENEE_v5_3.html',
       titulo: 'Generador de Constancias',
-      desc:   'Emision de constancias de empleado (v5.3).',
+      desc:   'Emisión de constancias de empleado (v5.3).',
       icon: '📄', color: '#1a7a44', colorOsc: '#63cb90', grupo: 'Generadores', app: 'cons' },
 
     { clave: 'c40',  archivo: 'Generador_Clausula40_DBS.html',
-      titulo: 'Generador Clausula 40',
-      desc:   'Documentos y calculos asociados a la Clausula 40.',
-      icon: '⚖️', color: '#990022', colorOsc: '#ec7285', grupo: 'Generadores', app: 'c40' }
+      titulo: 'Generador Cláusula 40',
+      desc:   'Documentos y cálculos asociados a la Cláusula 40.',
+      icon: '⚖️', color: '#990022', colorOsc: '#ec7285', grupo: 'Generadores', app: 'c40' },
+
+    { clave: 'c44',  archivo: 'Generador_Clausula44_DBS.html',
+      titulo: 'Generador Cláusula 44',
+      desc:   'Memorandos de transporte de trabajadores (Cláusula 44).',
+      icon: '🚌', color: '#00557a', colorOsc: '#5fc0e0', grupo: 'Generadores', app: 'c44' }
   ];
 
   var TODAS_CLAVES = ARCHIVOS.map(function (a) { return a.clave; });
@@ -167,7 +178,8 @@
     }, ms || 15000);
 
     function limpiar() {
-      try { delete global[nombre]; } catch (e) { global[nombre] = undefined; }
+      // Se deja una funcion vacia: si la respuesta llega tarde, no da error.
+      global[nombre] = function () {};
       if (s.parentNode) s.parentNode.removeChild(s);
     }
     global[nombre] = function (data) {
@@ -175,7 +187,7 @@
       limpiar();
     };
     s.onerror = function () {
-      if (!listo) { listo = true; clearTimeout(t); cb(new Error('Sin conexion')); }
+      if (!listo) { listo = true; clearTimeout(t); cb(new Error('Sin conexión')); }
       limpiar();
     };
     s.src = url + (url.indexOf('?') === -1 ? '?' : '&') + 'callback=' + nombre + '&_=' + Date.now();
@@ -236,9 +248,13 @@
   /* ==========================================================================
      7. CARGA Y GUARDADO DE USUARIOS
      ========================================================================== */
-  function guardarCache(lista) {
+  // La copia local NO lleva contrasenas: en una PC compartida quedarian las de todos.
+  function guardarCache(lista, ts) {
     var a = almacen(); if (!a) return;
-    try { a.setItem(CONFIG.claveCache, JSON.stringify({ ts: ahora(), lista: lista })); } catch (e) {}
+    var limpia = lista.map(function (u) {
+      return { id: u.id, nombre: u.nombre, rol: u.rol, protegido: u.protegido, tabs: u.tabs, permisos: u.permisos };
+    });
+    try { a.setItem(CONFIG.claveCache, JSON.stringify({ ts: ts || ahora(), lista: limpia })); } catch (e) {}
   }
 
   function leerCache() {
@@ -252,14 +268,31 @@
   // Arranque sincrono: deja USUARIOS utilizable de inmediato.
   (function arrancar() {
     var c = leerCache();
-    if (c) { USUARIOS = c.lista; origenDatos = 'cache'; }
+    if (c) {
+      guardarCache(c.lista, c.ts);              // limpia las copias viejas, que si llevaban contrasenas
+      var sso = null;
+      try { sso = JSON.parse(almacen().getItem(CONFIG.claveSSO) || 'null'); } catch (e) {}
+      USUARIOS = c.lista.map(function (u) {     // solo se conoce la clave de quien tiene la sesion abierta
+        var yo = !!sso && String(u.id).toLowerCase() === sso.id;
+        u.pass = yo ? String(sso.pass || '') : ''; u.claves = (yo && sso.claves) || {};
+        return u;
+      });
+      origenDatos = 'cache';
+    }
     else   { USUARIOS = JSON.parse(JSON.stringify(SEMILLA)); origenDatos = 'semilla'; }
   })();
 
-  // Refresco desde la hoja. cb(err, origen)
-  function cargarUsuarios(cb) {
+  // Refresco desde la hoja. cb(err, origen). Varias peticiones a la vez comparten
+  // la misma lectura; 'nueva' obliga a leer otra vez.
+  var enCurso = null, turno = 0, aplicado = 0;
+  function cargarUsuarios(cb, nueva) {
+    if (enCurso && !nueva) { enCurso.push(cb); return; }
+    var cola = [cb], mio = ++turno;
+    if (!nueva) enCurso = cola;
     apiLeer(function (err, filas) {
-      if (err || !Array.isArray(filas)) { if (cb) cb(err || new Error('Respuesta invalida'), origenDatos); return; }
+      if (enCurso === cola) enCurso = null;
+      function fin(e) { cola.forEach(function (f) { if (f) f(e, origenDatos); }); }
+      if (err || !Array.isArray(filas)) { fin(err || new Error('Respuesta inválida')); return; }
 
       var lista = [];
       for (var i = 0; i < filas.length; i++) {
@@ -268,23 +301,60 @@
         if (String(r[0]).toLowerCase() === 'id') continue;   // encabezado
         lista.push(filaAUsuario(r));
       }
-      if (!lista.length) { if (cb) cb(new Error('Hoja vacia'), origenDatos); return; }
+      if (!lista.length) { fin(new Error('Hoja vacía')); return; }
 
-      USUARIOS = lista; origenDatos = 'sheet';
-      guardarCache(lista);
-      if (cb) cb(null, 'sheet');
+      if (mio > aplicado) {              // una lectura atrasada no pisa a una mas nueva
+        aplicado = mio;
+        USUARIOS = lista; origenDatos = 'sheet';
+        guardarCache(lista);
+      }
+      fin(null);
     });
   }
 
+  /* Guarda y vuelve a leer la hoja para confirmar que quedo como se pidio. */
   function guardarUsuarios(lista, cb) {
     var filas = lista.map(usuarioAFila);
     apiEscribir(filas, function (err, res) {
-      if (err) { if (cb) cb(err); return; }
-      if (res && res.ok === false) { if (cb) cb(new Error(res.error || 'El servidor rechazo el guardado')); return; }
-      USUARIOS = lista; origenDatos = 'sheet';
-      guardarCache(lista);
-      if (cb) cb(null, res);
+      if (!err && res && res.ok === false) err = new Error(res.error || 'El servidor rechazó el guardado');
+      cargarUsuarios(function (e2) {
+        if (e2) {
+          if (cb) cb(new Error(err ? err.message + '. Revisa la lista antes de repetir el cambio'
+                                   : 'Se envió el cambio, pero no se pudo confirmar. Refresca la lista y revisa'));
+          return;
+        }
+        var hay = {}, malos = [];
+        USUARIOS.forEach(function (u) { hay[JSON.stringify(usuarioAFila(u))] = 1; });
+        lista.forEach(function (u, i) { if (!hay[JSON.stringify(filas[i].map(String))]) malos.push(u.id); });
+        if (!malos.length && USUARIOS.length === lista.length) { if (cb) cb(null, res); return; }
+        if (cb) cb(new Error(err ? err.message + '. El cambio no se guardó'
+          : 'La hoja no quedó igual a lo que se pidió' + (malos.length ? ' (' + malos.join(', ') + ')' : '') + '. Refresca la lista y revisa'));
+      }, true);
     });
+  }
+
+  /* Forma segura de cambiar usuarios: lee la hoja en ese momento, aplica solo el
+     cambio pedido y guarda. Asi no se pierde lo que otra persona haya cambiado.
+     'cambio(lista)' modifica la lista, o devuelve un texto si no se puede. */
+  function cambiarUsuarios(cambio, cb) {
+    cargarUsuarios(function (err) {
+      if (err) { cb(new Error('No se pudo leer la hoja de usuarios. Revisa tu internet; no se cambió nada')); return; }
+      var lista = JSON.parse(JSON.stringify(USUARIOS));
+      var no = cambio(lista);
+      if (no) { cb(new Error(no)); return; }
+      global.Portal.guardarUsuarios(lista, cb);
+    }, true);
+  }
+
+  /* Google Sheets convierte en numero o fecha lo que lo parece ("010190" pasa a
+     10190) y despues esa clave ya no entra. Devuelve el problema, o ''. */
+  function claveInvalida(p) {
+    p = String(p || '');
+    if (p.length < 6) return 'La contraseña debe tener al menos 6 caracteres.';
+    if (!/[a-zA-Z\u00C0-\u024F]/.test(p)) return 'La contraseña debe llevar al menos una letra.';
+    if (/^[=+\-'@\s]|\s$/.test(p)) return 'La contrasena no puede empezar con = + - @ o comilla, ni llevar espacios al inicio o al final.';
+    if (/^\d+([.,]\d+)?e\d+$/i.test(p) || !isNaN(Date.parse(p)) && /^\d/.test(p)) return 'Esa contraseña parece una fecha o un número y Google Sheets la cambiaría. Usa otra.';
+    return '';
   }
 
   function buscarUsuario(id) {
@@ -352,11 +422,11 @@
   function login(id, pass, cb) {
     function intentar() {
       if (!USUARIOS.length) {
-        return { ok:false, msg:'Aun no se pudo leer la lista de usuarios. Revisa tu conexion e intenta de nuevo.' };
+        return { ok:false, msg:'Aún no se pudo leer la lista de usuarios. Revisa tu conexión e intenta de nuevo.' };
       }
       var u = buscarUsuario(id);
       if (!u) return { ok:false, msg:'Usuario no encontrado.' };
-      if (String(pass) !== String(u.pass)) return { ok:false, msg:'Contrasena incorrecta.' };
+      if (!u.pass || String(pass) !== String(u.pass)) return { ok:false, msg:'Contraseña incorrecta.' };
 
       var t = ahora();
       var ses = { id:u.id, nombre:u.nombre, rol:u.rol, permisos:u.permisos, claves:u.claves,
@@ -365,14 +435,13 @@
       return { ok:true, sesion:ses };
     }
 
-    var r = intentar();
-    // Si falla y los datos no vienen de la hoja, refrescamos y reintentamos:
-    // cubre la primera carga y tambien una clave cambiada desde otra computadora.
-    if (!r.ok && origenDatos !== 'sheet') {
-      cargarUsuarios(function () { cb(intentar()); });
-      return;
-    }
-    cb(r);
+    // Siempre se compara contra la hoja: asi vale la clave vigente y no una vieja.
+    var r = origenDatos === 'sheet' ? intentar() : null;
+    if (r && r.ok) { cb(r); return; }
+    cargarUsuarios(function (err) {
+      if (err) { cb({ ok:false, msg:'No se pudo leer la lista de usuarios. Revisa tu internet e intenta de nuevo.' }); return; }
+      cb(intentar());
+    });
   }
 
   function salir(motivo) {
@@ -395,6 +464,52 @@
     try { if (global.opener && !global.opener.closed) global.opener.focus(); } catch (e) {}
     try { global.close(); } catch (e) {}
     setTimeout(function () { location.replace(CONFIG.loginPage); }, 500);
+  }
+
+  /* ==========================================================================
+     8b. PASE DEL PORTAL
+     Un modulo solo abre si el portal le acaba de dar un pase. El pase sirve
+     una vez y dura un minuto; despues la pestana queda autorizada, para que
+     F5 siga funcionando.
+     ========================================================================== */
+  function sesionPestana() { try { return global.sessionStorage; } catch (e) { return null; } }
+
+  function enCatalogo(nombre) { return metaArchivo(nombre).clave !== '?'; }
+
+  function darPase(archivo) {
+    var a = almacen(), s = leerSesion(); if (!a || !s) return;
+    var d = archivo + '|' + s.id + '|' + ahora();
+    a.setItem(CONFIG.clavePase + '_' + archivo, d + '|' + firma(d));   // uno por modulo: se pueden abrir varios seguidos
+  }
+
+  function tienePase(archivo, ses) {
+    var a = almacen(), p = sesionPestana();
+    var marca = archivo + '|' + ses.id + '|' + ses.inicio;
+    if (p && p.getItem(CONFIG.clavePase) === marca) return true;
+    var x = String((a && a.getItem(CONFIG.clavePase + '_' + archivo)) || '').split('|');
+    if (x.length !== 4 || x[0] !== archivo || x[1] !== ses.id) return false;
+    if (firma(x.slice(0, 3).join('|')) !== x[3] || ahora() - Number(x[2]) > 60000) return false;
+    a.removeItem(CONFIG.clavePase + '_' + archivo);
+    if (p) p.setItem(CONFIG.clavePase, marca);
+    return true;
+  }
+
+  // Quien entro en el portal. Es lo unico que las apps usan para identificar.
+  function identidad() {
+    var s = leerSesion(); if (!s) return null;
+    return { id: String(s.id).toLowerCase(), nombre: s.nombre || s.id, rol: s.rol === 'admin' ? 'admin' : 'usuario' };
+  }
+  // La clave del portal, solo para la app que la valida en su propio servidor.
+  function claveSesion() {
+    var s = leerSesion(), u = s && buscarUsuario(s.id);
+    return u ? String(u.pass || '') : '';
+  }
+
+  /* Fecha de hoy con la hora de esta computadora (aaaa-mm-dd). toISOString()
+     usa la hora de Londres: en Honduras, desde las 6 p.m. daba el dia siguiente. */
+  function fechaLocal(d) {
+    d = d || new Date();
+    return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
   }
 
   /* ==========================================================================
@@ -472,30 +587,65 @@
     else fn();
   }
 
-  function pantalla403(archivo, ses) {
+  /* Corta la carga del modulo para que su codigo no llegue a ejecutarse. */
+  function volverAlPortal(motivo, archivo) {
+    try { window.stop(); } catch (e) {}
+    location.replace(CONFIG.loginPage + '?motivo=' + motivo + '&next=' + encodeURIComponent(archivo));
+  }
+
+  /* Aspecto comun: color del modulo, boton para volver al portal y pantalla de
+     espera en lugar de la pantalla de ingreso propia de cada app. */
+  function vestirModulo(meta) {
+    var raiz = document.documentElement;
+    raiz.classList.add('dbs-mod', 'dbs-' + meta.clave);
+    raiz.style.setProperty('--mod', meta.color);
+
     alDom(function () {
-      inyectarCSS();
-      if (tema() === 'oscuro') {
-        var st = document.createElement('style');
-        st.textContent = '.guard-403{background:#0e1621;color:#dce5ef}' +
-                         '.guard-403 .card{background:#18222f;box-shadow:0 8px 34px rgba(0,0,0,.5)}' +
-                         '.guard-403 p{color:#93a5b8}' +
-                         '.guard-403 code{background:#1e2c3d;color:#8ec0ee}' +
-                         '.guard-403 .b2{background:#1e2c3d;color:#8ec0ee}';
-        document.head.appendChild(st);
+      // Los modulos que todavia no se han renovado conservan su barra de siempre.
+      if (!document.querySelector('link[href*="dbs-tema.css"]')) {
+        var tag = document.querySelector('script[src*="guard.js"]');
+        if (!(tag && tag.getAttribute('data-barra') === 'no')) montarBarra(leerSesion() || {}, meta.archivo);
+        mostrarPagina();
+        return;
       }
-      document.title = 'Acceso denegado';
-      document.body.className = 'guard-403';
-      document.body.innerHTML =
-        '<div class="card"><div class="ico">🔒</div><h1>Acceso denegado</h1>' +
-        '<p>Hola <b>' + esc(ses.nombre) + '</b>, tu usuario no tiene permiso para abrir este modulo.</p>' +
-        '<p><code>' + esc(archivo) + '</code></p>' +
-        '<div class="acts"><button class="b1" id="g-ir">Ir al panel</button>' +
-        '<button class="b2" id="g-out">Cerrar sesion</button></div></div>';
-      document.getElementById('g-ir').onclick  = function () { location.replace(CONFIG.loginPage); };
-      document.getElementById('g-out').onclick = function () { salir('salida'); };
+      var cab = document.querySelector('.hcontent, header, .topbar');
+      if (cab && !document.getElementById('btn-portal')) {
+        var b = document.createElement('button');
+        b.type = 'button'; b.className = 'dbs-volver'; b.textContent = 'Portal';
+        b.title = 'Volver al portal sin cerrar este módulo';
+        b.onclick = irAlPortal;
+        cab.insertBefore(b, cab.firstChild);
+      }
+
+      var p = document.createElement('div');
+      p.className = 'dbs-puerta';
+      p.innerHTML = '<div class="dbs-puerta-caja"><div class="dbs-puerta-logo">DBS</div><h1>' + esc(meta.titulo) + '</h1>' +
+        '<p>Abriendo con tu usuario del portal</p><i></i><button type="button">Volver al portal</button></div>';
+      p.querySelector('button').onclick = function () { location.replace(CONFIG.loginPage); };
+      document.body.appendChild(p);
       mostrarPagina();
+
+      var t0 = ahora(), reloj = setInterval(function () {
+        if (appAbierta()) { clearInterval(reloj); p.parentNode.removeChild(p); return; }
+        var e = document.querySelector('#login-error,#lerror,#l-err,#login-err,#loginError,#l-aviso');
+        var txt = e && getComputedStyle(e).display !== 'none' ? e.textContent.trim() : '';
+        if (!txt && ahora() - t0 > 30000) txt = 'No se pudo abrir. Revisa tu internet y vuelve a intentarlo.';
+        if (txt) { p.classList.add('error'); p.querySelector('p').textContent = txt; }
+        else p.classList.remove('error');
+      }, 150);
     });
+  }
+
+  function appAbierta() {
+    var app = document.getElementById('app');
+    if (app) return getComputedStyle(app).display !== 'none';
+    var l = document.getElementById('loginScreen');
+    return !l || l.style.display === 'none';
+  }
+
+  function irAlPortal() {
+    try { if (global.opener && !global.opener.closed) { global.opener.focus(); return; } } catch (e) {}
+    location.href = CONFIG.loginPage;
   }
 
   function montarBarra(ses, archivo) {
@@ -510,7 +660,7 @@
       '<div class="gb-user"><div class="gb-av">' + esc(iniciales(ses.nombre)) + '</div>' +
       '<span>' + esc(ses.nombre) + '</span></div>' +
       '<button class="gb-back" type="button">Panel</button>' +
-      '<button class="gb-out" type="button" title="Cierra este modulo. La sesion del portal sigue abierta.">Cerrar</button>';
+      '<button class="gb-out" type="button" title="Cierra este módulo. La sesión del portal sigue abierta.">Cerrar</button>';
     // Si esta pestana la abrio el portal, volvemos a esa pestana en vez de
     // reemplazar el modulo: asi se puede trabajar en varios a la vez.
     bar.querySelector('.gb-back').onclick = function () {
@@ -534,15 +684,12 @@
       location.replace(CONFIG.loginPage + '?motivo=expirada&next=' + encodeURIComponent(archivo));
       return;
     }
-    if (!puede(ses, archivo)) { pantalla403(archivo, ses); return; }
+    if (!puede(ses, archivo)) { volverAlPortal('denegado', archivo); return; }
+
+    if (!tienePase(archivo, ses)) { volverAlPortal('portal', archivo); return; }
 
     ses.ult = ahora(); guardarSesion(ses);
-
-    alDom(function () {
-      var tag = document.currentScript || document.querySelector('script[src*="guard.js"]');
-      if (!(tag && tag.getAttribute('data-barra') === 'no')) montarBarra(ses, archivo);
-      mostrarPagina();
-    });
+    vestirModulo(metaArchivo(archivo));
 
     var ultTocado = 0;
     function actividad() {
@@ -555,7 +702,10 @@
 
     setInterval(function () { if (!leerSesion()) salir('expirada'); }, 30000);
     global.addEventListener('storage', function (e) {
-      if (e.key === CONFIG.claveSesion && !leerSesion()) salir('salida');
+      if (e.key !== CONFIG.claveSesion) return;
+      var s = leerSesion();
+      if (!s) salir('salida');
+      else if (s.id !== ses.id) location.replace(CONFIG.loginPage);   // entro otra persona en esta PC
     });
 
     // Refresco silencioso de permisos: si el admin le quita un modulo, se entera.
@@ -587,7 +737,15 @@
     salir:  salir,
     cerrarModulo: cerrarModulo,
     sesion: leerSesion,
+    tocar: tocar,
+    cambiarUsuarios: cambiarUsuarios,
+    claveInvalida: claveInvalida,
     publicarSSO: publicarSSO,
+    identidad: identidad,
+    claveSesion: claveSesion,
+    darPase: darPase,
+    enCatalogo: enCatalogo,
+    fechaLocal: fechaLocal,
     puede: puede,
     permitidos: permitidos,
     metaArchivo: metaArchivo,
