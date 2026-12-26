@@ -287,7 +287,7 @@ header .dbs-volver{align-self:center;margin-left:16px;}
     <div class="mhead"><span style="font-size:19px">⚙️</span><h2>Panel de Administración</h2><button class="mclose" onclick="closeAdmin()">✕</button></div>
     <div class="admin-tabs">
       <div class="atab active" onclick="switchAtab('tabU')">👥 Usuarios</div>
-      <div class="atab" onclick="switchAtab('tabN')">➕ Nuevo / Editar</div>
+      <div class="atab" onclick="switchAtab('tabN')">✏️ Editar</div>
       <div class="atab" onclick="switchAtab('tabC')">☁️ Nube</div>
     </div>
     <div id="tabU" class="apanel active">
@@ -298,11 +298,11 @@ header .dbs-volver{align-self:center;margin-left:16px;}
       </table>
     </div>
     <div id="tabN" class="apanel">
-      <div style="font-size:12.5px;color:#556;background:#f0f4fb;border-radius:8px;padding:10px 13px;line-height:1.6;margin-bottom:14px">Aquí se define cómo aparece cada persona en esta app. <strong>La cuenta y la contraseña se crean en el Portal</strong>, con el mismo nombre de usuario.</div>
-      <div id="formTitulo" style="font-family:inherit;font-weight:800;color:#1a2e6e;font-size:14px;margin-bottom:12px">➕ Nuevo usuario</div>
+      <div style="font-size:12.5px;color:#556;background:#f0f4fb;border-radius:8px;padding:10px 13px;line-height:1.6;margin-bottom:14px">Aquí se define cómo aparece cada persona en esta app. <strong>Para agregar o quitar a alguien, o cambiar su contraseña, hágalo en el Portal.</strong></div>
+      <div id="formTitulo" style="font-family:inherit;font-weight:800;color:#1a2e6e;font-size:14px;margin-bottom:12px">✏️ Editando usuario</div>
       <input type="hidden" id="edit_uid">
       <div class="fgrid">
-        <div class="fg"><label>Nombre de usuario *</label><input type="text" id="a_user" placeholder="ej: carmen (sin espacios)"></div>
+        <div class="fg"><label>Usuario del Portal</label><input type="text" id="a_user" readonly style="background:#f0f4fb;color:#667"></div>
         <div class="fg"><label>Nombre completo *</label><input type="text" id="a_name" placeholder="Carmen Cáceres"></div>
         <div class="fg"><label>Nombre corto</label><input type="text" id="a_short" placeholder="Carmen"></div>
         <div class="fg"><label>Rol</label>
@@ -489,39 +489,66 @@ function doLogout(){Portal.cerrarModulo();}
 // ============================================================
 let selEmoji=EMOJIS[0], selColor=COLORS[0];
 
-function openAdmin(){renderUTable();document.getElementById('adminOverlay').classList.add('open');switchAtab('tabU');}
+function openAdmin(){document.getElementById('adminOverlay').classList.add('open');switchAtab('tabU');traerGente();}
 function closeAdmin(){document.getElementById('adminOverlay').classList.remove('open');}
 
 // ATENCIÓN: 'conservar' evita que se limpie el formulario cuando venimos de
 // editUser(). Antes se llamaba initUForm() siempre y eso borraba el edit_uid,
 // por lo que al guardar se creaba un usuario nuevo en lugar de actualizar.
 function switchAtab(id,conservar){
+  if(id==='tabN'&&!conservar&&!document.getElementById('edit_uid').value){showToast('Elija en la lista a quién editar');return;}
   document.querySelectorAll('.apanel').forEach(p=>p.classList.remove('active'));
   document.querySelectorAll('.atab').forEach(t=>t.classList.remove('active'));
   document.getElementById(id).classList.add('active');
   const idx=['tabU','tabN','tabC'].indexOf(id);
   document.querySelectorAll('.atab')[idx].classList.add('active');
-  if(id==='tabN'&&!conservar)initUForm(null);
-  const t=document.getElementById('formTitulo');
-  if(t)t.textContent=document.getElementById('edit_uid').value?'✏️ Editando usuario':'➕ Nuevo usuario';
 }
 
+// La lista sale del Portal; aquí solo se le añade a cada quien nombre, cargo y
+// nivel. Quien ya no tiene permiso queda aparte hasta que se quite.
+// GENTE: undefined = aún no se consulta; null = el Portal no se la da a esta persona.
+let GENTE,LISTA=[],avisoGente='';
+async function traerGente(){
+  avisoGente='Consultando el Portal…';renderUTable();
+  const {err,res}=await enviar({accion:'gente'});
+  if(err)avisoGente=(sinRed(err)?'No se pudo consultar el Portal.':err.message)+' La lista puede no estar al día.';
+  else{
+    GENTE=res.gente;USERS=res.personas;identificar(currentUser.access);
+    avisoGente=GENTE?GENTE.length+' persona(s) con permiso en el Portal · la contraseña de cada quien es la del Portal'
+      :'Solo se ve a quienes ya están en esta app: la lista completa la ve un administrador del Portal.';
+  }
+  renderUTable();
+}
+function armarLista(){
+  const aqui=activeUsers();
+  if(!GENTE)return aqui.map(u=>({...u,grupo:'aqui'}));
+  const dentro=GENTE.map(g=>{
+    const p=aqui.find(u=>normU(u.username)===g.id);
+    return {username:g.id,name:g.nombre,short:g.nombre.split(' ')[0],emoji:'🧑',color:COLORS[0],access:'user',role:'',...p,
+      nivel:p?p.access||'user':'user',jefe:g.jefe,falta:!p,grupo:'portal'};
+  });
+  return dentro.concat(aqui.filter(u=>!GENTE.some(g=>g.id===normU(u.username))).map(u=>({...u,grupo:'fuera'})));
+}
 function renderUTable(){
-  const lista=activeUsers();
-  document.getElementById('utbody').innerHTML=lista.map(u=>
-    '<tr>'+
+  LISTA=armarLista();
+  let antes='';
+  document.getElementById('utbody').innerHTML=LISTA.map(u=>{
+    const acc=u.jefe?'admin':u.access,yo=normU(u.username)===currentUser.username;
+    const corte=u.grupo==='fuera'&&antes!=='fuera'?'<tr><td colspan="6" style="background:#f0f4fb;color:#1a2e6e;font-weight:700;font-size:12px">Sin permiso en el Portal: ya no entran. Siguen saliendo en “Recibido por” hasta que los quite.</td></tr>':'';
+    antes=u.grupo;
+    return corte+'<tr>'+
       '<td><span style="font-size:20px">'+esc(u.emoji)+'</span></td>'+
       '<td><code style="background:#f0f4fb;padding:2px 7px;border-radius:5px;font-size:12px">'+esc(u.username)+'</code></td>'+
       '<td><strong>'+esc(u.name)+'</strong></td>'+
-      '<td><span class="rbadge '+(u.access==='admin'?'r-admin':u.access==='readonly'?'r-read':'r-user')+'">'+esc(u.role)+'</span></td>'+
-      '<td style="font-size:11px;color:#778">'+(u.access==='admin'?'Administrador':u.access==='readonly'?'Solo lectura':'Usuario')+'</td>'+
+      '<td>'+(u.falta?'<span style="font-size:11px;color:#b45309;font-weight:700">Por completar</span>':'<span class="rbadge '+(acc==='admin'?'r-admin':acc==='readonly'?'r-read':'r-user')+'">'+esc(u.role)+'</span>')+'</td>'+
+      '<td style="font-size:11px;color:#778">'+(u.grupo==='fuera'?'No entra':acc==='admin'?'Administrador':acc==='readonly'?'Solo lectura':'Usuario')+'</td>'+
       '<td>'+
         '<button class="bsm bsm-e" data-u="'+esc(u.username)+'" onclick="editUser(this.dataset.u)">✏️ Editar</button>'+
-        (normU(u.username)!==currentUser.username?'<button class="bsm bsm-d" data-u="'+esc(u.username)+'" onclick="deleteUser(this.dataset.u)">🗑️</button>':'')+
+        (u.grupo!=='portal'&&!yo?'<button class="bsm bsm-d" title="Quitar de esta lista" data-u="'+esc(u.username)+'" onclick="deleteUser(this.dataset.u)">🗑️</button>':'')+
       '</td>'+
-    '</tr>').join('');
+    '</tr>';}).join('');
   const st=document.getElementById('uSyncInfo');
-  if(st)st.textContent=lista.length+' usuario(s) · la contraseña de cada quien es la del Portal';
+  if(st)st.textContent=avisoGente;
 }
 
 function initUForm(u){
@@ -532,12 +559,11 @@ function initUForm(u){
   const rol=document.getElementById('a_role');
   if(u&&u.role&&!Array.from(rol.options).some(o=>o.value===u.role))rol.add(new Option(u.role));   // cargo que no está en la lista
   rol.value=u&&u.role?u.role:'Analista';
-  document.getElementById('a_access').value=u?(u.access||'user'):'user';
+  const niv=document.getElementById('a_access');
+  niv.value=u?(u.jefe?'admin':u.access||'user'):'user';niv.disabled=!!(u&&u.jefe);
   selEmoji=(u&&u.emoji)?u.emoji:EMOJIS[0];
   selColor=(u&&u.color)?u.color:COLORS[0];
   buildEmoRow();buildColRow();
-  const t=document.getElementById('formTitulo');
-  if(t)t.textContent=u?'✏️ Editando usuario':'➕ Nuevo usuario';
 }
 
 function buildEmoRow(){document.getElementById('emoRow').innerHTML=EMOJIS.map(e=>`<span class="emo${e===selEmoji?' sel':''}" onclick="pickEmo('${e}')">${e}</span>`).join('');}
@@ -546,7 +572,7 @@ function buildColRow(){document.getElementById('colRow').innerHTML=COLORS.map(c=
 function pickCol(c){selColor=c;buildColRow();}
 
 function editUser(usuario){
-  const u=activeUsers().find(x=>x.username===usuario);
+  const u=LISTA.find(x=>x.username===usuario);
   if(!u){showToast('Usuario no encontrado','',true);renderUTable();return;}
   switchAtab('tabN',true);   // primero cambiar de pestaña
   initUForm(u);              // y después llenar el formulario
@@ -559,7 +585,7 @@ async function deleteUser(usuario){
   if(currentUser&&normU(u.username)===currentUser.username){
     showToast('No puedes eliminar tu propio usuario','',true);return;
   }
-  if(!confirm('¿Eliminar a "'+u.name+'" de esta app?\n\nSu cuenta del Portal no se borra: para que ya no pueda entrar, quítale el permiso en el Portal.'))return;
+  if(!confirm('¿Quitar a "'+u.name+'" de la lista de esta app?\n\nLos registros que ya tienen su nombre no cambian.'))return;
   const {err,res}=await enviar({accion:'borrarPersona',username:u.username});
   if(err){showToast('No se eliminó: '+err.message,'',true);return;}
   USERS=res.personas;renderUTable();populateRecibido();showToast('Usuario eliminado');
@@ -568,20 +594,19 @@ async function deleteUser(usuario){
 let guardandoUsuario=false;
 async function saveUser(){
   if(guardandoUsuario)return;
-  const original=document.getElementById('edit_uid').value;
-  const username=document.getElementById('a_user').value.trim().toLowerCase().replace(/\s+/g,'');
+  const username=document.getElementById('edit_uid').value,u=LISTA.find(x=>x.username===username)||{};
   const name=document.getElementById('a_name').value.trim();
-  if(!username||!name){showToast('Usuario y nombre son obligatorios','',true);return;}
+  if(!username||!name){showToast('El nombre es obligatorio','',true);return;}
   guardandoUsuario=true;
-  const {err,res}=await enviar({accion:'guardarPersona',original,persona:{username,name,
+  const {err,res}=await enviar({accion:'guardarPersona',original:username,persona:{username,name,
     short:document.getElementById('a_short').value.trim()||name.split(' ')[0],
-    role:document.getElementById('a_role').value,access:document.getElementById('a_access').value,
+    role:document.getElementById('a_role').value,access:u.jefe?u.nivel:document.getElementById('a_access').value,
     emoji:selEmoji,color:selColor}});
   guardandoUsuario=false;
   if(err){showToast('No se guardó: '+err.message,'',true);return;}
   USERS=res.personas;
   identificar(currentUser.access);
-  showToast(original?'✅ Usuario actualizado':'✅ Usuario creado');
+  showToast('✅ Usuario actualizado');
   initUForm(null);switchAtab('tabU');renderUTable();
 }
 
