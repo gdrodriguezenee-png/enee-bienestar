@@ -1,0 +1,1448 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<!-- PORTAL-DBS-GUARD -->
+<meta name="google" content="notranslate">
+<script src="guard.js?v=8"></script>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Financiamiento en Cuotas - DBS / ENEE</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700&family=Barlow:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --azul:#003366; --azul-med:#005599; --azul-claro:#e8f0f8; --acento:#f0a500;
+  --bg:#f0f3f8; --blanco:#fff; --gris1:#dde3ed; --gris2:#8899aa; --texto:#1a2a3a;
+  --raya:#c8d4e4; --rojo:#cc2233; --verde:#1a7a44; --naranja:#c05000;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Barlow',sans-serif;background:var(--bg);color:var(--texto);font-size:14px}
+h1,h2,h3,.cond{font-family:'Barlow Condensed',sans-serif}
+
+/* ---------- HEADER ---------- */
+header{background:var(--azul);color:#fff;padding:11px 20px;display:flex;align-items:center;gap:14px;
+  box-shadow:0 2px 12px rgba(0,30,80,.2)}
+.logo{width:40px;height:40px;border-radius:50%;background:var(--acento);color:var(--azul);
+  font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:17px;
+  display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+header h1{font-size:20px;letter-spacing:.8px;text-transform:uppercase;line-height:1.1}
+header .sub{font-size:11.5px;color:#9fc4e8;letter-spacing:.4px}
+.user-pill{margin-left:auto;display:flex;align-items:center;gap:9px;background:rgba(255,255,255,.12);
+  padding:6px 12px;border-radius:20px}
+.avatar{width:27px;height:27px;border-radius:50%;background:var(--acento);color:var(--azul);
+  font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:13px;
+  display:flex;align-items:center;justify-content:center}
+.user-pill .nm{font-size:13px;font-weight:500}
+.user-pill .rl{font-size:10.5px;color:#9fc4e8;text-transform:uppercase;letter-spacing:.5px}
+.btn-salir{background:rgba(255,255,255,.15);border:0;color:#fff;padding:5px 11px;border-radius:14px;
+  font-size:11.5px;cursor:pointer;font-family:'Barlow Condensed',sans-serif;letter-spacing:.6px}
+.btn-salir:hover{background:var(--rojo)}
+
+/* ---------- TABS ---------- */
+.tabs-bar{background:#fff;border-bottom:1px solid var(--gris1);padding:0 18px;display:flex;gap:3px;overflow-x:auto}
+.tab-btn{background:transparent;border:0;border-bottom:3px solid transparent;padding:11px 17px;
+  font-family:'Barlow Condensed',sans-serif;font-size:15px;letter-spacing:.6px;text-transform:uppercase;
+  color:var(--gris2);cursor:pointer;white-space:nowrap}
+.tab-btn:hover{color:var(--azul);background:var(--azul-claro)}
+.tab-btn.active{color:#fff;border-radius:6px 6px 0 0}
+.tab-btn[data-v="Registro"].active{background:#003366}
+.tab-btn[data-v="Empleado"].active{background:#1a6b3a}
+
+/* ---------- TOOLBAR ---------- */
+.toolbar{padding:13px 18px;display:flex;gap:9px;flex-wrap:wrap;align-items:center}
+.toolbar input[type=text],.toolbar select,.toolbar input[type=month]{
+  padding:8px 11px;border:1px solid var(--gris1);border-radius:7px;font-family:'Barlow',sans-serif;
+  font-size:13.5px;background:#fff}
+.toolbar input[type=text]{min-width:230px;flex:1}
+.btn{padding:8px 15px;border:0;border-radius:7px;cursor:pointer;
+  font-family:'Barlow Condensed',sans-serif;font-size:14px;letter-spacing:.7px;text-transform:uppercase}
+.btn-nuevo{background:var(--acento);color:var(--azul);font-weight:700}
+.btn-nuevo:hover{background:#d99400}
+.btn-sec{background:#fff;color:var(--azul);border:1px solid var(--raya)}
+.btn-sec:hover{background:var(--azul-claro)}
+.btn-ok{background:var(--verde);color:#fff}
+.btn-del{background:var(--rojo);color:#fff}
+.corte-box{display:flex;align-items:center;gap:6px;background:#fff;border:1px solid var(--raya);
+  border-radius:7px;padding:4px 10px}
+.corte-box label{font-family:'Barlow Condensed',sans-serif;font-size:12.5px;letter-spacing:.6px;
+  text-transform:uppercase;color:var(--gris2)}
+.corte-box input{border:0;background:transparent;font-family:'Barlow',sans-serif;font-size:13.5px}
+
+/* ---------- KPIs ---------- */
+.kpis{padding:0 18px 12px;display:grid;grid-template-columns:repeat(auto-fit,minmax(158px,1fr));gap:11px}
+.kpi{background:#fff;border-radius:10px;padding:12px 14px;box-shadow:0 2px 12px rgba(0,30,80,.07);
+  border-left:4px solid var(--azul)}
+.kpi.v{border-left-color:var(--verde)} .kpi.a{border-left-color:var(--acento)}
+.kpi.r{border-left-color:var(--rojo)} .kpi.n{border-left-color:var(--naranja)}
+.kpi .lab{font-family:'Barlow Condensed',sans-serif;font-size:11.5px;letter-spacing:.8px;
+  text-transform:uppercase;color:var(--gris2)}
+.kpi .val{font-family:'Barlow Condensed',sans-serif;font-size:24px;font-weight:700;color:var(--azul);line-height:1.15}
+.kpi .val.sm{font-size:20px}
+
+/* ---------- TABLA ---------- */
+.tabla-wrap{padding:0 18px 26px;overflow-x:auto}
+table{width:100%;border-collapse:collapse;background:#fff;border-radius:10px;overflow:hidden;
+  box-shadow:0 2px 16px rgba(0,30,80,.08)}
+thead tr{background:var(--azul);color:#fff}
+thead th{font-family:'Barlow Condensed',sans-serif;font-weight:600;font-size:12.5px;letter-spacing:.6px;
+  text-transform:uppercase;padding:10px 11px;white-space:nowrap;cursor:pointer;text-align:left}
+thead th:hover{background:var(--azul-med)}
+tbody tr:nth-child(even){background:var(--azul-claro)}
+tbody tr:hover{background:#d0e4f7 !important}
+tbody tr.nueva{background:#fff8e6 !important}
+td{padding:7px 11px;vertical-align:middle;border-right:1px solid var(--raya);font-size:13.5px}
+td:last-child{border-right:0}
+.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.vacio{text-align:center;padding:36px;color:var(--gris2);font-size:15px}
+
+.badge{display:inline-block;padding:2px 9px;border-radius:11px;font-family:'Barlow Condensed',sans-serif;
+  font-size:11.5px;letter-spacing:.5px;text-transform:uppercase;font-weight:600;white-space:nowrap}
+.b-act{background:#dff0e8;color:#1a7a44}
+.b-liq{background:#e0e6ee;color:#5a6a7a}
+.b-sus{background:#fde8d8;color:#c05000}
+.b-mora{background:#fde0e0;color:#b02020}
+
+.prog{width:74px;height:7px;background:var(--gris1);border-radius:4px;overflow:hidden;display:inline-block;
+  vertical-align:middle;margin-right:6px}
+.prog i{display:block;height:100%;background:var(--verde)}
+.prog i.p{background:var(--acento)}
+
+.icon-btn{background:transparent;border:0;cursor:pointer;font-size:14.5px;padding:2px 4px;border-radius:4px;opacity:.75}
+.icon-btn:hover{opacity:1;background:rgba(0,51,102,.09)}
+
+/* ---------- MODAL ---------- */
+.modal{display:none;position:fixed;inset:0;background:rgba(0,20,50,.55);z-index:8000;
+  align-items:flex-start;justify-content:center;padding:26px 14px;overflow-y:auto}
+.modal.on{display:flex}
+.modal-box{background:#fff;border-radius:13px;width:100%;max-width:660px;box-shadow:0 16px 60px rgba(0,0,0,.3)}
+.modal-box.wide{max-width:820px}
+.modal-head{background:var(--azul);color:#fff;padding:13px 20px;border-radius:13px 13px 0 0;
+  display:flex;align-items:center;gap:11px}
+.modal-head h3{font-size:18px;letter-spacing:.7px;text-transform:uppercase}
+.modal-head .x{margin-left:auto;background:transparent;border:0;color:#fff;font-size:22px;cursor:pointer;line-height:1}
+.modal-body{padding:19px 20px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+.f{display:flex;flex-direction:column;gap:4px;margin-bottom:11px}
+.f label{font-family:'Barlow Condensed',sans-serif;font-size:12.5px;letter-spacing:.7px;
+  text-transform:uppercase;color:var(--gris2)}
+.f input,.f select,.f textarea{padding:9px 11px;border:1px solid var(--gris1);border-radius:7px;
+  font-family:'Barlow',sans-serif;font-size:14px;background:#fbfcfe}
+.f input:focus,.f select:focus,.f textarea:focus{outline:0;border-color:var(--azul-med);background:#fff}
+.f textarea{resize:vertical;min-height:56px}
+.modal-foot{padding:13px 20px;border-top:1px solid var(--gris1);display:flex;gap:9px;justify-content:flex-end}
+.calc-box{background:var(--azul-claro);border:1px solid var(--raya);border-radius:9px;padding:11px 14px;
+  margin-bottom:13px;display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:9px}
+.calc-box div span{display:block;font-family:'Barlow Condensed',sans-serif;font-size:11.5px;
+  letter-spacing:.7px;text-transform:uppercase;color:var(--gris2)}
+.calc-box div b{font-family:'Barlow Condensed',sans-serif;font-size:19px;color:var(--azul)}
+
+.plan-tab{width:100%;border-collapse:collapse;font-size:13px;margin-top:4px}
+.plan-tab th{background:var(--azul);color:#fff;padding:7px 9px;font-family:'Barlow Condensed',sans-serif;
+  font-size:12px;letter-spacing:.5px;text-transform:uppercase;text-align:left}
+.plan-tab td{padding:6px 9px;border-bottom:1px solid var(--gris1)}
+.plan-tab tr.pag{background:#f2faf5}
+.plan-tab tr.act{background:#fff8e6;font-weight:600}
+
+/* ---------- MISC ---------- */
+#loading{display:none;position:fixed;inset:0;background:rgba(255,255,255,.7);z-index:9500;
+  align-items:center;justify-content:center}
+#loading.on{display:flex}
+.spin{width:44px;height:44px;border:4px solid var(--gris1);border-top-color:var(--azul);
+  border-radius:50%;animation:sp .8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+#toast{position:fixed;bottom:22px;right:22px;background:var(--azul);color:#fff;padding:12px 19px;
+  border-radius:9px;font-size:14px;box-shadow:0 6px 24px rgba(0,0,0,.28);opacity:0;
+  transform:translateY(14px);transition:.25s;z-index:9600;pointer-events:none;max-width:330px}
+#toast.on{opacity:1;transform:translateY(0)}
+#toast.err{background:var(--rojo)} #toast.ok{background:var(--verde)}
+.info-bar{padding:0 18px 9px;font-size:12.5px;color:var(--gris2);display:flex;gap:15px;flex-wrap:wrap}
+.info-bar b{color:var(--azul)}
+@media print{
+  header,.tabs-bar,.toolbar,.info-bar,.icon-btn,#toast,#cat{display:none !important}
+  body{background:#fff}
+  .tabla-wrap{padding:0}
+}
+@media(max-width:700px){
+  .grid2,.grid3{grid-template-columns:1fr}
+  header h1{font-size:16px}
+  .user-pill .nm,.user-pill .rl{display:none}
+}
+</style>
+<link rel="stylesheet" href="dbs-tema.css?v=2">
+</head>
+<body>
+
+<!-- ============ APP ============ -->
+<div id="app">
+  <header>
+    <div class="logo">ENEE</div>
+    <div>
+      <h1>Financiamiento en Cuotas</h1>
+      <div class="sub">Departamento de Bienestar Social &mdash; Direcci&oacute;n de Desarrollo Humano</div>
+    </div>
+    <div class="user-pill">
+      <div class="avatar" id="u-ini">--</div>
+      <div><div class="nm" id="u-nom">--</div><div class="rl" id="u-rol">--</div></div>
+      <button class="btn-salir" onclick="salir()">Cerrar</button>
+    </div>
+  </header>
+
+  <div class="tabs-bar">
+    <button class="tab-btn active" data-v="Registro"  onclick="setVista('Registro')">&#x1F4CB; Financiamientos</button>
+    <button class="tab-btn"        data-v="Empleado"  onclick="setVista('Empleado')">&#x1F464; Conteo por Empleado</button>
+  </div>
+
+  <div class="toolbar">
+    <input type="text" id="buscar" placeholder="Buscar clave, empleado, factura, proveedor..." oninput="render()">
+    <select id="f-estado" onchange="render()">
+      <option value="">Todos los estados</option>
+      <option value="Activo">Activo</option>
+      <option value="Liquidado">Liquidado</option>
+      <option value="Suspendido">Suspendido</option>
+    </select>
+    <select id="f-anio" onchange="render()"><option value="">Todos los a&ntilde;os</option></select>
+    <div class="corte-box">
+      <label>Mes de corte</label>
+      <input type="month" id="corte" onchange="render()">
+    </div>
+    <button class="btn btn-nuevo" onclick="abrirModal()">+ Nuevo</button>
+    <button class="btn btn-sec" onclick="exportar()">&#x2B07; CSV</button>
+    <button class="btn btn-sec" onclick="window.print()">&#x1F5A8; Imprimir</button>
+    <button class="btn btn-sec" id="btn-usuarios" style="display:none" onclick="abrirUsuarios()">&#x1F465; Usuarios</button>
+    <button class="btn btn-sec" onclick="diagnostico()">&#x1F527; Diagn&oacute;stico</button>
+    <button class="btn btn-sec" onclick="cargarDatos(false)">&#x21BB; Recargar</button>
+  </div>
+
+  <div class="kpis" id="kpis"></div>
+  <div class="info-bar" id="info"></div>
+  <div class="tabla-wrap" id="tabla-wrap"></div>
+</div>
+
+<!-- ============ MODAL REGISTRO ============ -->
+<div class="modal" id="modal-doc">
+  <div class="modal-box">
+    <div class="modal-head"><h3 id="md-titulo">Nuevo Financiamiento</h3>
+      <button class="x" onclick="cerrar('modal-doc')">&times;</button></div>
+    <div class="modal-body">
+      <div class="grid3">
+        <div class="f"><label>No. Registro</label><input type="text" id="m-no"></div>
+        <div class="f"><label>Clave del empleado</label>
+          <input type="text" id="m-clave" list="dl-clave" autocomplete="off" oninput="onClaveInput()" onchange="if(!editando && this.value.trim() && !EMP_MAPA[this.value.trim().toLowerCase()]) traerEmpleados(3000)" placeholder="Escriba la clave...">
+          <datalist id="dl-clave"></datalist><small id="n-clave" style="color:#c05000"></small></div>
+        <div class="f"><label>Estado</label>
+          <select id="m-estado" onchange="cambioEstado()">
+            <option value="Activo">Activo</option>
+            <option value="Suspendido">Suspendido</option>
+            <option value="Liquidado">Liquidado</option>
+          </select></div>
+      </div>
+      <div class="grid2">
+        <div class="f"><label>Nombre del empleado</label>
+          <input type="text" id="m-nombre" list="dl-nombre" autocomplete="off" oninput="onNombreInput()" placeholder="O escriba el nombre...">
+          <datalist id="dl-nombre"></datalist></div>
+        <div class="f"><label>Centro de trabajo</label><input type="text" id="m-centro"></div>
+      </div>
+      <div class="grid3">
+        <div class="f"><label>No. de factura</label><input type="text" id="m-factura"></div>
+        <div class="f"><label>Proveedor</label><input type="text" id="m-proveedor"></div>
+        <div class="f"><label>Fecha de factura</label><input type="date" id="m-fecha" onchange="sugerirInicio()"><small id="n-fecha" style="color:#c05000"></small></div>
+      </div>
+      <div class="grid3">
+        <div class="f"><label>Monto total (L)</label>
+          <input type="number" id="m-monto" step="0.01" min="0" oninput="previewCalc()"></div>
+        <div class="f"><label>No. de cuotas</label>
+          <select id="m-cuotas" onchange="previewCalc()"></select></div>
+        <div class="f"><label>Inicio de descuento</label>
+          <input type="month" id="m-inicio" onchange="previewCalc()"></div>
+      </div>
+      <div class="f" id="caja-pausa" style="display:none"><label id="l-pausa" for="m-pausa"></label>
+        <input type="month" id="m-pausa" onchange="previewCalc()"><small id="n-pausa" style="color:var(--gris2)"></small></div>
+      <div class="calc-box" id="calc-box"></div>
+      <div class="f"><label>Abono extraordinario (L) &mdash; opcional</label>
+        <input type="number" id="m-abono" step="0.01" min="0" value="0" oninput="previewCalc()"></div>
+      <div class="f"><label>Observaciones</label><textarea id="m-obs"></textarea></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-sec" onclick="cerrar('modal-doc')">Cancelar</button>
+      <button class="btn btn-ok" id="btn-guardar" onclick="guardar()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ MODAL PLAN ============ -->
+<div class="modal" id="modal-plan">
+  <div class="modal-box wide">
+    <div class="modal-head"><h3>Plan de Cuotas</h3>
+      <button class="x" onclick="cerrar('modal-plan')">&times;</button></div>
+    <div class="modal-body" id="plan-body"></div>
+    <div class="modal-foot">
+      <button class="btn btn-sec" onclick="cerrar('modal-plan')">Cancelar</button>
+      <button class="btn btn-ok" onclick="guardarPlan()">Guardar cuotas</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ MODAL USUARIOS ============ -->
+<div class="modal" id="modal-usu">
+  <div class="modal-box wide">
+    <div class="modal-head"><h3>Gesti&oacute;n de Usuarios</h3>
+      <button class="x" onclick="cerrar('modal-usu')">&times;</button></div>
+    <div class="modal-body">
+      <div style="background:var(--azul-claro);border:1px solid var(--raya);border-radius:9px;padding:13px 15px;margin-bottom:15px;font-size:13.5px;line-height:1.5">
+        <div class="cond" style="font-size:15px;letter-spacing:.6px;text-transform:uppercase;color:var(--azul);margin-bottom:4px">Personas del Portal</div>
+        Aqu&iacute; sale quien tiene permiso de Financiamiento en el Portal. Para agregar o quitar a alguien, o cambiarle la contrase&ntilde;a, h&aacute;galo en el Portal.
+      </div>
+      <div id="usu-lista"></div>
+    </div>
+    <div class="modal-foot"><button class="btn btn-sec" onclick="cerrar('modal-usu')">Cerrar</button></div>
+  </div>
+</div>
+
+<div id="loading"><div class="spin"></div></div>
+<div id="toast"></div>
+
+<script>
+/* ==================================================================
+   CONFIGURACION
+================================================================== */
+var API = 'https://script.google.com/macros/s/AKfycbyKMLdJuEdWqwgpJc_4GTe-62uHh0F4EafmL5Os5qLH51_jhbj3lrpa8Q5ovO69bBewKw/exec';
+var EMPLEADOS = [];
+var EMP_MAPA  = {};
+var MAX_CUOTAS = 120;
+
+var usuarioActual = null;      // {id, nombre, rol}: lo dice el servidor segun la sesion del Portal
+var DATOS = [];
+var vistaActual = 'Registro';
+var ordenCol = null, ordenAsc = true;
+var cargado = false, leyendo = false, falloCarga = '', guardando = false;
+
+var MESES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+
+/* ==================================================================
+   UTILIDADES
+================================================================== */
+function $(id){ return document.getElementById(id); }
+/* Entiende 1234.5, 1,234.50 y L. 1,234.50 */
+function num(v){ var n = parseFloat(String(v==null?'':v).replace(/^\s*L\.?/i,'').replace(/[,\s]/g,'')); return isNaN(n)?0:n; }
+function red(n){ return Math.round(n*100)/100; }
+function L(n){ return 'L ' + (num(n)).toLocaleString('es-HN',{minimumFractionDigits:2,maximumFractionDigits:2}); }
+function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
+function norm(s){ return String(s==null?'':s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim(); }
+function esIso(v){ return /^\d{4}-\d{2}-\d{2}$/.test(v||''); }
+function fechaTxt(v){ return esIso(v) ? v.split('-').reverse().join('/') : String(v||''); }
+function ymIdx(ym){ var m=String(ym||'').match(/^(\d{4})-(\d{2})$/); return m? (parseInt(m[1],10)*12+parseInt(m[2],10)-1) : null; }
+function idxYm(i){ var y=Math.floor(i/12), m=i%12+1; return y+'-'+String(m).padStart(2,'0'); }
+function ymLabel(ym){ var i=ymIdx(ym); if(i===null) return '-'; return MESES[i%12].substring(0,3)+' '+Math.floor(i/12); }
+function hoyYm(){ var d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'); }
+function corteYm(){ return $('corte').value || hoyYm(); }
+function copiaDe(d){ var c={}; for(var x in d) if(x!=='_c') c[x]=d[x]; return c; }
+
+function toast(msg,tipo){
+  var t=$('toast');
+  t.textContent=msg; t.className='on'+(tipo?' '+tipo:'');
+  clearTimeout(t._t); t._t=setTimeout(function(){t.className='';},tipo==='err'?6000:3200);
+}
+function cargando(on){ $('loading').className = on?'on':''; }
+function cerrar(id){ $(id).className='modal'; }
+function hayVentana(){ return !!document.querySelector('.modal.on'); }
+
+/* ==================================================================
+   SERVIDOR
+   Todo va con la sesion del Portal. Nunca falla: responde siempre
+   {ok, ...}; si no se pudo, trae error (texto) y codigo.
+================================================================== */
+async function pedir(accion, datos){
+  var token = function(){ return localStorage.getItem(Portal.CONFIG.claveToken)||''; };
+  var enviado = token(), corte = new AbortController(), t = setTimeout(function(){ corte.abort(); }, 45000), r = null;
+  try{
+    var resp = await fetch(API, {method:'POST', credentials:'omit', signal:corte.signal,
+      body:new URLSearchParams({data:JSON.stringify(Object.assign({}, datos, {accion:accion, token:enviado}))})});
+    r = await resp.json();
+  }catch(e){}
+  clearTimeout(t);
+  if(!r) return {ok:false, codigo:'red', error:'Sin conexi\u00f3n con el servidor. Revise su internet.'};
+  if(r.codigo==='sesion' && enviado===token()) Portal.salir('expirada');
+  if(!r.ok && !r.error) r.error = 'El servidor lo rechaz\u00f3.';
+  return r;
+}
+/* De una en una: una lectura nunca trae datos anteriores a algo que ya se guardo. */
+var turno = Promise.resolve();
+function api(accion, datos){ var p = turno.then(function(){ return pedir(accion, datos); }); turno = p; return p; }
+
+/* ==================================================================
+   MOTOR DE CALCULO  -- las cuotas bajan solas segun el mes
+
+   - Automatico: cada mes, desde el de inicio, cuenta como una cuota.
+   - Marcadas a mano: solo cuentan las marcadas (0 = ninguna).
+   - Suspendido: los meses en pausa no cuentan y las cuotas que faltan
+     se corren hasta que se reanude.
+   - El abono baja el saldo completo. Cubre las ultimas cuotas, asi que
+     el descuento mensual sigue igual y se termina antes.
+================================================================== */
+function marcasDe(d){
+  if(!d.pagos) return null;
+  return String(d.pagos).split(',').map(Number).filter(function(x){ return x>0 && x<=d.cuotas; });
+}
+function pausasDe(d){
+  return String(d.pausas||'').split(',').filter(Boolean).map(function(x){ var p=x.split('/'); return {desde:p[0], hasta:p[1]||''}; });
+}
+/* Mes de cada cuota (posicion 1 a n). null = sin mes, porque esta suspendido. */
+function mesesDe(d){
+  var out=[null], m=ymIdx(d.mesInicio), ps=pausasDe(d);
+  for(var k=1;k<=d.cuotas;k++){
+    for(var i=0;i<ps.length && m!==null;i++){
+      if(m > ymIdx(ps[i].desde)){
+        if(!ps[i].hasta) m = null;
+        else if(m < ymIdx(ps[i].hasta)) m = ymIdx(ps[i].hasta);
+      }
+    }
+    out.push(m);
+    if(m!==null) m++;
+  }
+  return out;
+}
+function calc(d, corte){
+  var n     = d.cuotas;
+  var base  = n>0 ? red(d.monto/n) : 0;                    // cuota mensual
+  var ultima= red(d.monto - base*(n-1));                   // ajuste de redondeo
+  var cor   = ymIdx(corte), mes = mesesDe(d), marcas = marcasDe(d);
+  var liquidado = d.estado==='Liquidado';
+  var setPag = {}, cubre = {}, porAbono = {}, k;
+  function monto(k){ return k===n ? ultima : base; }
+
+  for(k=1;k<=n;k++){
+    if(liquidado || (marcas ? marcas.indexOf(k)!==-1 : (mes[k]!==null && cor!==null && mes[k]<=cor))) setPag[k] = 1;
+  }
+  // el abono, de la ultima cuota hacia atras
+  var resto = liquidado ? 0 : num(d.abono);
+  for(k=n;k>=1 && resto>0.004;k--){
+    if(marcas && setPag[k]) continue;
+    cubre[k] = red(Math.min(resto, monto(k)));
+    resto = red(resto - cubre[k]);
+    if(cubre[k] >= monto(k)-0.004){ porAbono[k] = 1; setPag[k] = 1; }
+  }
+
+  var pagadas = 0, saldo = d.monto - (liquidado ? 0 : num(d.abono)), fin = '';
+  for(k=1;k<=n;k++){
+    if(setPag[k]){ pagadas++; if(!porAbono[k]) saldo -= monto(k) - (cubre[k]||0); }
+    if(!porAbono[k]) fin = mes[k]===null ? '' : idxYm(mes[k]);
+  }
+  saldo = Math.max(0, red(saldo));
+  var pend = n - pagadas;
+  if(pend===0) saldo = 0;
+
+  // lo que corresponde descontar en el mes de corte
+  var cuotaMes = 0, nroCuotaMes = 0;
+  if(d.estado==='Activo' && cor!==null) for(k=1;k<=n;k++){
+    if(mes[k]!==cor || porAbono[k] || (marcas && setPag[k])) continue;
+    nroCuotaMes = k; cuotaMes = red(monto(k) - (cubre[k]||0));
+  }
+  return {base:base, ultima:ultima, pagadas:pagadas, pend:pend, abonado:red(d.monto-saldo),
+          saldo:saldo, fin:fin, cuotaMes:cuotaMes, nroCuotaMes:nroCuotaMes,
+          estadoCalc:(d.estado==='Activo' && pend===0) ? 'Liquidado' : d.estado,
+          esManual:!!marcas && !liquidado, setPag:setPag, cubre:cubre, porAbono:porAbono, mes:mes};
+}
+
+/* ==================================================================
+   CARGA DE DATOS
+================================================================== */
+function mostrarUsuario(){
+  var u = usuarioActual || Portal.identidad() || {};
+  $('u-nom').textContent = u.nombre || u.id || '';
+  $('u-rol').textContent = usuarioActual ? usuarioActual.rol : '';
+  $('u-ini').textContent = String(u.nombre || u.id || '--').substring(0,2).toUpperCase();
+  $('btn-usuarios').style.display = esAdmin() ? 'inline-block' : 'none';
+}
+function esAdmin(){ return !!usuarioActual && usuarioActual.rol==='admin'; }
+
+async function cargarDatos(silencioso){
+  if(leyendo) return;
+  leyendo = true;
+  if(!silencioso) cargando(true);
+  if(!cargado) render();
+  var r = await api('todo', {entra:!cargado || !silencioso || !EMPLEADOS.length || Date.now()-empHora>600000});
+  leyendo = false;
+  if(!silencioso) cargando(false);
+  if(!r.ok){
+    falloCarga = r.error;
+    if(!silencioso && cargado) toast('No se pudo actualizar: '+r.error,'err');
+    render();
+    return;
+  }
+  usuarioActual = r.yo;
+  DATOS = r.datos;
+  if(r.empleados) ponerEmpleados(r.empleados);
+  cargado = true; falloCarga = '';
+  mostrarUsuario();
+  poblarAnios();
+  render();
+  if(!silencioso) toast('Datos actualizados ('+DATOS.length+' registros)','ok');
+}
+/* Deja en pantalla lo que respondio el servidor, sin esperar otra lectura. */
+function ponerRegistro(r){
+  var i = DATOS.findIndex(function(x){ return x.id===r.id; });
+  if(i===-1) DATOS.push(r); else DATOS[i] = r;
+  poblarAnios(); render();
+}
+function porId(id){
+  for(var i=0;i<DATOS.length;i++) if(DATOS[i].id===String(id)) return DATOS[i];
+  return null;
+}
+/* Otra persona lo cambio o lo elimino mientras estaba abierto aqui. */
+function siCambio(r, ventana, reabrir){
+  if(r.codigo==='borrado'){ cerrar(ventana); toast(r.error,'err'); cargarDatos(true); return true; }
+  if(r.codigo!=='cambio' || !r.actual) return false;
+  ponerRegistro(r.actual);
+  if(confirm(r.error+'.\n\nNo se guard\u00f3 nada. \u00bfVer los datos nuevos?\n(Cancelar deja abierta la ventana con lo que usted escribi\u00f3.)')) reabrir(r.actual.id);
+  return true;
+}
+
+/* ==================================================================
+   CATALOGO DE EMPLEADOS  (pestana EMPLEADOS)
+================================================================== */
+var empHora = 0;          // cuando se trajo la lista por ultima vez
+var pidiendoEmp = false;
+var empPuesto = null;     // empleado que lleno solo el nombre y el centro
+
+function ponerEmpleados(lista){
+  EMPLEADOS = lista; EMP_MAPA = {}; empHora = Date.now();
+  for(var i=0;i<lista.length;i++) if(lista[i].clave) EMP_MAPA[lista[i].clave.toLowerCase()] = lista[i];
+}
+/* Trae la lista otra vez si esta vacia o es vieja: asi sale quien se acaba de agregar en la hoja. */
+async function traerEmpleados(edad){
+  if(pidiendoEmp || (EMPLEADOS.length && Date.now()-empHora < edad)) return;
+  pidiendoEmp = true; avisoClave();
+  var r = await api('todo', {entra:true});
+  pidiendoEmp = false;
+  if(r.ok && r.empleados){
+    ponerEmpleados(r.empleados); render();
+    if($('modal-doc').className==='modal on' && !editando && $('m-clave').value.trim() && !$('m-nombre').value.trim()) onClaveInput();
+  }
+  avisoClave();
+}
+function avisoClave(){
+  var v = $('m-clave').value.trim();
+  $('n-clave').textContent = !v || editando || EMP_MAPA[v.toLowerCase()] ? '' : pidiendoEmp ? 'Buscando en la lista...'
+    : !EMPLEADOS.length ? 'La lista de empleados est\u00e1 vac\u00eda.' : 'Esta clave no est\u00e1 en la lista de empleados.';
+}
+/* Empleados que coinciden con lo buscado y no salen en la tabla. */
+function pintarCatalogo(lista){
+  var q = norm($('buscar').value), ya = {}, tiene = {}, h = '', sale = [];
+  if(q.length < 2) return;
+  lista.forEach(function(d){ ya[(d.clave||d.nombre).toLowerCase()] = 1; });
+  DATOS.forEach(function(d){ var k = (d.clave||d.nombre).toLowerCase(); tiene[k] = (tiene[k]||0)+1; });
+  EMPLEADOS.forEach(function(e, i){
+    var k = (e.clave||e.nombre).toLowerCase(), c = norm(e.clave);
+    if(ya[k] || norm(e.clave+' '+e.nombre).indexOf(q)===-1) return;
+    sale.push({e:e, i:i, k:k, orden: c===q ? 0 : c.indexOf(q)===0 ? 1 : 2});      // primero la clave exacta
+  });
+  var n = sale.length;
+  sale.sort(function(a,b){ return a.orden-b.orden || a.i-b.i; }).slice(0,15).forEach(function(x){
+    h += '<tr><td>'+esc(x.e.clave)+'</td><td>'+esc(x.e.nombre)+'</td><td>'+esc(x.e.centro)+'</td><td>'+
+      (tiene[x.k] ? tiene[x.k]+' (oculto por los filtros)' : 'Ninguno')+'</td>'+
+      '<td><button class="btn btn-sec" onclick="nuevoPara('+x.i+')">+ Nuevo</button></td></tr>';
+  });
+  if(h) $('tabla-wrap').insertAdjacentHTML('beforeend','<div id="cat"><div class="cond" style="margin:18px 0 8px;font-size:16px;letter-spacing:.6px;text-transform:uppercase;color:var(--azul)">Lista de empleados'+
+    (n>15 ? ' &mdash; primeros 15 de '+n : '')+'</div><table><thead><tr><th>Clave</th><th>Empleado</th><th>Centro de trabajo</th><th>Financiamientos</th><th></th></tr></thead><tbody>'+h+'</tbody></table></div>');
+}
+function nuevoPara(i){
+  var e = EMPLEADOS[i];
+  abrirModal();
+  aplicarEmpleado(e); avisoClave();
+}
+
+/* Busca coincidencias por clave o por nombre */
+function buscarEmpleados(q, porNombre){
+  q = norm(q);
+  if(q.length < 2) return [];
+  var out = [];
+  for(var i=0;i<EMPLEADOS.length;i++){
+    var e = EMPLEADOS[i], p = norm(porNombre ? e.nombre : e.clave).indexOf(q);
+    if(p !== -1) out.push({e:e, p:p===0 ? 0 : 1, i:i});      // primero los que empiezan igual
+  }
+  return out.sort(function(a,b){ return a.p-b.p || a.i-b.i; }).slice(0,30).map(function(x){ return x.e; });
+}
+function pintarSugerencias(idLista, lista, porNombre){
+  var dl = document.getElementById(idLista);
+  if(!dl) return;
+  var h = '';
+  for(var i=0;i<lista.length;i++){
+    var e = lista[i];
+    var val = porNombre ? e.nombre : e.clave;
+    var etq = porNombre ? (e.clave+(e.centro?' - '+e.centro:'')) : e.nombre;
+    h += '<option value="'+esc(val)+'">'+esc(etq)+'</option>';
+  }
+  dl.innerHTML = h;
+}
+function aplicarEmpleado(e){
+  if(!e) return;
+  if(e.clave)  document.getElementById('m-clave').value  = e.clave;
+  if(e.nombre) document.getElementById('m-nombre').value = e.nombre;
+  document.getElementById('m-centro').value = e.centro || '';
+  empPuesto = e;
+}
+function onClaveInput(){
+  var v = document.getElementById('m-clave').value;
+  pintarSugerencias('dl-clave', buscarEmpleados(v,false), false);
+  var e = EMP_MAPA[String(v).toLowerCase().trim()];
+  if(e) aplicarEmpleado(e);
+  else if(empPuesto){       // la clave ya no es la de esa persona: no dejar puesto su nombre
+    if($('m-nombre').value===empPuesto.nombre) $('m-nombre').value = '';
+    if($('m-centro').value===(empPuesto.centro||'')) $('m-centro').value = '';
+    empPuesto = null;
+  }
+  avisoClave();
+}
+function onNombreInput(){
+  var v = document.getElementById('m-nombre').value;
+  var lista = buscarEmpleados(v,true);
+  pintarSugerencias('dl-nombre', lista, true);
+  for(var i=0;i<lista.length;i++){
+    if(lista[i].nombre.toLowerCase() === String(v).toLowerCase().trim()){
+      aplicarEmpleado(lista[i]); avisoClave(); break;
+    }
+  }
+}
+
+/* ==================================================================
+   FILTROS
+================================================================== */
+function poblarAnios(){
+  var sel = document.getElementById('f-anio');
+  var prev = sel.value, set = {}, a = String(new Date().getFullYear());
+  for(var i=0;i<DATOS.length;i++){
+    var y = DATOS[i].anio || (DATOS[i].mesInicio? DATOS[i].mesInicio.substring(0,4) : a);
+    if(y) set[y]=1;
+  }
+  var arr = Object.keys(set).sort().reverse();
+  sel.innerHTML = '<option value="">Todos los a&ntilde;os</option>';
+  for(var j=0;j<arr.length;j++) sel.innerHTML += '<option value="'+arr[j]+'">'+arr[j]+'</option>';
+  sel.value = prev;
+}
+function filtrar(){
+  var q      = norm(document.getElementById('buscar').value);
+  var est    = document.getElementById('f-estado').value;
+  var anioF  = document.getElementById('f-anio').value;
+  var anioAct= String(new Date().getFullYear());
+  var corte  = corteYm();
+  var out    = [];
+  for(var i=0;i<DATOS.length;i++){
+    var d = DATOS[i];
+    var c = calc(d, corte);
+    var txt = norm(d.no+' '+d.clave+' '+d.nombre+' '+d.centro+' '+d.factura+' '+d.proveedor+' '+d.obs);
+    var dAnio = d.anio || (d.mesInicio? d.mesInicio.substring(0,4) : anioAct);
+    if( (!q || txt.indexOf(q)!==-1) &&
+        (!est || c.estadoCalc===est) &&
+        (!anioF || dAnio===anioF) ){
+      d._c = c; out.push(d);
+    }
+  }
+  if(ordenCol){
+    out.sort(function(a,b){
+      var x = a[ordenCol]!==undefined ? a[ordenCol] : a._c[ordenCol];
+      var y = b[ordenCol]!==undefined ? b[ordenCol] : b._c[ordenCol];
+      if(typeof x==='number' && typeof y==='number') return ordenAsc? x-y : y-x;
+      x=String(x).toLowerCase(); y=String(y).toLowerCase();
+      if(/^\d+$/.test(x) && /^\d+$/.test(y)) return ordenAsc? x-y : y-x;   // No. 2 antes que No. 10
+      return ordenAsc ? (x<y?-1:x>y?1:0) : (x>y?-1:x<y?1:0);
+    });
+  }
+  return out;
+}
+function ordenar(col){
+  if(ordenCol===col) ordenAsc = !ordenAsc; else { ordenCol=col; ordenAsc=true; }
+  render();
+}
+
+/* ==================================================================
+   VISTAS
+================================================================== */
+function setVista(v){
+  vistaActual = v;
+  var b = document.querySelectorAll('.tab-btn');
+  for(var i=0;i<b.length;i++) b[i].className = 'tab-btn'+(b[i].getAttribute('data-v')===v?' active':'');
+  render();
+}
+
+function render(){
+  if(!cargado){
+    $('kpis').innerHTML = ''; $('info').innerHTML = '';
+    $('tabla-wrap').innerHTML = '<table><tbody><tr><td class="vacio">'+(falloCarga
+      ? 'No se pudieron cargar los datos: '+esc(falloCarga)+'<br><br><button class="btn btn-sec" onclick="cargarDatos(false)">Reintentar</button>'
+      : 'Cargando datos...')+'</td></tr></tbody></table>';
+    return;
+  }
+  var lista = filtrar();
+  var corte = corteYm();
+  pintarKpis(lista, corte);
+  document.getElementById('info').innerHTML =
+    'Mes de corte: <b>'+ymLabel(corte)+'</b> &nbsp;&bull;&nbsp; Registros mostrados: <b>'+lista.length+
+    '</b> de <b>'+DATOS.length+'</b> &nbsp;&bull;&nbsp; Usuario: <b>'+esc(usuarioActual?usuarioActual.nombre:'')+'</b>'+
+    ' &nbsp;&bull;&nbsp; <span id="info-emp">'+(EMPLEADOS.length? 'Cat&aacute;logo: <b>'+EMPLEADOS.length+'</b> empleados':'<span style="color:#c05000">Cat&aacute;logo de empleados vac&iacute;o</span>')+'</span>'+
+    (falloCarga ? ' &nbsp;&bull;&nbsp; <span style="color:#cc2233">Sin actualizar: '+esc(falloCarga)+'</span>' : '');
+
+  if(vistaActual==='Empleado') pintarEmpleado(lista, corte);
+  else                         pintarRegistro(lista, corte);
+  pintarCatalogo(lista);
+}
+
+function pintarKpis(lista, corte){
+  var act=0, liq=0, emp={}, total=0, saldo=0, mes=0, cuotasMes=0;
+  for(var i=0;i<lista.length;i++){
+    var d=lista[i], c=d._c;
+    total += d.monto; saldo += c.saldo;
+    if(c.estadoCalc==='Activo'){ act++; emp[d.clave||d.nombre]=1; }
+    if(c.estadoCalc==='Liquidado') liq++;
+    if(c.cuotaMes>0){ mes += c.cuotaMes; cuotasMes++; }
+  }
+  document.getElementById('kpis').innerHTML =
+    kpi('Financiamientos activos', act, '') +
+    kpi('Empleados con saldo', Object.keys(emp).length, 'v') +
+    kpi('Monto total financiado', L(total), 'a', true) +
+    kpi('Saldo pendiente', L(saldo), 'r', true) +
+    kpi('Descuento de '+ymLabel(corte), L(mes), 'n', true) +
+    kpi('Cuotas a descontar', cuotasMes, '');
+}
+function kpi(lab,val,cls,sm){
+  return '<div class="kpi'+(cls?' '+cls:'')+'"><div class="lab">'+lab+'</div>'+
+         '<div class="val'+(sm?' sm':'')+'">'+val+'</div></div>';
+}
+
+/* ---------- VISTA 1: detalle de financiamientos ---------- */
+function pintarRegistro(lista, corte){
+  var h = '<table><thead><tr>'+
+    th('No.','no')+th('Clave','clave')+th('Empleado','nombre')+th('Factura','factura')+
+    th('Proveedor','proveedor')+th('Monto','monto')+th('Cuotas','cuotas')+
+    th('Cuota mensual','base')+th('Inicio','mesInicio')+th('Fin','fin')+
+    th('Avance','pagadas')+th('Pend.','pend')+th('Saldo','saldo')+th('Estado','estadoCalc')+
+    '<th>Acciones</th></tr></thead><tbody>';
+  if(!lista.length){
+    h += '<tr><td colspan="15" class="vacio">No hay financiamientos que coincidan con los filtros.</td></tr>';
+  }
+  for(var i=0;i<lista.length;i++){
+    var d=lista[i], c=d._c;
+    var id = esc(d.id.replace(/[^\w-]/g,''));
+    var pct = d.cuotas? Math.round(c.pagadas/d.cuotas*100) : 0;
+    h += '<tr>'+
+      '<td>'+esc(d.no)+'</td>'+
+      '<td>'+esc(d.clave)+'</td>'+
+      '<td>'+esc(d.nombre)+'</td>'+
+      '<td>'+esc(d.factura)+'</td>'+
+      '<td>'+esc(d.proveedor)+'</td>'+
+      '<td class="num">'+L(d.monto)+'</td>'+
+      '<td class="num">'+d.cuotas+'</td>'+
+      '<td class="num">'+L(c.base)+'</td>'+
+      '<td>'+ymLabel(d.mesInicio)+'</td>'+
+      '<td>'+ymLabel(c.fin)+'</td>'+
+      '<td class="num"><span class="prog"><i class="'+(c.pend?'p':'')+'" style="width:'+pct+'%"></i></span>'+
+        c.pagadas+'/'+d.cuotas+
+        (c.esManual?' <span title="Cuotas marcadas manualmente" style="color:#c05000;font-weight:700">M</span>':'')+'</td>'+
+      '<td class="num"><b>'+c.pend+'</b></td>'+
+      '<td class="num">'+L(c.saldo)+'</td>'+
+      '<td>'+badge(c.estadoCalc)+'</td>'+
+      '<td style="white-space:nowrap">'+
+        '<button class="icon-btn" title="Ver plan de cuotas" onclick="verPlan(\''+id+'\')">&#x1F4C5;</button>'+
+        '<button class="icon-btn" title="Editar" onclick="abrirModal(\''+id+'\')">&#x270F;</button>'+
+        (esAdmin()
+          ? '<button class="icon-btn" title="Eliminar" onclick="eliminar(\''+id+'\')">&#x1F5D1;</button>' : '')+
+      '</td></tr>';
+  }
+  document.getElementById('tabla-wrap').innerHTML = h+'</tbody></table>';
+}
+function th(lab,col){ return '<th onclick="ordenar(\''+col+'\')">'+lab+'</th>'; }
+function badge(e){
+  var m = {'Activo':'b-act','Liquidado':'b-liq','Suspendido':'b-sus'};
+  return '<span class="badge '+(m[e]||'b-liq')+'">'+esc(e)+'</span>';
+}
+
+/* ---------- VISTA 2: conteo por empleado ---------- */
+function pintarEmpleado(lista, corte){
+  var mapa = {};
+  for(var i=0;i<lista.length;i++){
+    var d=lista[i], c=d._c;
+    var k = d.clave || d.nombre || '(sin clave)';
+    if(!mapa[k]) mapa[k] = {clave:d.clave, nombre:d.nombre, centro:d.centro,
+                            n:0, activos:0, total:0, abonado:0, saldo:0, cuotaMes:0,
+                            cuotasPend:0, ultFin:''};
+    var e = mapa[k];
+    e.n++; e.total += d.monto; e.abonado += c.abonado; e.saldo += c.saldo;
+    e.cuotaMes += c.cuotaMes; e.cuotasPend += c.pend;
+    if(c.estadoCalc==='Activo') e.activos++;
+    if(!e.nombre && d.nombre) e.nombre = d.nombre;
+    if(!e.centro && d.centro) e.centro = d.centro;
+    if(c.fin > e.ultFin) e.ultFin = c.fin;
+  }
+  var arr = [];
+  for(var k2 in mapa) arr.push(mapa[k2]);
+  arr.sort(function(a,b){ return b.saldo - a.saldo; });
+
+  var h = '<table><thead><tr>'+
+    '<th>Clave</th><th>Empleado</th><th>Centro de trabajo</th>'+
+    '<th>Financiam.</th><th>Activos</th><th>Total financiado</th><th>Abonado</th>'+
+    '<th>Saldo pendiente</th><th>Cuotas pend.</th><th>Descuento '+ymLabel(corte)+'</th><th>Ultimo mes</th>'+
+    '</tr></thead><tbody>';
+  if(!arr.length) h += '<tr><td colspan="11" class="vacio">Sin datos.</td></tr>';
+  for(var j=0;j<arr.length;j++){
+    var e = arr[j];
+    h += '<tr>'+
+      '<td>'+esc(e.clave)+'</td>'+
+      '<td>'+esc(e.nombre)+'</td>'+
+      '<td>'+esc(e.centro)+'</td>'+
+      '<td class="num"><b>'+e.n+'</b></td>'+
+      '<td class="num">'+e.activos+'</td>'+
+      '<td class="num">'+L(e.total)+'</td>'+
+      '<td class="num">'+L(e.abonado)+'</td>'+
+      '<td class="num"><b>'+L(e.saldo)+'</b></td>'+
+      '<td class="num">'+e.cuotasPend+'</td>'+
+      '<td class="num">'+(e.cuotaMes>0? L(e.cuotaMes) : '-')+'</td>'+
+      '<td>'+ymLabel(e.ultFin)+'</td>'+
+    '</tr>';
+  }
+  document.getElementById('tabla-wrap').innerHTML = h+'</tbody></table>';
+}
+
+/* ==================================================================
+   PLAN DE CUOTAS (detalle mes a mes)
+================================================================== */
+var planBase = null;     // el financiamiento tal como estaba al abrir la ventana
+var planEdit = null;     // cuotas marcadas a mano; null = automatico por mes
+var planTocado = false;
+
+function verPlan(id){
+  var d = porId(id);
+  if(!d) return;
+  planBase = copiaDe(d);
+  planEdit = marcasDe(d);
+  planTocado = false;
+  pintarPlan();
+  $('modal-plan').className = 'modal on';
+}
+/* El financiamiento como quedaria si se guarda ahora. */
+function planCopia(){
+  var c = copiaDe(planBase);
+  if(!planTocado) return c;
+  c.pagos = planEdit===null ? '' : (planEdit.join(',') || '0');
+  if(c.estado==='Liquidado') c.estado = 'Activo';
+  if(planEdit!==null && c.estado==='Activo' && calc(c, corteYm()).pend===0) c.estado = 'Liquidado';
+  return c;
+}
+function togglePlan(k){
+  if(planEdit===null){            // pasa a mano desde lo que se ve en pantalla
+    var c = calc(planCopia(), corteYm());
+    planEdit = [];
+    for(var j=1;j<=planBase.cuotas;j++) if(c.setPag[j] && !c.porAbono[j]) planEdit.push(j);
+  }
+  var i = planEdit.indexOf(k);
+  if(i===-1) planEdit.push(k); else planEdit.splice(i,1);
+  planEdit.sort(function(a,b){return a-b;});
+  planTocado = true;
+  pintarPlan();
+}
+function planTodas(){
+  planEdit = [];
+  for(var k=1;k<=planBase.cuotas;k++) planEdit.push(k);
+  planTocado = true; pintarPlan();
+}
+function planNinguna(){ planEdit = []; planTocado = true; pintarPlan(); }
+function planAuto(){ planEdit = null; planTocado = true; pintarPlan(); }
+
+function pintarPlan(){
+  var d = planCopia(), corte = corteYm(), c = calc(d, corte), cor = ymIdx(corte);
+
+  var h = '<div class="calc-box">'+
+    '<div><span>Empleado</span><b style="font-size:15px">'+esc(d.nombre||d.clave)+'</b></div>'+
+    '<div><span>Monto total</span><b>'+L(d.monto)+'</b></div>'+
+    '<div><span>Cuota mensual</span><b>'+L(c.base)+'</b></div>'+
+    '<div><span>Pagadas</span><b>'+c.pagadas+' / '+d.cuotas+'</b></div>'+
+    (d.abono>0? '<div><span>Abono</span><b>'+L(d.abono)+'</b></div>' : '')+
+    '<div><span>Saldo</span><b>'+L(c.saldo)+'</b></div>'+
+    '</div>';
+  h += '<div style="font-size:13px;color:#8899aa;margin-bottom:10px">Factura '+esc(d.factura)+
+       ' &mdash; '+esc(d.proveedor)+' &mdash; Corte: '+ymLabel(corte)+' &mdash; <b id="plan-modo">'+
+       (d.estado==='Liquidado' && planEdit===null ? 'Liquidado' : planEdit===null ? 'Autom&aacute;tico seg&uacute;n el mes' : 'Marcadas a mano')+'</b></div>';
+  h += '<div style="display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin-bottom:10px">'+
+       '<span style="font-family:\'Barlow Condensed\',sans-serif;font-size:12.5px;letter-spacing:.6px;'+
+       'text-transform:uppercase;color:#8899aa">Marcar cuotas:</span>'+
+       '<button class="btn btn-sec" onclick="planTodas()">Todas pagadas</button>'+
+       '<button class="btn btn-sec" onclick="planNinguna()">Ninguna</button>'+
+       '<button class="btn btn-sec" onclick="planAuto()">Autom&aacute;tico por mes</button>'+
+       '</div>';
+  h += '<table class="plan-tab"><thead><tr><th style="width:38px"></th><th>Cuota</th><th>Mes</th>'+
+       '<th>Monto</th><th>Saldo despues</th><th>Estado</th></tr></thead><tbody>';
+  var sal = d.monto - (d.estado==='Liquidado' ? 0 : d.abono);
+  for(var k=1;k<=d.cuotas;k++){
+    var mo = (k===d.cuotas? c.ultima : c.base), cub = c.cubre[k]||0;
+    var abono = !!c.porAbono[k], pagada = !!c.setPag[k];
+    if(pagada && !abono) sal = red(sal - (mo-cub));
+    var actual = (c.mes[k]!==null && c.mes[k]===cor);
+    h += '<tr class="'+(actual?'act':(pagada?'pag':''))+'" style="cursor:pointer" onclick="togglePlan('+k+')">'+
+      '<td style="text-align:center"><input type="checkbox" '+(pagada?'checked':'')+
+        ' onclick="event.stopPropagation();togglePlan('+k+')" style="width:16px;height:16px;cursor:pointer"></td>'+
+      '<td>'+k+'</td><td>'+(c.mes[k]===null? 'En pausa' : ymLabel(idxYm(c.mes[k])))+'</td><td class="num">'+L(mo)+
+        (cub && !abono? '<br><small style="color:#8899aa">menos abono '+L(cub)+'</small>' : '')+'</td>'+
+      '<td class="num">'+L(Math.max(0,sal))+'</td>'+
+      '<td>'+(abono?'<span class="badge b-act">Por abono</span>':pagada?'<span class="badge b-act">Pagada</span>':'<span class="badge b-sus">Pendiente</span>')+
+      (actual?' <span class="badge b-mora">Mes de corte</span>':'')+'</td></tr>';
+  }
+  h += '</tbody></table>';
+  h += '<div style="font-size:11.5px;color:#8899aa;margin-top:9px">'+
+       'Haga clic en una fila para marcarla como pagada o pendiente, luego guarde. Al marcar a mano, las cuotas '+
+       'dejan de bajar solas cada mes; con &laquo;Autom&aacute;tico por mes&raquo; vuelven a hacerlo.</div>';
+  $('plan-body').innerHTML = h;
+}
+
+async function guardarPlan(){
+  if(guardando) return;
+  if(!planTocado){ cerrar('modal-plan'); return; }
+  var d = planCopia(), c = calc(d, corteYm());
+  guardando = true; cargando(true);
+  var r = await api('guardar', {registro:d, antes:planBase});
+  guardando = false; cargando(false);
+  if(r.ok){
+    ponerRegistro(r.registro);
+    cerrar('modal-plan');
+    toast('Cuotas actualizadas: '+c.pagadas+' de '+d.cuotas+' pagadas','ok');
+  }else if(!siCambio(r, 'modal-plan', verPlan)) toast('NO SE GUARDO: '+r.error,'err');
+}
+
+/* ==================================================================
+   MODAL NUEVO / EDITAR
+================================================================== */
+var editando = null;      // el registro tal como estaba al abrir; null = nuevo
+var codigoNuevo = '';     // el mismo codigo si se reintenta: asi no se guarda dos veces
+var noSugerido = '';
+
+function poblarCuotas(actual){
+  var s = $('m-cuotas'), h = '', tope = Math.max(24, actual||0);
+  for(var i=1;i<=tope;i++) if(i<=24 || i===actual) h += '<option value="'+i+'">'+i+(i===1?' cuota':' cuotas')+'</option>';
+  s.innerHTML = h;
+}
+function siguienteNo(){
+  var max = 0;
+  for(var i=0;i<DATOS.length;i++) if(/^\d{1,9}$/.test(DATOS[i].no)) max = Math.max(max, +DATOS[i].no);
+  return String(max+1);
+}
+function sugerirInicio(){
+  var f = $('m-fecha').value;
+  if(!f) return;
+  var p = f.split('-');
+  var idx = parseInt(p[0],10)*12 + parseInt(p[1],10) - 1 + 1; // mes siguiente
+  if(!$('m-inicio').value) $('m-inicio').value = idxYm(idx);
+  previewCalc();
+}
+/* Suspensiones del registro segun lo que dice la ventana. */
+function pausasDelForm(){
+  var ps = pausasDe(editando||{}), est = $('m-estado').value, u = ps[ps.length-1];
+  var abierta = u && !u.hasta ? ps.pop() : null;
+  if(est==='Suspendido') ps.push({desde:$('m-pausa').value||hoyYm(), hasta:''});
+  else if(abierta) ps.push({desde:abierta.desde, hasta:(est==='Activo' && $('m-pausa').value) || (hoyYm()>abierta.desde? hoyYm() : abierta.desde)});
+  return ps.map(function(p){ return p.desde+'/'+p.hasta; }).join(',');
+}
+/* Al suspender se pregunta hasta que mes se desconto; al reactivar, desde cuando otra vez. */
+function cambioEstado(){
+  var ps = pausasDe(editando||{}), u = ps[ps.length-1], abierta = u && !u.hasta ? u : null, est = $('m-estado').value;
+  var ver = est==='Suspendido' || (est==='Activo' && abierta);
+  $('caja-pausa').style.display = ver ? '' : 'none';
+  if(ver){
+    $('l-pausa').textContent = est==='Suspendido' ? '\u00daltimo mes descontado' : 'Se reanuda el descuento en';
+    $('n-pausa').textContent = est==='Suspendido'
+      ? 'Desde el mes siguiente no se descuenta y el saldo se queda igual.'
+      : 'Los meses que estuvo suspendido no se cuentan como pagados.';
+    $('m-pausa').value = est==='Suspendido' ? (abierta ? abierta.desde : hoyYm()) : hoyYm();
+  }
+  previewCalc();
+}
+function delForm(){
+  var d = editando ? copiaDe(editando) : {id:'', pagos:''};
+  d.no        = $('m-no').value.trim();
+  d.clave     = $('m-clave').value.trim();
+  d.nombre    = $('m-nombre').value.trim();
+  d.centro    = $('m-centro').value.trim();
+  d.factura   = $('m-factura').value.trim();
+  d.proveedor = $('m-proveedor').value.trim();
+  // una fecha antigua que no se entiende se conserva mientras no se elija otra
+  d.fechaFactura = $('m-fecha').value || (editando && !esIso(editando.fechaFactura) ? editando.fechaFactura : '');
+  d.monto     = red(num($('m-monto').value));
+  d.cuotas    = parseInt($('m-cuotas').value,10)||12;
+  d.mesInicio = $('m-inicio').value;
+  d.abono     = red(num($('m-abono').value));
+  d.estado    = $('m-estado').value;
+  d.obs       = $('m-obs').value.trim();
+  d.pausas    = pausasDelForm();
+  return d;
+}
+function previewCalc(){
+  var d = delForm(), c = calc(d, corteYm());
+  $('calc-box').innerHTML =
+    '<div><span>Cuota mensual</span><b>'+L(c.base)+'</b></div>'+
+    '<div><span>Primer descuento</span><b>'+ymLabel(d.mesInicio)+'</b></div>'+
+    '<div><span>Ultimo descuento</span><b>'+ymLabel(c.fin)+'</b></div>'+
+    '<div><span>Pagadas al corte</span><b>'+c.pagadas+' / '+d.cuotas+'</b></div>'+
+    '<div><span>Saldo al corte</span><b>'+L(c.saldo)+'</b></div>'+
+    (c.esManual? '<div style="grid-column:1/-1;font-size:12.5px;color:#c05000">Tiene cuotas marcadas a mano. Se conservan al guardar.</div>' : '');
+}
+function abrirModal(id){
+  if(!cargado){ toast('Espere a que carguen los datos','err'); return; }
+  var d = id===undefined ? null : porId(id);
+  if(id!==undefined && !d) return;
+  editando = d ? copiaDe(d) : null;
+  codigoNuevo = crypto.randomUUID ? crypto.randomUUID() : 'n'+Date.now()+Math.random().toString(36).slice(2)+'0000000000';
+  noSugerido = siguienteNo();
+  poblarCuotas(d ? d.cuotas : 12);
+
+  $('md-titulo').textContent = d? 'Editar Financiamiento' : 'Nuevo Financiamiento';
+  $('m-no').value        = d? d.no : noSugerido;
+  $('m-clave').value     = d? d.clave : '';
+  $('m-nombre').value    = d? d.nombre : '';
+  $('m-centro').value    = d? d.centro : '';
+  $('m-factura').value   = d? d.factura : '';
+  $('m-proveedor').value = d? d.proveedor : '';
+  $('m-monto').value     = d? d.monto : '';
+  $('m-cuotas').value    = d? String(d.cuotas) : '12';
+  $('m-inicio').value    = d? d.mesInicio : '';
+  $('m-abono').value     = d? d.abono : 0;
+  $('m-estado').value    = d? d.estado : 'Activo';
+  $('m-obs').value       = d? d.obs : '';
+  $('m-fecha').value     = d && esIso(d.fechaFactura) ? d.fechaFactura : '';
+  $('n-fecha').textContent = d && d.fechaFactura && !esIso(d.fechaFactura) ? 'Escrita antes: '+d.fechaFactura : '';
+
+  cambioEstado();
+  empPuesto = d ? EMP_MAPA[d.clave.toLowerCase()] || null : null;
+  $('modal-doc').className = 'modal on';
+  avisoClave();
+  if(!d) traerEmpleados(60000);
+}
+async function guardar(confirmado){
+  if(guardando) return;
+  var d = delForm();
+  if(!d.clave && !d.nombre){ toast('Ingrese la clave o el nombre del empleado','err'); return; }
+  if(d.monto<=0){ toast('Ingrese un monto v\u00e1lido','err'); return; }
+  if(!d.mesInicio){ toast('Seleccione el mes de inicio de descuento','err'); return; }
+  if(d.abono<0 || d.abono>d.monto){ toast('El abono no puede ser mayor que el monto total','err'); return; }
+  if(!d.estado){ toast('Seleccione el estado','err'); return; }
+
+  var nuevo = !editando;
+  guardando = true; cargando(true);
+  var r = await api('guardar', {registro:d, antes:editando, codigo:codigoNuevo, confirmado:confirmado===true,
+                                noAuto:nuevo && (d.no===noSugerido || !d.no)});
+  guardando = false; cargando(false);
+  if(r.ok){
+    ponerRegistro(r.registro);
+    cerrar('modal-doc');
+    toast(nuevo? 'Financiamiento registrado con el No. '+r.registro.no : 'Financiamiento actualizado','ok');
+  }else if(r.codigo==='duplicado' && r.actual){
+    if(confirm('Ya existe el No. '+r.actual.no+', de '+r.actual.nombre+'.\n\n\u00bfGuardar de todos modos con el mismo n\u00famero?')) guardar(true);
+  }else if(!siCambio(r, 'modal-doc', abrirModal)) toast('NO SE GUARDO: '+r.error,'err');
+}
+async function eliminar(id){
+  var d = porId(id);
+  if(!d || guardando) return;
+  if(!confirm('Eliminar el financiamiento No. '+d.no+' de '+(d.nombre||d.clave)+'?')) return;
+  guardando = true; cargando(true);
+  var r = await api('eliminar', {id:d.id});
+  guardando = false; cargando(false);
+  if(r.ok){
+    DATOS = DATOS.filter(function(x){ return x.id!==d.id; });
+    poblarAnios(); render();
+    toast('Registro eliminado','ok');
+  }else toast('No se pudo eliminar: '+r.error,'err');
+}
+
+/* ==================================================================
+   DIAGNOSTICO DE CONEXION  (solo lee: no escribe nada en la hoja)
+================================================================== */
+async function diagnostico(){
+  cargando(true);
+  var t0 = Date.now(), r = await api('todo', {entra:true});
+  cargando(false);
+  alert('DIAGN\u00d3STICO DE CONEXI\u00d3N\n\n'+(r.ok
+    ? 'Conexi\u00f3n: bien ('+((Date.now()-t0)/1000).toFixed(1)+' segundos)\n'+
+      'Financiamientos en la hoja: '+r.datos.length+'\n'+
+      'Empleados en el cat\u00e1logo: '+r.empleados.length+'\n'+
+      'Su usuario: '+r.yo.nombre+' ('+r.yo.rol+')\n\nNo se escribi\u00f3 nada en la hoja.'
+    : 'Conexi\u00f3n: FALL\u00d3\n'+r.error));
+}
+
+/* ==================================================================
+   USUARIOS  (solo admin)
+   Las personas, sus claves y permisos son del Portal. Aqui solo se
+   decide quien es administrador de esta app.
+================================================================== */
+async function abrirUsuarios(){
+  if(!esAdmin()) return;
+  $('usu-lista').innerHTML = '<div class="vacio">Trayendo la lista del Portal...</div>';
+  $('modal-usu').className = 'modal on';
+  pintarUsuarios(await api('usuarios', {}));
+}
+function pintarUsuarios(r){
+  if(!r.ok){ $('usu-lista').innerHTML = '<div class="vacio">'+esc(r.error)+'</div>'; return; }
+  var h = '<table><thead><tr><th>Usuario</th><th>Nombre</th><th>Rol</th></tr></thead><tbody>';
+  if(!r.usuarios.length) h += '<tr><td colspan="3" class="vacio">Nadie todav&iacute;a.</td></tr>';
+  r.usuarios.forEach(function(u){
+    h += '<tr><td><b>'+esc(u.usr)+'</b></td><td>'+esc(u.nombre)+'</td><td>'+
+      (u.jefe ? '<span class="badge b-act">Administrador del Portal</span>'
+       : !r.portal || u.usr===usuarioActual.id ? '<span class="badge '+(u.rol==='admin'?'b-act':'b-liq')+'">'+(u.rol==='admin'?'Administrador':'Usuario')+'</span>'
+       : '<select data-usr="'+esc(u.usr)+'" onchange="cambiarRol(this)" style="padding:6px 9px;border:1px solid var(--gris1);border-radius:7px;font-family:inherit;font-size:13.5px;background:#fff">'+
+         '<option value="usuario"'+(u.rol!=='admin'?' selected':'')+'>Usuario (consulta y registro)</option>'+
+         '<option value="admin"'+(u.rol==='admin'?' selected':'')+'>Administrador (tambi&eacute;n elimina)</option></select>')+
+      '</td></tr>';
+  });
+  h += '</tbody></table>';
+  $('usu-lista').innerHTML = h + (r.portal ? '' :
+    '<div style="font-size:12.5px;color:var(--naranja);margin-top:9px">La lista completa solo la ve un administrador del Portal.</div>');
+}
+async function cambiarRol(s){
+  s.disabled = true;
+  var r = await api('guardarRol', {usr:s.getAttribute('data-usr'), rol:s.value});
+  toast(r.ok ? 'Rol actualizado' : 'NO SE GUARDO: '+r.error, r.ok ? 'ok' : 'err');
+  pintarUsuarios(r.ok ? r : await api('usuarios', {}));
+}
+
+/* ==================================================================
+   EXPORTAR CSV
+================================================================== */
+function exportar(){
+  var lista = filtrar(), corte = corteYm();
+  var rows = [['No.','Clave','Empleado','Centro','Factura','Proveedor','Fecha factura',
+               'Monto total','Cuotas','Cuota mensual','Inicio','Fin','Pagadas','Pendientes',
+               'Abonado','Saldo','Cuota '+ymLabel(corte),'Estado','Cuotas pagadas','Observaciones']];
+  for(var i=0;i<lista.length;i++){
+    var d=lista[i], c=d._c;
+    rows.push([d.no,d.clave,d.nombre,d.centro,d.factura,d.proveedor,fechaTxt(d.fechaFactura),
+               d.monto.toFixed(2), d.cuotas, c.base.toFixed(2), ymLabel(d.mesInicio), ymLabel(c.fin),
+               c.pagadas, c.pend, c.abonado.toFixed(2), c.saldo.toFixed(2),
+               c.cuotaMes.toFixed(2), c.estadoCalc,
+               (!d.pagos ? 'auto' : d.pagos==='0' ? 'ninguna' : d.pagos.replace(/,/g,' ')), d.obs]);
+  }
+  var csv = rows.map(function(r){
+    return r.map(function(v){ return '"'+String(v==null?'':v).replace(/"/g,'""')+'"'; }).join(',');
+  }).join('\r\n');
+  var blob = new Blob(['\ufeff'+csv], {type:'text/csv;charset=utf-8;'});
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'Financiamiento_DBS_'+corte+'.csv';
+  a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); }, 4000);
+  toast('Archivo CSV generado','ok');
+}
+
+/* ==================================================================
+   INICIO
+================================================================== */
+/* Firefox no trae selector de mes: ahi el campo sale como texto. En ese caso se
+   muestra una lista de meses y el ano; el campo original guarda el valor. */
+function mesesEnFirefox(ids, obligar){
+  var p = document.createElement('input'); p.type = 'month';
+  if(p.type==='month' && !obligar) return;
+  var base = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value');
+  ids.forEach(function(id){
+    var e = $(id), caja = document.createElement('span'), h = '<option value="">Mes...</option>';
+    for(var i=0;i<12;i++) h += '<option value="'+String(i+1).padStart(2,'0')+'">'+MESES[i]+'</option>';
+    caja.style.cssText = 'display:flex;gap:6px';
+    caja.innerHTML = '<select aria-label="Mes" style="flex:1;min-width:0">'+h+'</select><input type="number" aria-label="A\u00f1o" min="2000" max="2100" style="width:84px" placeholder="A\u00f1o">';
+    var m = caja.children[0], a = caja.children[1];
+    e.style.display = 'none';
+    e.parentNode.insertBefore(caja, e);
+    Object.defineProperty(e, 'value', {get:function(){ return base.get.call(e); }, set:function(v){
+      base.set.call(e, v); var q = String(v||'').split('-'); a.value = q[1] ? q[0] : ''; m.value = q[1] || '';
+    }});
+    caja.addEventListener('change', function(ev){
+      ev.stopPropagation();
+      if(m.value && !a.value) a.value = new Date().getFullYear();
+      base.set.call(e, m.value && /^20\d\d$/.test(a.value) ? a.value+'-'+m.value : '');
+      e.dispatchEvent(new Event('change'));
+    });
+  });
+}
+
+/* "Cerrar" cierra solo este modulo; la sesion del Portal sigue abierta. */
+function salir(){ Portal.cerrarModulo(); }
+
+try{ localStorage.removeItem('enee_financiamiento_v1'); }catch(e){}   // copia que dejaba la version anterior
+mesesEnFirefox(['corte','m-inicio','m-pausa']);
+$('corte').value = hoyYm();
+poblarCuotas();
+mostrarUsuario();
+cargarDatos(false);
+// Trae lo que registren los demas, sin interrumpir a quien esta escribiendo
+setInterval(function(){ if(!document.hidden && !guardando && !hayVentana()) cargarDatos(cargado); }, 45000);
+document.addEventListener('visibilitychange', function(){ if(!document.hidden && cargado && !guardando && !hayVentana()) cargarDatos(true); });
+document.addEventListener('keydown', function(e){
+  if(e.key==='Escape' && !guardando){ cerrar('modal-doc'); cerrar('modal-plan'); cerrar('modal-usu'); }
+});
+</script>
+<!-- RESPALDO-MENSUAL-DBS -->
+<script>
+/* =========================================================================
+   RESPALDO MENSUAL  -  Portal DBS
+
+   Cada mes le recuerda al administrador que baje una copia completa de la
+   informacion de esta app en un archivo de Excel, para que si algo falla
+   no se pierda nada.
+
+   - El aviso sale la primera vez que un admin abre la app en un mes nuevo.
+   - Nada se descarga solo: siempre hay que darle clic al boton.
+   - Queda ademas un boton "Respaldo" abajo a la izquierda, por si se quiere
+     bajar una copia en cualquier momento.
+   - Solo lo ven los usuarios con rol de administrador.
+   - Si no hay internet para cargar el componente de Excel, baja la misma
+     informacion en un archivo CSV.
+
+   Para cambiar que se respalda, edita CFG aqui abajo.
+   ========================================================================= */
+(function () {
+  'use strict';
+
+  var CFG = {
+    app: 'fin',
+    titulo: 'Financiamiento en Cuotas',
+    esAdmin: function(){ return !!(usuarioActual && usuarioActual.rol === 'admin'); },
+    quien:   function(){ return usuarioActual ? usuarioActual.nombre : ''; },
+    hojas: function(obj){
+      var h = [];
+      h.push(obj('Financiamientos', DATOS.map(function(d){ var c = copiaDe(d); c.fechaFactura = fechaTxt(d.fechaFactura); return c; }),
+        ['no','clave','nombre','centro','factura','proveedor','fechaFactura','monto',
+         'cuotas','mesInicio','abono','estado','obs','anio','registradoPor','pagos','pausas'],
+        {no:'No.', clave:'Clave', nombre:'Empleado', centro:'Centro de trabajo',
+         factura:'Factura', proveedor:'Proveedor', fechaFactura:'Fecha factura',
+         monto:'Monto', cuotas:'Cuotas', mesInicio:'Mes inicio', abono:'Abonado',
+         estado:'Estado', obs:'Observaciones', anio:'Anio',
+         registradoPor:'Registrado por', pagos:'Cuotas marcadas', pausas:'Suspensiones'}, true));
+      h.push(obj('Empleados', EMPLEADOS || [], ['clave','nombre','centro'],
+        {clave:'Clave', nombre:'Empleado', centro:'Centro de trabajo'}, true));
+      return h;
+    }
+  };
+
+  /* ---------- utilidades ---------- */
+  var MESES = ['enero','febrero','marzo','abril','mayo','junio','julio',
+               'agosto','septiembre','octubre','noviembre','diciembre'];
+  var CDN_XLSX = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
+  var LLAVE = 'dbs_respaldo_' + CFG.app;
+
+  function mesActual(){ var d = new Date(); return d.getFullYear() + '-' + ('0'+(d.getMonth()+1)).slice(-2); }
+  function etiquetaMes(){ var d = new Date(); return MESES[d.getMonth()] + ' de ' + d.getFullYear(); }
+  function ultimoRespaldo(){ try { return localStorage.getItem(LLAVE) || ''; } catch(e){ return ''; } }
+  function marcarHecho(){ try { localStorage.setItem(LLAVE, mesActual()); } catch(e){} }
+  function pospuesto(){ try { return sessionStorage.getItem(LLAVE + '_luego') === '1'; } catch(e){ return false; } }
+  function posponer(){ try { sessionStorage.setItem(LLAVE + '_luego','1'); } catch(e){} }
+  function soyAdmin(){ try { return !!CFG.esAdmin(); } catch(e){ return false; } }
+
+  /* Arma una hoja a partir de una lista de objetos. Toma TODAS las claves
+     que aparezcan, para que no se quede ningun dato fuera del respaldo. */
+  function hojaObjetos(nombre, lista, preferidas, etiquetas, soloEstas){
+    lista = lista || [];
+    var claves = [], vistas = {}, i, k;
+    for(i = 0; i < (preferidas||[]).length; i++){
+      k = preferidas[i];
+      if(!vistas[k]){ vistas[k] = 1; claves.push(k); }
+    }
+    for(i = 0; !soloEstas && i < lista.length; i++){
+      var o = lista[i];
+      if(!o || typeof o !== 'object') continue;
+      for(k in o){
+        if(!Object.prototype.hasOwnProperty.call(o,k)) continue;
+        if(k.charAt(0) === '_' || vistas[k]) continue;
+        vistas[k] = 1; claves.push(k);
+      }
+    }
+    var enc = [], fil = [];
+    for(i = 0; i < claves.length; i++) enc.push((etiquetas && etiquetas[claves[i]]) || claves[i]);
+    for(i = 0; i < lista.length; i++){
+      var r = [];
+      for(k = 0; k < claves.length; k++) r.push(lista[i] ? lista[i][claves[k]] : '');
+      fil.push(r);
+    }
+    return { nombre: nombre, encabezados: enc, filas: fil };
+  }
+
+  function valorCelda(v){
+    if(v === null || v === undefined) return '';
+    if(typeof v === 'object'){ try { return JSON.stringify(v); } catch(e){ return String(v); } }
+    return v;
+  }
+  function nombreHoja(n, usados){
+    var s = String(n || 'Hoja').replace(/[:\\\/?*\[\]]/g,'-').substring(0,31) || 'Hoja';
+    var base = s, i = 2;
+    while(usados[s]){ s = (base.substring(0, 28) + '_' + i).substring(0,31); i++; }
+    usados[s] = 1; return s;
+  }
+
+  function armarHojas(){
+    var crudas = [];
+    try { crudas = CFG.hojas(hojaObjetos) || []; } catch(e){ crudas = []; }
+    var usados = {}, salida = [], total = 0;
+    for(var i = 0; i < crudas.length; i++){
+      var h = crudas[i];
+      if(!h) continue;
+      var aoa = [ (h.encabezados || []).slice() ];
+      var fil = h.filas || [];
+      for(var j = 0; j < fil.length; j++){
+        var r = [];
+        for(var k = 0; k < fil[j].length; k++) r.push(valorCelda(fil[j][k]));
+        aoa.push(r);
+      }
+      total += fil.length;
+      salida.push({ nombre: nombreHoja(h.nombre, usados), aoa: aoa, filas: fil.length });
+    }
+    return { hojas: salida, total: total };
+  }
+
+  function portada(res){
+    var d = new Date();
+    var aoa = [
+      ['RESPALDO — ' + CFG.titulo],
+      [],
+      ['Generado', d.toLocaleString('es-HN')],
+      ['Generado por', (function(){ try { return CFG.quien ? CFG.quien() : ''; } catch(e){ return ''; } })()],
+      ['Registros en total', res.total],
+      [],
+      ['Hoja', 'Registros']
+    ];
+    for(var i = 0; i < res.hojas.length; i++) aoa.push([res.hojas[i].nombre, res.hojas[i].filas]);
+    return aoa;
+  }
+
+  function bajarBlobRespaldo(blob, nombre){
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = nombre;
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
+  }
+  function campoCSV(v){ return '"' + String(v === null || v === undefined ? '' : v).replace(/"/g,'""') + '"'; }
+
+  function cargarXLSX(cb){
+    if(window.XLSX){ cb(true); return; }
+    var s = document.createElement('script');
+    s.src = CDN_XLSX;
+    s.onload  = function(){ cb(!!window.XLSX); };
+    s.onerror = function(){ cb(false); };
+    document.head.appendChild(s);
+    setTimeout(function(){ if(!window.XLSX) cb(false); }, 12000);
+  }
+
+  var generando = false;
+  function generar(){
+    if(generando) return;
+    var res = armarHojas();
+    if(!res.total){
+      alert('Todavia no hay informacion cargada para respaldar.\n\nEspera a que la app termine de cargar los datos e intenta de nuevo.');
+      return;
+    }
+    generando = true;
+    pintarBotones('Generando...', true);
+    var base = 'Respaldo_' + CFG.app + '_' + mesActual();
+    var listo = false;
+    cargarXLSX(function(hayXLSX){
+      if(listo) return; listo = true;
+      try {
+        if(hayXLSX){
+          var wb = XLSX.utils.book_new();
+          XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(portada(res)), 'Respaldo');
+          for(var i = 0; i < res.hojas.length; i++)
+            XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(res.hojas[i].aoa), res.hojas[i].nombre);
+          XLSX.writeFile(wb, base + '.xlsx');
+        } else {
+          /* Sin internet no se puede traer la libreria de Excel: se baja un
+             CSV con todo, separado por hojas. No se pierde nada. */
+          var t = [];
+          for(var h = 0; h < res.hojas.length; h++){
+            t.push('### ' + res.hojas[h].nombre);
+            for(var f = 0; f < res.hojas[h].aoa.length; f++)
+              t.push(res.hojas[h].aoa[f].map(campoCSV).join(','));
+            t.push('');
+          }
+          bajarBlobRespaldo(new Blob(['﻿' + t.join('\r\n')], {type:'text/csv;charset=utf-8;'}), base + '.csv');
+          alert('No se pudo cargar el componente de Excel (sin internet).\n\nSe descargo un archivo CSV con la misma informacion: ' + base + '.csv');
+        }
+        marcarHecho();
+        ocultarAviso();
+      } catch(e){
+        alert('No se pudo generar el respaldo.\n\n' + (e && e.message ? e.message : e));
+      }
+      generando = false;
+      pintarBotones('Descargar respaldo', false);
+    });
+  }
+
+  /* ---------- interfaz ---------- */
+  function estilos(){
+    if(document.getElementById('dbs-resp-css')) return;
+    var st = document.createElement('style');
+    st.id = 'dbs-resp-css';
+    st.textContent =
+      '#dbs-resp-aviso{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:99998;' +
+        'max-width:min(560px,94vw);background:#003366;color:#fff;border-radius:12px;' +
+        'box-shadow:0 10px 34px rgba(0,20,60,.4);padding:14px 18px;' +
+        'font-family:Barlow,Segoe UI,system-ui,sans-serif;font-size:13.5px;line-height:1.5}' +
+      '#dbs-resp-aviso b{display:block;font-size:15px;margin-bottom:3px}' +
+      '#dbs-resp-aviso .acc{margin-top:11px;display:flex;gap:9px;flex-wrap:wrap}' +
+      '#dbs-resp-aviso button{border:0;border-radius:7px;padding:8px 15px;font-size:13px;' +
+        'font-weight:700;cursor:pointer;font-family:inherit}' +
+      '#dbs-resp-aviso .si{background:#f0a500;color:#003366}' +
+      '#dbs-resp-aviso .no{background:rgba(255,255,255,.16);color:#fff}' +
+      '#dbs-resp-pill{position:fixed;left:16px;bottom:16px;z-index:99997;border:0;cursor:pointer;' +
+        'border-radius:999px;padding:8px 15px;font-size:12px;font-weight:700;letter-spacing:.4px;' +
+        'font-family:Barlow,Segoe UI,system-ui,sans-serif;background:rgba(15,26,40,.86);color:#fff;' +
+        'box-shadow:0 4px 16px rgba(0,0,0,.28)}' +
+      '#dbs-resp-pill:hover{background:#003366}' +
+      '#dbs-resp-pill[disabled],#dbs-resp-aviso button[disabled]{opacity:.6;cursor:default}' +
+      '@media print{#dbs-resp-aviso,#dbs-resp-pill{display:none!important}}';
+    document.head.appendChild(st);
+  }
+
+  function pintarBotones(txt, off){
+    var b1 = document.querySelector('#dbs-resp-aviso .si'), b2 = document.getElementById('dbs-resp-pill');
+    if(b1){ b1.textContent = txt; b1.disabled = !!off; }
+    if(b2){ b2.textContent = off ? txt : '🗄 Respaldo'; b2.disabled = !!off; }
+  }
+  function ocultarAviso(){
+    var a = document.getElementById('dbs-resp-aviso');
+    if(a && a.parentNode) a.parentNode.removeChild(a);
+  }
+  function montarPill(){
+    if(document.getElementById('dbs-resp-pill')) return;
+    estilos();
+    var b = document.createElement('button');
+    b.id = 'dbs-resp-pill';
+    b.type = 'button';
+    b.textContent = '🗄 Respaldo';
+    b.title = 'Descargar una copia de toda la informacion de esta app';
+    b.onclick = generar;
+    document.body.appendChild(b);
+  }
+  function montarAviso(){
+    if(document.getElementById('dbs-resp-aviso')) return;
+    estilos();
+    var d = document.createElement('div');
+    d.id = 'dbs-resp-aviso';
+    d.innerHTML =
+      '<b>Respaldo de ' + etiquetaMes() + ' pendiente</b>' +
+      'Descarga una copia en Excel de toda la informacion de ' + CFG.titulo +
+      ', para que si algo falla no se pierda nada.' +
+      '<div class="acc"><button type="button" class="si">Descargar respaldo</button>' +
+      '<button type="button" class="no">Ahora no</button></div>';
+    d.querySelector('.si').onclick = generar;
+    d.querySelector('.no').onclick = function(){ posponer(); ocultarAviso(); };
+    document.body.appendChild(d);
+  }
+
+  function revisar(){
+    if(!soyAdmin()) return;
+    montarPill();
+    if(ultimoRespaldo() !== mesActual() && !pospuesto()) montarAviso();
+  }
+
+  function arrancar(){
+    setTimeout(revisar, 3000);
+    setInterval(revisar, 15000);
+  }
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', arrancar);
+  else arrancar();
+
+})();
+</script>
+</body>
+</html>

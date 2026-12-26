@@ -1,0 +1,47 @@
+/* ============================================================================
+   PIEZAS DEL PORTAL DENTRO DE LAS APPS DBS
+   Cada app conserva SU diseno y SUS colores: aqui solo esta lo que agrega el
+   portal (pantalla de espera, boton para volver) y el ajuste para celular.
+   No poner aqui colores de tablas, pestanas ni botones de las apps.
+   guard.js reconoce por este archivo a las apps que ya estan corregidas.
+   ========================================================================== */
+@media screen{
+/* la pantalla de ingreso propia de cada app ya no se usa */
+html.dbs-mod :is(#login,#login-screen,#loginScreen){visibility:hidden!important;pointer-events:none!important}
+
+/* pantalla de espera mientras abre */
+.dbs-puerta{position:fixed;inset:0;z-index:99000;display:grid;place-items:center;background:#003366;color:#fff;padding:24px;text-align:center;font-family:'Barlow',system-ui,sans-serif}
+.dbs-puerta-caja{max-width:400px}
+.dbs-puerta-logo{width:60px;height:60px;margin:0 auto 18px;border-radius:14px;background:#f0a500;color:#003366;display:grid;place-items:center;font:700 22px 'Barlow Condensed',sans-serif}
+.dbs-puerta h1{font:600 28px/1.15 'Barlow Condensed',sans-serif;margin:0 0 8px;color:#fff}
+.dbs-puerta p{font-size:15px;line-height:1.5;color:#b9cde0;margin:0 0 22px}
+.dbs-puerta i{display:block;width:140px;height:3px;margin:0 auto;border-radius:3px;overflow:hidden;background:rgba(255,255,255,.16)}
+.dbs-puerta i::after{content:'';display:block;width:45%;height:100%;background:#f0a500;animation:dbs-va 1.1s ease-in-out infinite}
+@keyframes dbs-va{from{transform:translateX(-110%)}to{transform:translateX(240%)}}
+.dbs-puerta button{display:none;border:0;border-radius:8px;background:#f0a500;color:#003366;font-weight:600;font-size:15px;padding:11px 20px;cursor:pointer}
+.dbs-puerta.error i{display:none}.dbs-puerta.error button{display:inline-block}
+.dbs-puerta.error p{color:#fff}
+
+/* boton para volver al portal, igual a los demas del encabezado */
+.dbs-volver{font-family:'Barlow Condensed',sans-serif;font-size:13px;font-weight:600;padding:6px 14px;border-radius:6px;cursor:pointer;border:1.5px solid rgba(255,255,255,.3);background:transparent;color:#fff;white-space:nowrap}
+.dbs-volver:hover{background:rgba(255,255,255,.12)}
+.dbs-volver::before{content:'\2190\00a0\00a0'}
+html.dbs-mod :focus-visible{outline:2px solid #f0a500;outline-offset:2px}
+
+/* el aviso de respaldo va abajo, para no tapar el encabezado ni las pestanas */
+html.dbs-mod :is(#dbs-resp-aviso,#bsn-resp-aviso){z-index:70!important;top:auto!important;bottom:16px;left:16px!important;transform:none!important;max-width:min(430px,calc(100vw - 32px))!important}
+html.dbs-mod :is(#dbs-resp-pill,#bsn-resp-pill){z-index:70!important}
+html.dbs-mod:has(#dbs-resp-aviso,#bsn-resp-aviso) :is(#dbs-resp-pill,#bsn-resp-pill){display:none}
+html.dbs-mod .tabs-bar{overflow-y:hidden}
+html.dbs-mod body{padding-bottom:64px}
+}
+@media screen and (max-width:760px){
+  html.dbs-mod header{flex-wrap:wrap;padding:10px 14px;gap:9px}
+  html.dbs-mod header .user-pill{margin-left:0;flex-wrap:wrap}
+  html.dbs-mod header p{display:none}
+  html.dbs-mod .tabs-bar{padding:0 8px}
+  html.dbs-mod :is(.toolbar,.info-bar,.tabla-wrap){padding-left:14px;padding-right:14px}
+  html.dbs-mod .toolbar :is(input,select){font-size:16px}
+}
+@media(prefers-reduced-motion:reduce){.dbs-puerta i::after{animation:none;width:100%}}
+@media print{.dbs-volver,.dbs-puerta{display:none!important}}
