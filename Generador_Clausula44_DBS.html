@@ -834,15 +834,17 @@ $('btn-tema').addEventListener('click', function(){ fijarTema(tema()==='oscuro'?
 /* ---------- Empleados leidos del Google Sheets ----------
    Se leen una sola vez por sesion y quedan en memoria, asi
    escribir una clave no dispara una peticion por tecla. Aqui solo se leen. */
-var PLANILLA = null, planillaCargando = false, planillaError = '', planillaHojas = [];
+var PLANILLA = null, planillaCargando = false, planillaError = '', planillaHojas = [], planillaEsperan = [];
 
 function cargarPlanilla(cb){
   if(PLANILLA){ if(cb) cb(null, PLANILLA); return; }
-  if(planillaCargando){ setTimeout(function(){ cargarPlanilla(cb); }, 400); return; }
+  if(cb) planillaEsperan.push(cb);      // si ya se esta leyendo, todos esperan esa misma lectura
+  if(planillaCargando) return;
   planillaCargando = true;
+  function listo(err){ planillaEsperan.splice(0).forEach(function(f){ f(err, PLANILLA); }); }
   pedir({accion:'empleados'}, function(err, res){
     planillaCargando = false;
-    if(err){ planillaError = err.message; if(cb) cb(err); return; }
+    if(err){ planillaError = err.message; listo(err); return; }
     var lista = [], vistas = {}, usadas = [];
     res.hojas.forEach(function(h){
       var antes = lista.length;
@@ -854,7 +856,7 @@ function cargarPlanilla(cb){
       if(lista.length > antes) usadas.push(h.nombre + ': ' + (lista.length - antes));
     });
     PLANILLA = lista; planillaHojas = usadas; planillaError = '';
-    if(cb) cb(null, PLANILLA);
+    listo(null);
   });
 }
 
@@ -1170,7 +1172,10 @@ function pintarBusqueda(){
       (!PLANILLA ? '<br>Consultando el Google Sheets…'
                  : (planillaError ? '<br>No se pudo leer el Sheet: '+esc(planillaError) : '')) +
       '</p></div>';
-    if(!PLANILLA) cargarPlanilla(function(){ pintarBusqueda(); });
+    if(!PLANILLA) cargarPlanilla(function(err){
+      if(!err){ pintarBusqueda(); return; }     // si fallo no se insiste solo: se dice por que
+      cont.innerHTML = '<div class="oculto-aviso"><h4>No se pudo leer la hoja</h4><p>'+esc(err.message)+'.<br>Pulsá <b>Buscar</b> para intentar de nuevo.</p></div>';
+    });
     return;
   }
   cont.innerHTML = '<div class="tabla-wrap"><table class="datos"><thead><tr>' +
@@ -1759,16 +1764,13 @@ function pintarEmpleados(){
         'También podés buscar por nombre o DNI.'
       : (CFG.guardarEmp
           ? 'El catálogo está vacío. Usá <b>+ Nuevo</b>, <b>Importar de Excel</b> o <b>Traer del Sheet</b>.'
-          : 'No hay ningún empleado guardado en esta computadora.<br>' +
-            'Escribí la <b>clave</b> en el memorando y los datos se jalan solos del Google Sheets.');
+          : 'Escribí la <b>clave</b> arriba y presioná <b>Buscar</b>: se busca en el Google Sheets.<br>' +
+            'También podés buscar por nombre o DNI.');
     return;
   }
   $('e-vacio').style.display='none'; $('e-tabla').style.display='';
 
-  if(!lista.length){
-    tb.innerHTML='<tr><td colspan="9" class="vacio">Ningún empleado coincide con «'+esc(q)+'».</td></tr>';
-    return;
-  }
+  if(!lista.length){ pintarDelSheet(tb, q); return; }
   tb.innerHTML = lista.map(function(e){
     var i = EMPLEADOS.indexOf(e);
     return '<tr>' +
@@ -1787,6 +1789,25 @@ function pintarEmpleados(){
         '<button class="b-del" data-eliminar="'+i+'">&times;</button></td></tr>';
   }).join('');
 }
+/* Lo que no esta guardado en esta computadora se busca en la hoja. Aqui solo se
+   ve y se agrega al cuadro; para corregir un dato se cambia en la hoja. */
+function pintarDelSheet(tb, q){
+  function aviso(t){ tb.innerHTML='<tr><td colspan="9" class="vacio">'+t+'</td></tr>'; }
+  if(!PLANILLA){
+    if(planillaError){ aviso('No se pudo leer la hoja: '+esc(planillaError)+'. Usá <b>Releer empleados del Sheet</b>.'); return; }
+    aviso('Buscando en el Google Sheets…');
+    cargarPlanilla(function(){ pintarEstadoSheet(); pintarEmpleados(); });
+    return;
+  }
+  var lista = buscarEnSheet(q);
+  if(!lista.length){ aviso('Ningún empleado coincide con «'+esc(q)+'».'); return; }
+  tb.innerHTML = lista.map(function(e){
+    return '<tr>' + ORDEN_POS.map(function(c){
+      return '<td>'+(c==='clave' ? '<b>'+esc(e[c])+'</b>' : esc(e[c]))+'</td>'; }).join('') +
+      '<td style="white-space:nowrap"><button class="b-sec" data-addsheet="'+esc(e.clave)+'">Al cuadro</button></td></tr>';
+  }).join('') + (lista.corto ? '<tr><td colspan="9" class="vacio">Se muestran los primeros 30. ' +
+    'Escribí más letras o la clave completa.</td></tr>' : '');
+}
 $('e-tbody').addEventListener('input', function(ev){
   var i=ev.target.getAttribute('data-e'), c=ev.target.getAttribute('data-c');
   if(i===null||!c) return;
@@ -1800,8 +1821,10 @@ $('e-tbody').addEventListener('change', function(ev){
 $('e-tbody').addEventListener('click', function(ev){
   var add=ev.target.getAttribute && ev.target.getAttribute('data-add');
   var del=ev.target.getAttribute && ev.target.getAttribute('data-eliminar');
-  if(add!==null && add!==undefined){
-    var e=EMPLEADOS[+add];
+  var sh=ev.target.getAttribute && ev.target.getAttribute('data-addsheet');
+  if((add!==null && add!==undefined) || sh){
+    var e=sh ? enPlanilla(sh) : EMPLEADOS[+add];
+    if(!e) return;
     if(FILAS.some(function(f){ return String(f.clave)===String(e.clave) && e.clave; })){
       toast('Ese empleado ya está en el cuadro.','err'); return; }
     FILAS.push(filaNueva(e)); pintarTabla(); toast(e.nombre+' agregado al cuadro','ok'); return;
@@ -1834,7 +1857,7 @@ $('e-releer').addEventListener('click', function(){
   PLANILLA=null; planillaError=''; planillaHojas=[]; pintarEstadoSheet();
   cargarPlanilla(function(err){
     b.disabled=false; b.textContent='Releer empleados del Sheet';
-    pintarEstadoSheet(); pintarTabla(); pintarBusqueda();
+    pintarEstadoSheet(); pintarTabla(); pintarBusqueda(); pintarEmpleados();
     if(err){ toast('No se pudo leer el Sheet: '+err.message,'err'); sync('err',textoSync(err)); return; }
     sync('ok','Sincronizado');
     toast(PLANILLA.length+' empleado(s) leídos del Google Sheets','ok');
