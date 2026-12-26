@@ -1,38 +1,15 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<!-- PORTAL-DBS-GUARD -->
-<script src="guard.js"></script>
-
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="google" content="notranslate">
+<script src="guard.js?v=8"></script>
 <title>Correspondencia – Depto. Bienestar Social ENEE</title>
 <style>
 :root{--blue:#002060;--blue2:#003580;--yellow:#FFD700;--light:#e8f0fb;--border:#c0cfe8;--text:#1a1a2e;--row-alt:#f4f7fd;--sub:#fdfaf0;}
 *{box-sizing:border-box;margin:0;padding:0;}
 body{font-family:Arial,sans-serif;background:#f0f4fb;color:var(--text);min-height:100vh;}
-
-/* ===== LOGIN ===== */
-#loginScreen{display:flex;position:fixed;inset:0;z-index:9999;background:linear-gradient(135deg,#001440 0%,#002060 55%,#003580 100%);align-items:center;justify-content:center;}
-.lcard{background:#fff;border-radius:16px;width:400px;max-width:95vw;box-shadow:0 28px 70px rgba(0,0,0,.5);overflow:hidden;}
-.ltop{background:var(--blue);padding:30px 28px 24px;text-align:center;}
-.llogo{width:66px;height:66px;border-radius:50%;background:var(--yellow);display:inline-flex;align-items:center;justify-content:center;font-size:24px;font-weight:900;color:var(--blue);margin-bottom:12px;letter-spacing:-1px;}
-.ltop h2{color:#fff;font-size:17px;font-weight:700;margin-bottom:3px;}
-.ltop p{color:#a8c4f0;font-size:12px;}
-.lbody{padding:26px 28px 10px;}
-.lfield{margin-bottom:16px;}
-.lfield label{display:block;font-size:11px;font-weight:700;color:#556;text-transform:uppercase;letter-spacing:.4px;margin-bottom:6px;}
-.lfield input{width:100%;padding:11px 14px;border:1.5px solid var(--border);border-radius:8px;font-size:14px;color:var(--text);background:#fafbff;outline:none;transition:border .2s;}
-.lfield input:focus{border-color:var(--blue2);}
-.pass-wrap{position:relative;}
-.pass-wrap input{padding-right:44px;letter-spacing:2px;}
-.pass-eye{position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:#889;font-size:17px;}
-.lerror{color:#c0392b;font-size:12px;font-weight:600;min-height:18px;text-align:center;margin-bottom:8px;}
-.lbtn{width:100%;background:var(--blue2);color:#fff;border:none;padding:12px;border-radius:8px;font-size:14px;font-weight:700;cursor:pointer;transition:background .2s;margin-bottom:18px;}
-.lbtn:hover{background:var(--blue);}
-.lfoot{text-align:center;padding:0 28px 18px;color:#aab;font-size:11px;}
-@keyframes shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
-.shake{animation:shake .38s ease;}
 
 /* ===== HEADER ===== */
 header{background:var(--blue);display:flex;align-items:stretch;}
@@ -197,36 +174,28 @@ tbody tr.pend-row td.col-num,tbody tr.pend-row td.col-inst{color:#b45309 !import
 .toast{position:fixed;bottom:26px;right:26px;background:#1a4a1a;color:#fff;padding:11px 20px;border-radius:8px;font-size:13px;font-weight:600;z-index:9999;opacity:0;transform:translateY(10px);transition:all .3s;pointer-events:none;}
 .toast.show{opacity:1;transform:translateY(0);}
 .toast.err{background:#6a1a1a;}
+.col-act button[disabled],.btn-s[disabled]{opacity:.6;cursor:default;}
+/* El botón del Portal va después de la franja amarilla */
+header .hstripe{order:-1;}
+header .dbs-volver{align-self:center;margin-left:16px;}
+@media screen and (max-width:760px){
+  header{flex-wrap:wrap;position:relative;padding-left:8px;}
+  header .hstripe{position:absolute;left:0;top:0;bottom:0;}
+  header .dbs-volver{margin:10px 0 0 14px;}
+  .hcontent{flex:1 1 100%;}
+  .hcontent{flex-wrap:wrap;padding:10px 14px;gap:9px;}
+  .htitles{flex:1 1 60%;}
+  .ytabs,.mtabs-wrap{padding:0 10px;}
+  .toolbar{padding:10px 14px;}
+  .table-area table{min-width:1180px;}
+  .fgrid,.excel-col-map{grid-template-columns:1fr;}
+  .imp-tbl,.utbl{min-width:0;}
+  .apanel{overflow-x:auto;}
+}
 </style>
+<link rel="stylesheet" href="dbs-tema.css?v=2">
 </head>
 <body>
-
-<!-- ===== LOGIN: nombre + contraseña ===== -->
-<div id="loginScreen">
-  <div class="lcard" id="lcard">
-    <div class="ltop">
-      <div class="llogo">ENEE</div>
-      <h2>Control de Correspondencia</h2>
-      <p>Departamento de Bienestar Social</p>
-    </div>
-    <div class="lbody">
-      <div class="lfield">
-        <label>Nombre de usuario</label>
-        <input type="text" id="linput_user" placeholder="Ej: cinthia" autocomplete="username" onkeydown="if(event.key==='Enter')document.getElementById('linput_pass').focus()">
-      </div>
-      <div class="lfield" id="lfield_pass" style="display:none">
-        <label>Contraseña</label>
-        <div class="pass-wrap">
-          <input type="password" id="linput_pass" placeholder="••••••••" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()">
-          <button class="pass-eye" onclick="togglePass()" tabindex="-1">👁</button>
-        </div>
-      </div>
-      <div class="lerror" id="lerror"></div>
-      <button class="lbtn" onclick="doLogin()">Ingresar →</button>
-    </div>
-    <div class="lfoot">Empresa Nacional de Energía Eléctrica</div>
-  </div>
-</div>
 
 <!-- HEADER -->
 <header>
@@ -240,7 +209,7 @@ tbody tr.pend-row td.col-num,tbody tr.pend-row td.col-inst{color:#b45309 !import
     <div class="hright" id="hright" style="display:none">
       <div class="user-chip" id="userChip"></div>
       <button class="btn-admin" id="btnAdmin" onclick="openAdmin()" style="display:none">⚙️ Admin</button>
-      <button class="btn-logout" onclick="doLogout()">⎋ Cerrar</button>
+      <button class="btn-logout" onclick="doLogout()" title="Cerrar este módulo y volver al Portal">⎋ Cerrar</button>
     </div>
     <button class="btn-nuevo" id="btnNuevo" onclick="openModal()">＋ Nueva Correspondencia</button>
     <div class="hbadge" id="totalBadge">Cargando...</div>
@@ -253,7 +222,7 @@ tbody tr.pend-row td.col-num,tbody tr.pend-row td.col-inst{color:#b45309 !import
 <div class="toolbar">
   <input type="text" class="search-box" id="searchBox" placeholder="Buscar por memo, asunto, N° instrucción, entregado a, fecha...">
   <span class="sbadge" id="countBadge">0 registros</span>
-  <span id="syncStatus" style="background:#f3f4f6;color:#6b7280;padding:5px 13px;border-radius:13px;font-size:12px;font-weight:700;white-space:nowrap">📴 Sin conectar</span>
+  <span id="syncStatus" style="background:#f3f4f6;color:#6b7280;padding:5px 13px;border-radius:13px;font-size:12px;font-weight:700;white-space:nowrap">🔄 Conectando...</span>
   <button class="btn-tool" style="background:#0369a1;color:#fff" onclick="cloudLoad(false)">🔄 Actualizar</button>
   <button class="btn-tool btn-imp" id="btnImportar" onclick="openImportModal()">📂 Importar CSV</button>
   <button class="btn-tool btn-exp" onclick="exportCSV()">⬇ Exportar CSV</button>
@@ -329,6 +298,7 @@ tbody tr.pend-row td.col-num,tbody tr.pend-row td.col-inst{color:#b45309 !import
       </table>
     </div>
     <div id="tabN" class="apanel">
+      <div style="font-size:12.5px;color:#556;background:#f0f4fb;border-radius:8px;padding:10px 13px;line-height:1.6;margin-bottom:14px">Aquí se define cómo aparece cada persona en esta app. <strong>La cuenta y la contraseña se crean en el Portal</strong>, con el mismo nombre de usuario.</div>
       <div id="formTitulo" style="font-family:inherit;font-weight:800;color:#1a2e6e;font-size:14px;margin-bottom:12px">➕ Nuevo usuario</div>
       <input type="hidden" id="edit_uid">
       <div class="fgrid">
@@ -343,14 +313,11 @@ tbody tr.pend-row td.col-num,tbody tr.pend-row td.col-inst{color:#b45309 !import
           </select>
         </div>
         <div class="fg"><label>Nivel de acceso</label>
-          <select id="a_access">
+          <select id="a_access" title="El administrador del Portal siempre es administrador aquí">
             <option value="admin">Administrador</option>
             <option value="user" selected>Usuario (registro y edición)</option>
             <option value="readonly">Solo lectura</option>
           </select>
-        </div>
-        <div class="fg"><label>Contraseña <span id="pass_hint" style="font-weight:400;color:#889;text-transform:none">(dejar en blanco = mantener actual)</span></label>
-          <div class="pass-wrap"><input type="password" id="a_pass" placeholder="Nueva contraseña"><button class="pass-eye" onclick="togglePassAdmin()" tabindex="-1">👁</button></div>
         </div>
         <div class="fg full"><label>Ícono</label><div class="emoji-row" id="emoRow"></div></div>
         <div class="fg full"><label>Color</label><div class="color-row" id="colRow"></div></div>
@@ -369,11 +336,10 @@ tbody tr.pend-row td.col-num,tbody tr.pend-row td.col-inst{color:#b45309 !import
         <button class="btn-s" style="background:#0369a1" onclick="probarConexion()">🔌 Probar conexión</button>
         <button class="btn-s" style="background:#16a34a" onclick="cloudLoad(false)">⬇️ Descargar de la nube</button>
         <button class="btn-s" style="background:#7c3aed" onclick="repararMeses()">🗓️ Recalcular meses de la nube</button>
-        <button class="btn-s" style="background:#b45309" onclick="migrarALaNube()">⬆️ Subir registros locales a la nube</button>
-        <button class="btn-s" style="background:#be185d" onclick="sincronizarUsuarios()">👥 Sincronizar usuarios entre PCs</button>
+        <button class="btn-s" style="background:#b45309" onclick="subirPendientes()">⬆️ Subir pendientes de esta PC</button>
       </div>
       <div style="font-size:11.5px;color:#889;margin-top:14px;line-height:1.6">
-        <strong>Subir registros locales</strong> se usa solo la primera vez, para migrar los datos que ya tenías guardados en este navegador.
+        <strong>Subir pendientes</strong> envía los registros que se guardaron en esta computadora cuando no había conexión.
       </div>
     </div>
   </div>
@@ -443,7 +409,6 @@ tbody tr.pend-row td.col-num,tbody tr.pend-row td.col-inst{color:#b45309 !import
 </div>
 
 
-
 <!-- MODAL DETALLE -->
 <div class="overlay" id="detailOverlay">
   <div class="modal det-modal" style="border-radius:14px;overflow:hidden;">
@@ -474,89 +439,27 @@ tbody tr.pend-row td.col-num,tbody tr.pend-row td.col-inst{color:#b45309 !import
 <script>
 // ============================================================
 // USUARIOS
+// Quien entra lo decide el Portal: esta app no pide ni guarda claves.
+// De la hoja Usuarios salen el nombre, el cargo y el nivel de acceso.
 // ============================================================
 const EMOJIS=['👩‍💼','👨‍💼','👩‍💻','👨‍💻','👩‍🔬','👨‍🔬','👩‍🏫','👨‍🏫','👩','👨','🧑','👱‍♀️','👱'];
 const COLORS=['#002060','#7c3aed','#0369a1','#0f766e','#b45309','#be185d','#166534','#7e22ce','#dc2626','#0284c7','#65a30d','#d97706'];
+let USERS=[];
 
-// Admin por defecto: usuario "admin", clave "enee2026"
-// SHA-256 de "enee2026" = 366ccf82f56d1165198ba6f1a81fca34ad3cf17e8b70f46cd147d642142ab1ca
-const DEFAULT_USERS=[{
-  id:'admin', username:'admin',
-  name:'Administrador ENEE', short:'Admin',
-  role:'Jefe Depto. BS', emoji:'👩‍💼', color:'#002060',
-  access:'admin',
-  hash:'366ccf82f56d1165198ba6f1a81fca34ad3cf17e8b70f46cd147d642142ab1ca'
-}];
-
-function loadUsers(){
-  try{
-    const s=localStorage.getItem('enee_users_v2');
-    if(s){const a=JSON.parse(s);if(Array.isArray(a)&&a.length)return a;}
-  }catch(e){}
-  return JSON.parse(JSON.stringify(DEFAULT_USERS));
-}
-function saveUsers(u){try{localStorage.setItem('enee_users_v2',JSON.stringify(u));}catch(e){}}
-let USERS=loadUsers();
-
-// --- helpers de usuarios -------------------------------------------------
 function normU(s){return String(s||'').trim().toLowerCase();}
-// Lista visible: excluye los marcados como eliminados (lápidas de sincronización)
 function activeUsers(){return USERS.filter(u=>u&&u.username&&!u.deleted);}
-function findUser(id){return USERS.find(u=>u.id===id);}
 
-// Une dos listas de usuarios. Gana el registro con 'updated' más reciente.
-function mergeUsers(base,extra){
-  const map={};
-  const put=u=>{
-    if(!u||!u.username)return;
-    const k=normU(u.username);
-    const prev=map[k];
-    if(!prev||(+u.updated||0)>=(+prev.updated||0))map[k]=Object.assign({},prev||{},u);
-  };
-  (base||[]).forEach(put);
-  (extra||[]).forEach(put);
-  return Object.keys(map).map(k=>map[k]);
-}
-
-async function sha256(msg){
-  const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(msg));
-  return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,'0')).join('');
-}
-
-// ============================================================
-// AUTH
-// ============================================================
 let currentUser=null;
 
-function togglePass(){const i=document.getElementById('linput_pass');i.type=i.type==='password'?'text':'password';}
-function togglePassAdmin(){const i=document.getElementById('a_pass');i.type=i.type==='password'?'text':'password';}
-
-async function doLogin(){
-  const username=document.getElementById('linput_user').value.trim().toLowerCase();
-  const pass=document.getElementById('linput_pass').value;
-  if(!username){document.getElementById('lerror').textContent='⚠ Escribe tu nombre de usuario.';return;}
-  USERS=loadUsers();
-  // Espera (máx. 8 s) a que lleguen los usuarios de la nube: así un usuario
-  // creado en otra PC puede entrar aquí la primera vez.
-  if(!usersSynced&&usersReadyP){
-    document.getElementById('lerror').textContent='⏳ Verificando usuarios...';
-    try{await Promise.race([usersReadyP,new Promise(r=>setTimeout(r,8000))]);}catch(e){}
-    document.getElementById('lerror').textContent='';
-    USERS=loadUsers();
-  }
-  const u=activeUsers().find(x=>normU(x.username)===username);
-  if(!u){shake();document.getElementById('lerror').textContent='⚠ Usuario no encontrado.';return;}
-  /* PORTAL-DBS: la unica contrasena del sistema es la de index.html */
-  currentUser={...u};
-  sessionStorage.setItem('enee_session',JSON.stringify(currentUser));
-  document.getElementById('loginScreen').style.display='none';
-  document.getElementById('lerror').textContent='';
-  renderChip();
-  populateRecibido();
-  cloudLoad(true);
+// acceso: lo que respondió el servidor. Mientras no responde, lo que dice el Portal.
+function identificar(acceso){
+  const yo=Portal.identidad();if(!yo)return;          // sin sesión, guard.js regresa al Portal
+  const p=activeUsers().find(u=>normU(u.username)===yo.id)||{};
+  currentUser={id:yo.id,username:yo.id,name:p.name||yo.nombre,short:p.short||yo.nombre,
+    role:p.role||(yo.rol==='admin'?'Administrador':'Usuario'),emoji:p.emoji||'🧑',color:p.color||COLORS[0],
+    access:acceso||(yo.rol==='admin'?'admin':'user')};
+  renderChip();populateRecibido();
 }
-
-function shake(){const c=document.getElementById('lcard');c.classList.remove('shake');void c.offsetWidth;c.classList.add('shake');}
 
 function renderChip(){
   if(!currentUser)return;
@@ -579,75 +482,7 @@ function aplicarPermisos(){
   renderTable();
 }
 
-function doLogout(){
-  sessionStorage.removeItem('enee_session');
-  currentUser=null;
-  salirAlPortal();
-}
-/* PORTAL-DBS-SALIR
-   Al salir de un modulo se cierra tambien la sesion del portal y se vuelve
-   a index.html. Antes se quedaba en la pantalla de esta app, que ya no pide
-   contrasena: cualquiera podia volver a entrar eligiendo un nombre. */
-function salirAlPortal(){
-  /* Cierra este modulo SIN cerrar la sesion: la del portal se queda abierta
-     a proposito, para no tener que escribir la clave cada vez que se pasa de
-     un modulo a otro. Se cierra esta pestana y el usuario queda en la del
-     portal, ya conectado, viendo el panel de modulos.
-     El navegador solo deja cerrar las pestanas que abrio el portal; si no
-     puede, medio segundo despues volvemos al portal en esta misma pestana.
-     Para cerrar la sesion de verdad esta el boton SALIR del portal. */
-  try{ if(window.opener && !window.opener.closed) window.opener.focus(); }catch(e){}
-  try{ window.close(); }catch(e){}
-  setTimeout(function(){ location.replace('index.html'); }, 500);
-}
-
-
-// init auth
-(function(){
-  const s=sessionStorage.getItem('enee_session');
-  if(s){try{
-    const ses=JSON.parse(s);
-    // Revalidar contra la lista actual: si el usuario fue eliminado o le
-    // cambiaron el nivel de acceso, la sesión vieja no debe seguir mandando.
-    const real=activeUsers().find(x=>normU(x.username)===normU(ses.username));
-    if(!real){sessionStorage.removeItem('enee_session');}
-    else{
-      currentUser=Object.assign({},real);
-      sessionStorage.setItem('enee_session',JSON.stringify(currentUser));
-      document.getElementById('loginScreen').style.display='none';
-      renderChip();populateRecibido();setTimeout(()=>cloudLoad(true),400);
-    }
-  }catch(e){}}
-  if(!currentUser)setTimeout(autoEntrarPortal,150);
-})();
-
-/* PORTAL-DBS-AUTOENTRAR
-   Esta app ya no pide contrasena: la unica clave del sistema es la de
-   index.html. Aqui solo se decide con que nombre se entra.
-     1. Si vienes del portal, entra con tu mismo usuario.
-     2. Si abres el archivo directo, entra con el primer usuario activo.
-   Si algo falla, queda visible el campo de usuario, sin contrasena. */
-async function autoEntrarPortal(){
-  const pant=document.getElementById('loginScreen');
-  if(pant) pant.style.visibility='hidden';
-  const soltar=()=>{ if(pant) pant.style.visibility=''; };
-  setTimeout(soltar,16000);
-  try{
-    if(usersReadyP){ await Promise.race([usersReadyP,new Promise(r=>setTimeout(r,9000))]); }
-    USERS=loadUsers();
-    let quiero=null;
-    try{
-      const d=JSON.parse(localStorage.getItem('enee_sso_v1')||'null');
-      if(d&&d.id&&Date.now()-(d.ts||0)<=12*60*60*1000) quiero=normU(d.id);
-    }catch(e){}
-    const lista=activeUsers();
-    if(!lista.length){ soltar(); return; }
-    const u=(quiero&&lista.find(x=>normU(x.username)===quiero))||lista[0];
-    document.getElementById('linput_user').value=u.username;
-    await doLogin();
-  }catch(e){}
-  if(!currentUser) soltar();
-}
+function doLogout(){Portal.cerrarModulo();}
 
 // ============================================================
 // PANEL ADMIN
@@ -672,9 +507,7 @@ function switchAtab(id,conservar){
 }
 
 function renderUTable(){
-  USERS=loadUsers();
   const lista=activeUsers();
-  const admins=lista.filter(x=>x.access==='admin').length;
   document.getElementById('utbody').innerHTML=lista.map(u=>
     '<tr>'+
       '<td><span style="font-size:20px">'+esc(u.emoji)+'</span></td>'+
@@ -683,26 +516,23 @@ function renderUTable(){
       '<td><span class="rbadge '+(u.access==='admin'?'r-admin':u.access==='readonly'?'r-read':'r-user')+'">'+esc(u.role)+'</span></td>'+
       '<td style="font-size:11px;color:#778">'+(u.access==='admin'?'Administrador':u.access==='readonly'?'Solo lectura':'Usuario')+'</td>'+
       '<td>'+
-        '<button class="bsm bsm-e" onclick="editUser(\''+esc(u.id)+'\')">✏️ Editar</button>'+
-        ((u.access!=='admin'||admins>1)?'<button class="bsm bsm-d" onclick="deleteUser(\''+esc(u.id)+'\')">🗑️</button>':'')+
+        '<button class="bsm bsm-e" data-u="'+esc(u.username)+'" onclick="editUser(this.dataset.u)">✏️ Editar</button>'+
+        (normU(u.username)!==currentUser.username?'<button class="bsm bsm-d" data-u="'+esc(u.username)+'" onclick="deleteUser(this.dataset.u)">🗑️</button>':'')+
       '</td>'+
     '</tr>').join('');
   const st=document.getElementById('uSyncInfo');
-  if(st)st.innerHTML=lista.length+' usuario(s) · '+(usersSynced
-    ?'<span style="color:#166534">☁️ sincronizados con la nube</span>'
-    :'<span style="color:#b45309">⚠️ solo en esta PC ('+esc(usersSyncMsg)+')</span>');
+  if(st)st.textContent=lista.length+' usuario(s) · la contraseña de cada quien es la del Portal';
 }
 
 function initUForm(u){
-  document.getElementById('edit_uid').value=u?u.id:'';
+  document.getElementById('edit_uid').value=u?u.username:'';
   document.getElementById('a_user').value=u?u.username:'';
-  document.getElementById('a_user').disabled=false; // se puede corregir; se valida duplicado
   document.getElementById('a_name').value=u?u.name:'';
   document.getElementById('a_short').value=u?(u.short||''):'';
-  document.getElementById('a_role').value=u?u.role:'Analista';
-  document.getElementById('a_access').value=u?u.access:'user';
-  document.getElementById('a_pass').value='';
-  document.getElementById('pass_hint').style.display=u?'inline':'none';
+  const rol=document.getElementById('a_role');
+  if(u&&u.role&&!Array.from(rol.options).some(o=>o.value===u.role))rol.add(new Option(u.role));   // cargo que no está en la lista
+  rol.value=u&&u.role?u.role:'Analista';
+  document.getElementById('a_access').value=u?(u.access||'user'):'user';
   selEmoji=(u&&u.emoji)?u.emoji:EMOJIS[0];
   selColor=(u&&u.color)?u.color:COLORS[0];
   buildEmoRow();buildColRow();
@@ -715,187 +545,89 @@ function pickEmo(e){selEmoji=e;buildEmoRow();}
 function buildColRow(){document.getElementById('colRow').innerHTML=COLORS.map(c=>`<div class="cdot${c===selColor?' sel':''}" style="background:${c}" onclick="pickCol('${c}')"></div>`).join('');}
 function pickCol(c){selColor=c;buildColRow();}
 
-function editUser(id){
-  USERS=loadUsers();
-  const u=findUser(id);
+function editUser(usuario){
+  const u=activeUsers().find(x=>x.username===usuario);
   if(!u){showToast('Usuario no encontrado','',true);renderUTable();return;}
   switchAtab('tabN',true);   // primero cambiar de pestaña
   initUForm(u);              // y después llenar el formulario
 }
 function cancelEdit(){initUForm(null);switchAtab('tabU');}
 
-async function deleteUser(id){
-  USERS=loadUsers();
-  const u=findUser(id);
+async function deleteUser(usuario){
+  const u=activeUsers().find(x=>x.username===usuario);
   if(!u)return;
-  if(currentUser&&normU(u.username)===normU(currentUser.username)){
+  if(currentUser&&normU(u.username)===currentUser.username){
     showToast('No puedes eliminar tu propio usuario','',true);return;
   }
-  if(u.access==='admin'&&activeUsers().filter(x=>x.access==='admin').length<=1){
-    showToast('Debe quedar al menos un administrador','',true);return;
-  }
-  if(!confirm('¿Eliminar al usuario "'+u.name+'"?'))return;
-  // Lápida: se marca como eliminado (con fecha) para que el borrado también
-  // viaje a las demás PCs en vez de "resucitar" en la próxima sincronización.
-  u.deleted=true;u.updated=Date.now();
-  saveUsers(USERS);renderUTable();populateRecibido();showToast('Usuario eliminado');
-  await syncUsers(true);renderUTable();
+  if(!confirm('¿Eliminar a "'+u.name+'" de esta app?\n\nSu cuenta del Portal no se borra: para que ya no pueda entrar, quítale el permiso en el Portal.'))return;
+  const {err,res}=await enviar({accion:'borrarPersona',username:u.username});
+  if(err){showToast('No se eliminó: '+err.message,'',true);return;}
+  USERS=res.personas;renderUTable();populateRecibido();showToast('Usuario eliminado');
 }
 
+let guardandoUsuario=false;
 async function saveUser(){
-  const uid=document.getElementById('edit_uid').value;
+  if(guardandoUsuario)return;
+  const original=document.getElementById('edit_uid').value;
   const username=document.getElementById('a_user').value.trim().toLowerCase().replace(/\s+/g,'');
   const name=document.getElementById('a_name').value.trim();
-  const short=document.getElementById('a_short').value.trim()||name.split(' ')[0];
-  const role=document.getElementById('a_role').value;
-  const access=document.getElementById('a_access').value;
-  const passVal=document.getElementById('a_pass').value;
   if(!username||!name){showToast('Usuario y nombre son obligatorios','',true);return;}
-
-  // Releer del almacenamiento por si otra pestaña/PC cambió la lista
-  USERS=mergeUsers(loadUsers(),USERS);
-
-  const actual=uid?findUser(uid):null;
-  if(uid&&!actual){showToast('El usuario que editabas ya no existe','',true);renderUTable();switchAtab('tabU');return;}
-
-  // Duplicado de nombre de usuario (al crear Y al editar, ignorándose a sí mismo)
-  const choque=activeUsers().find(u=>normU(u.username)===username&&(!actual||u.id!==actual.id));
-  if(choque){showToast('Ese nombre de usuario ya existe','',true);return;}
-
-  let hash;
-  if(passVal){hash=await sha256(passVal);}
-  else if(actual){hash=actual.hash||'';}
-  else{showToast('Debes asignar una contraseña al nuevo usuario','',true);return;}
-
-  if(actual){
-    // Si se cambió el nombre de usuario, dejar lápida del anterior para que
-    // la sincronización no lo reviva como usuario duplicado en otras PCs.
-    const antes=normU(actual.username);
-    if(antes&&antes!==username){
-      USERS.push({id:actual.id+'_ren',username:actual.username,name:actual.name,
-        short:'',role:actual.role,access:'readonly',emoji:actual.emoji,color:actual.color,
-        hash:'',deleted:true,updated:Date.now()});
-    }
-    Object.assign(actual,{username,name,short,role,access,emoji:selEmoji,color:selColor,hash,deleted:false,updated:Date.now()});
-    // Si el admin se editó a sí mismo, refrescar la sesión en curso
-    if(currentUser&&currentUser.id===actual.id){
-      currentUser=Object.assign({},actual);
-      sessionStorage.setItem('enee_session',JSON.stringify(currentUser));
-      renderChip();
-    }
-  } else {
-    USERS.push({id:'u_'+Date.now()+'_'+Math.random().toString(36).slice(2,7),
-      username,name,short,role,access,emoji:selEmoji,color:selColor,hash,updated:Date.now()});
-  }
-  saveUsers(USERS);renderUTable();populateRecibido();
-  showToast(actual?'✅ Usuario actualizado':'✅ Usuario creado');
-  initUForm(null);switchAtab('tabU');
-  await syncUsers(true);
-  renderUTable();populateRecibido();
+  guardandoUsuario=true;
+  const {err,res}=await enviar({accion:'guardarPersona',original,persona:{username,name,
+    short:document.getElementById('a_short').value.trim()||name.split(' ')[0],
+    role:document.getElementById('a_role').value,access:document.getElementById('a_access').value,
+    emoji:selEmoji,color:selColor}});
+  guardandoUsuario=false;
+  if(err){showToast('No se guardó: '+err.message,'',true);return;}
+  USERS=res.personas;
+  identificar(currentUser.access);
+  showToast(original?'✅ Usuario actualizado':'✅ Usuario creado');
+  initUForm(null);switchAtab('tabU');renderUTable();
 }
 
 function populateRecibido(){
-  USERS=mergeUsers(loadUsers(),USERS);
   const sel=document.getElementById('f_recibido');
   if(!sel)return;
-  const prev=sel.value;
+  const prev=sel.value,nombres=activeUsers().map(u=>u.name);
+  if(currentUser&&nombres.indexOf(currentUser.name)<0)nombres.push(currentUser.name);
   sel.innerHTML='<option value="">-- Seleccionar --</option>'+
-    activeUsers().map(u=>'<option value="'+esc(u.name)+'">'+esc(u.name)+'</option>').join('')+
+    nombres.map(n=>'<option value="'+esc(n)+'">'+esc(n)+'</option>').join('')+
     '<option value="otro">— Otro —</option>';
   if(prev)sel.value=prev;
 }
 
 // ============================================================
-// SINCRONIZACIÓN DE USUARIOS CON LA NUBE
-// Sin esto, cada PC guarda su propia lista en localStorage y los usuarios
-// creados en una computadora no existen en las demás.
-// ============================================================
-let usersSynced=false, usersSyncMsg='sin conectar', usersReadyP=null;
-
-// Debe ser IDÉNTICO al TOKEN_USUARIOS del Apps Script
-const USERS_TOKEN='DBS-ENEE-2026';
-
-async function cloudGetUsers(){
-  const res=await jsonp({action:'getusers',token:USERS_TOKEN},15000);
-  if(res&&res.ok&&Array.isArray(res.users))return res.users;
-  throw new Error((res&&res.error)||'el servidor aún no maneja usuarios');
-}
-async function cloudPutUsers(list){
-  // Se envía compacto: JSONP viaja en la URL y ésta tiene límite de tamaño
-  const compacto=list.map(u=>{
-    const o={id:u.id,username:u.username,name:u.name,short:u.short,role:u.role,
-             access:u.access,emoji:u.emoji,color:u.color,hash:u.hash,updated:+u.updated||0};
-    if(u.deleted)o.deleted=1;
-    return o;
-  });
-  const res=await jsonp({action:'saveusers',token:USERS_TOKEN,data:JSON.stringify(compacto)},20000);
-  if(!(res&&res.ok))throw new Error((res&&res.error)||'no se pudo guardar');
-  return true;
-}
-
-async function syncUsers(push){
-  if(!syncEnabled){usersSyncMsg='sincronización desactivada';return false;}
-  let remote=null;
-  try{
-    remote=await cloudGetUsers();
-  }catch(e){
-    usersSynced=false;usersSyncMsg=e.message||'sin conexión';
-    return false;
-  }
-  USERS=mergeUsers(remote,mergeUsers(loadUsers(),USERS));
-  saveUsers(USERS);
-  const cambio=push||USERS.length!==remote.length;
-  if(cambio){
-    try{await cloudPutUsers(USERS);}
-    catch(e){usersSynced=false;usersSyncMsg=e.message||'no se pudo guardar';return false;}
-  }
-  usersSynced=true;usersSyncMsg='sincronizados';
-  return true;
-}
-
-async function sincronizarUsuarios(){
-  showToast('🔄 Sincronizando usuarios...');
-  const ok=await syncUsers(true);
-  renderUTable();populateRecibido();
-  showToast(ok?'✅ Usuarios sincronizados con la nube':'⚠️ '+usersSyncMsg,'',!ok);
-}
-
-// Arranca al cargar la página para que el login ya conozca a los usuarios
-// creados en otras computadoras.
-usersReadyP=new Promise(function(listo){
-  setTimeout(async function(){try{await syncUsers(false);}catch(e){}
-    try{renderUTable();populateRecibido();}catch(e){}
-    listo();},0);
-});
-
-// ============================================================
-// DATA
-// ============================================================
-
-// ============================================================
-// SINCRONIZACIÓN GOOGLE SHEETS (JSONP)
+// CONEXIÓN CON GOOGLE SHEETS
+// Va por POST y lleva la sesión del Portal: no queda en ninguna dirección.
 // ============================================================
 const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxhj-IjrAhOjXveIRbyzKsmJFFRWkXn5sl0Qgck6cK_0mcm55Zwy6MIHR2ROjFQ9AJH/exec';
-let syncEnabled = true;
-let jsonpCounter = 0;
 
-function jsonp(params, timeoutMs) {
-  return new Promise((resolve, reject) => {
-    const cb = 'eneeCb_' + (++jsonpCounter) + '_' + Date.now();
-    const s = document.createElement('script');
-    let done = false;
-    const cleanup = () => {
-      try { delete window[cb]; } catch(e) { window[cb] = undefined; }
-      if (s.parentNode) s.parentNode.removeChild(s);
-    };
-    window[cb] = (data) => { done = true; cleanup(); resolve(data); };
-    const qs = Object.keys(params).map(k => encodeURIComponent(k)+'='+encodeURIComponent(params[k])).join('&');
-    s.src = SCRIPT_URL + '?' + qs + '&callback=' + cb;
-    s.onerror = () => { if(!done){ cleanup(); reject(new Error('Error de red')); } };
-    document.body.appendChild(s);
-    setTimeout(() => { if(!done){ cleanup(); reject(new Error('Tiempo agotado')); } }, timeoutMs || 25000);
-  });
+// Responde siempre {err,res}. err.codigo dice por qué lo rechazó: red, portal, permiso, cambio, borrado...
+async function pedir(cuerpo){
+  const falla=(t,codigo,actual)=>{const err=new Error(t);err.codigo=codigo||'';err.actual=actual;return {err};};
+  const token=()=>localStorage.getItem(Portal.CONFIG.claveToken)||'';
+  const enviado=token(),corte=new AbortController(),t=setTimeout(()=>corte.abort(),45000);
+  let res=null;
+  try{
+    const r=await fetch(SCRIPT_URL,{method:'POST',credentials:'omit',signal:corte.signal,
+      body:new URLSearchParams({data:JSON.stringify(Object.assign({},cuerpo,{token:enviado}))})});
+    res=await r.json();
+  }catch(e){}
+  clearTimeout(t);
+  if(!res)return falla('Sin conexión con el servidor','red');
+  if(res.codigo==='sesion'&&enviado===token())Portal.salir('expirada');
+  if(!res.ok)return falla(res.error||'El servidor lo rechazó',res.codigo,res.actual);
+  return {res};
 }
+// Todo pasa en fila, de uno en uno: así una lectura nunca trae datos anteriores
+// a algo que ya se guardó.
+let fila=Promise.resolve();
+function enviar(cuerpo){
+  const p=fila.then(()=>pedir(cuerpo));
+  fila=p;
+  return p;
+}
+function sinRed(err){return err.codigo==='red'||err.codigo==='portal'||err.codigo==='sesion';}
 
 function setSyncStatus(state, msg) {
   const el = document.getElementById('syncStatus');
@@ -903,32 +635,35 @@ function setSyncStatus(state, msg) {
   const map = {
     ok:      ['#dcfce7','#166534','☁️'],
     sync:    ['#dbeafe','#1e40af','🔄'],
-    err:     ['#fee2e2','#b91c1c','⚠️'],
-    offline: ['#f3f4f6','#6b7280','📴']
+    err:     ['#fee2e2','#b91c1c','⚠️']
   };
   const [bg,fg,ic] = map[state] || map.ok;
-  // Si hay error/offline, mostrar botón de reintento
-  const retry = (state==='err'||state==='offline')
+  // Si hay error, mostrar botón de reintento
+  const retry = state==='err'
     ? ' <button onclick="cloudLoad(false)" style="margin-left:6px;background:#fff;border:1px solid currentColor;border-radius:5px;padding:1px 7px;font-size:11px;cursor:pointer;font-weight:700;">↺ Reintentar</button>'
     : '';
+  const otros = state==='ok' && currentUser ? pendientesAjenos().length : 0;
+  if (otros) msg += ' · ' + otros + ' de otro usuario sin subir en esta PC';
   el.style.background = bg; el.style.color = fg;
-  el.innerHTML = ic + ' ' + msg + retry;
+  el.innerHTML = ic + ' ' + esc(msg) + retry;
 }
+function estadoErr(err){setSyncStatus('err',err.codigo==='red'?'Sin conexión':err.message);}
 
+// Lee una fecha escrita como dd/mm/aaaa, dd-mm-aa o aaaa-mm-dd. null si no es una fecha.
+function leerFecha(s){
+  s=String(s||'').trim();
+  let m=s.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4}|\d{2})$/),y,mo,d;
+  if(m){d=+m[1];mo=+m[2];y=+m[3]+(m[3].length===2?2000:0);}
+  else if((m=s.match(/^(\d{4})[\/\-.](\d{1,2})[\/\-.](\d{1,2})$/))){y=+m[1];mo=+m[2];d=+m[3];}
+  else return null;
+  if(mo<1||mo>12||d<1||d>new Date(y,mo,0).getDate())return null;
+  return {y,mo,d};
+}
 
 // Deduce año/mes a partir de la fecha de ingreso (o del documento como respaldo)
 function normalizarPeriodo(r) {
-  const leer = (s) => {
-    if (!s) return null;
-    s = String(s).trim();
-    let m = s.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})$/);   // dd/mm/aaaa
-    if (m) return { y: +m[3], mo: +m[2] };
-    m = s.match(/^(\d{4})[\/\-.](\d{1,2})[\/\-.](\d{1,2})$/);       // aaaa-mm-dd
-    if (m) return { y: +m[1], mo: +m[2] };
-    return null;
-  };
-  const p = leer(r.fecha_ingreso) || leer(r.fecha_doc);
-  if (p && p.mo >= 1 && p.mo <= 12) {
+  const p = leerFecha(r.fecha_ingreso) || leerFecha(r.fecha_doc);
+  if (p) {
     r.year = p.y; r.month = p.mo;
   } else {
     r.year  = parseInt(r.year)  || new Date().getFullYear();
@@ -938,127 +673,90 @@ function normalizarPeriodo(r) {
   return r;
 }
 
+let cargado=false, cargando=false, falloCarga=false;
 async function cloudLoad(silent) {
-  if (!syncEnabled) return;
+  if (cargando) return;
+  cargando = true;
   setSyncStatus('sync','Cargando...');
-  try {
-    const res = await jsonp({action:'get'});
-    if (res && res.ok) {
-      // Registros creados sin conexión (todavía sin _id): NO se descartan.
-      // Registros locales pendientes de subir (sin _id del servidor)
-      const pendientes = DATA.filter(r => r._pend && !r._id);
-      DATA = res.data.map(r => normalizarPeriodo(r));
-      if (pendientes.length) {
-        // Deduplicar: no reinsertar pendientes cuyo memo+fecha ya llegó de la nube
-        const yaEnNube = new Set(DATA.map(r => r.memo+'|'+r.fecha_ingreso+'|'+(r.year||'')+'|'+(r.month||'')));
-        const nuevos = pendientes.filter(r => !yaEnNube.has(r.memo+'|'+r.fecha_ingreso+'|'+(r.year||'')+'|'+(r.month||'')));
-        nuevos.forEach(r => DATA.push(r));
-        saveLocal();
-        const viejos = nuevos.filter(r => !r._op);
-        if(viejos.length) cloudUploadAll(viejos).then(() => { viejos.forEach(r=>{ if(r._id) delete r._pend; }); saveLocal(); });
-        if(nuevos.some(r => r._op)) setTimeout(reintentarPendientes, 400);
-      }
-      saveLocal();
-      buildTabs(); renderTable();
-      setSyncStatus('ok','Sincronizado (' + DATA.length + ')');
-      if (correlServidor !== true) verificarServidorCorrel();
-      if (!silent) showToast('☁️ ' + DATA.length + ' registros cargados de la nube' +
-        (pendientes.length ? ' · ' + pendientes.length + ' pendiente(s) subiendo' : ''));
-    } else {
-      setSyncStatus('err','Error');
-      if (!silent) showToast('Error al cargar: ' + (res && res.error), '', true);
-    }
-  } catch(e) {
-    setSyncStatus('err','Sin conexión');
-    if (!silent) showToast('No se pudo conectar con la nube', '', true);
+  const {err,res} = await enviar({accion:'todo'});
+  cargando = false;
+  if (err) {
+    falloCarga = !cargado;
+    estadoErr(err); renderTable();
+    if (!silent) showToast('No se pudo cargar: ' + err.message, '', true);
+    return;
   }
+  // Los registros creados sin conexión todavía no están en la hoja: NO se descartan.
+  const pendientes = DATA.filter(r => r._pend);
+  DATA = res.registros.concat(pendientes);
+  cargado = true; falloCarga = false;
+  USERS = res.personas;
+  traerPendientesViejos();
+  identificar(res.acceso);
+  buildTabs(); renderTable();
+  if (document.getElementById('adminOverlay').classList.contains('open')) renderUTable();
+  const mios = DATA.filter(r => r._pend).length;
+  setSyncStatus('ok','Sincronizado (' + res.registros.length + ')');
+  if (!silent) showToast('☁️ ' + res.registros.length + ' registros cargados de la nube' + (mios ? ' · ' + mios + ' pendiente(s)' : ''));
+  if (mios) setTimeout(reintentarPendientes, 400);
 }
 
-async function cloudSave(rec) {
-  if (!syncEnabled) return {ok:false};
-  setSyncStatus('sync','Guardando...');
-  try {
-    const res = await jsonp({action:'save', data: JSON.stringify(rec)});
-    if (res && res.ok) {
-      rec._id = res.id;
-      setSyncStatus('ok','Guardado');
-      return res;
-    }
-    setSyncStatus('err','Error');
-    return {ok:false};
-  } catch(e) {
-    setSyncStatus('err','Sin conexión');
-    return {ok:false};
-  }
+// Sube lo que quedó guardado en esta PC por falta de conexión
+async function subirPendientes(){
+  const n=DATA.filter(r=>r._pend).length;
+  if(!n){showToast('✅ No hay registros pendientes en esta PC');return;}
+  await reintentarPendientes();
+  const q=DATA.filter(r=>r._pend).length;
+  if(q)showToast('⚠️ Quedan '+q+' registro(s) sin subir','',true);
 }
 
-async function cloudDelete(id) {
-  if (!syncEnabled || !id) return;
-  setSyncStatus('sync','Eliminando...');
-  try {
-    await jsonp({action:'delete', id: id});
-    setSyncStatus('ok','Eliminado');
-  } catch(e) { setSyncStatus('err','Sin conexión'); }
-}
-
-// Subida masiva con barra de progreso
-async function cloudUploadAll(records) {
-  let ok = 0, fail = 0;
-  for (let i = 0; i < records.length; i++) {
-    setSyncStatus('sync', 'Subiendo ' + (i+1) + '/' + records.length);
-    try {
-      const res = await jsonp({action:'save', data: JSON.stringify(records[i])});
-      if (res && res.ok) { records[i]._id = res.id; ok++; } else fail++;
-    } catch(e) { fail++; }
-  }
-  setSyncStatus('ok','Sincronizado');
-  return {ok, fail};
-}
-
-// Migración inicial: sube todo lo que hay en local a la nube
-async function migrarALaNube() {
-  if (!confirm('Se subirán ' + DATA.length + ' registros locales a Google Sheets.\n\n¿Continuar? Puede tardar varios minutos.')) return;
-  const r = await cloudUploadAll(DATA);
-  saveLocal();
-  showToast('☁️ Subidos: ' + r.ok + (r.fail ? ' · Fallidos: ' + r.fail : ''));
-  await cloudLoad(true);
-}
-
-
-// Recalcula año/mes de todos los registros de la nube y los reescribe
+// Recalcula año/mes de todos los registros de la hoja
 async function repararMeses() {
-  if (!confirm('Se revisarán los ' + DATA.length + ' registros y se corregirá el mes de los que estén mal.\n\n¿Continuar?')) return;
-  const malos = [];
-  DATA.forEach(r => {
-    const antesY = r.year, antesM = r.month;
-    normalizarPeriodo(r);
-    if (r.year !== antesY || r.month !== antesM) malos.push(r);
-  });
-  if (!malos.length) { showToast('✅ Todos los meses ya estaban correctos'); buildTabs(); renderTable(); return; }
-  saveLocal(); buildTabs(); renderTable();
-  showToast('Corrigiendo ' + malos.length + ' registros...');
-  const res = await cloudUploadAll(malos);
-  showToast('✅ Corregidos: ' + res.ok + (res.fail ? ' · Fallidos: ' + res.fail : ''));
+  if (!confirm('Se revisarán los registros de la hoja y se corregirá el mes de los que no coincidan con su fecha de ingreso.\n\n¿Continuar?')) return;
+  setSyncStatus('sync','Corrigiendo...');
+  const {err,res} = await enviar({accion:'repararMeses'});
+  if (err) { estadoErr(err); showToast('No se corrigió: ' + err.message, '', true); return; }
+  showToast(res.cambios ? '✅ Corregidos: ' + res.cambios : '✅ Todos los meses ya estaban correctos');
+  await cloudLoad(true);
 }
 
 async function probarConexion() {
   setSyncStatus('sync','Probando...');
-  try {
-    const res = await jsonp({action:'ping'});
-    if (res && res.ok) { setSyncStatus('ok','Conectado'); showToast('✅ Conexión exitosa con Google Sheets'); }
-    else { setSyncStatus('err','Error'); showToast('Respuesta inesperada', '', true); }
-  } catch(e) {
-    setSyncStatus('err','Sin conexión');
-    showToast('❌ No se pudo conectar. Revisa la URL del script.', '', true);
-  }
+  const {err} = await enviar({accion:'ping'});
+  if (err) { estadoErr(err); showToast('❌ No se pudo conectar', '', true); return; }
+  setSyncStatus('ok','Conectado'); showToast('✅ Conexión exitosa con Google Sheets');
 }
 
 const MONTHS={1:'Enero',2:'Febrero',3:'Marzo',4:'Abril',5:'Mayo',6:'Junio',7:'Julio',8:'Agosto',9:'Septiembre',10:'Octubre',11:'Noviembre',12:'Diciembre'};
-let DATA = [{"num": "1", "instruc": "543", "fecha_ingreso": "01/06/2026", "memo": "MEMO UBSNO-40-AP-I/V/2026", "asunto": "Remisión beneficio trámite de pago según cláusula          # 40 (ALIMENTACIÓN POR PROLOGACIÓN DE JORNADA) CCV area:NOR OCCIDENTE.", "dirigido": "Lic. Cinthia Murillo                Jefe Depto.    Bienestar Social", "fecha_doc": "28/05/2026", "recibido": "Carmen    Cáceres", "entregado": "ROSA GARCIA", "year": 2026, "month": 6, "month_name": "Junio"}, {"num": "2", "instruc": "544", "fecha_ingreso": "01/06/2026", "memo": "MEMO UBSNO-83-COD-SS/V/2026", "asunto": "Remisión trámite de pago clasula # 83 \"BONIFICACIÓN POR TRABAJOS EN DIAS ESPECIALES\" CCV area: NOR OCCIDENTE.", "dirigido": "Lic. Cinthia Murillo                Jefe Depto.    Bienestar Social", "fecha_doc": "22/05/2026", "recibido": "Carmen    Cáceres", "entregado": "SARA SAUCEDA                                                           03-06-2026", "year": 2026, "month": 6, "month_name": "Junio"}, {"num": "3", "instruc": "545", "fecha_ingreso": "01/06/2026", "memo": "Solicitud trámite de pago clausula # 57 CCV del empleado: MARCIO ANTONIO HERNANDEZ IZAGUIRRE # 845.", "asunto": "Solicitud trámite de pago clausula # 57 CCV del empleado: MARCIO ANTONIO HERNANDEZ IZAGUIRRE # 845.", "dirigido": "Lic. Cinthia Murillo                Jefe Depto.    Bienestar Social", "fecha_doc": "25/05/2026", "recibido": "Carmen    Cáceres", "entregado": "WENDY IZAGUIRRE                                                     03-06-2026", "year": 2026, "month": 6, "month_name": "Junio"}, {"num": "4", "instruc": "546", "fecha_ingreso": "01/06/2026", "memo": "Solicitud trámite de pago clausula # 57 CCV de la empleada: DENIA IVETH CERRATO REYES # 16280.", "asunto": "Solicitud trámite de pago clausula # 57 CCV de la empleada: DENIA IVETH CERRATO REYES # 16280.", "dirigido": "Lic. Cinthia Murillo                Jefe Depto.    Bienestar Social", "fecha_doc": "01/06/2026", "recibido": "Carmen    Cáceres", "entregado": "", "year": 2026, "month": 6, "month_name": "Junio"}, {"num": "5", "instruc": "547", "fecha_ingreso": "03/06/2026", "memo": "PERMISO SINDICAL de la empleada: LEXANDRA MARCELA DUARTE GALVEZ       #  15760 los días MIERCOLES 03, JUEVES 04 Y VIERNES 05 DE JUNIO/2026.", "asunto": "PERMISO SINDICAL de la empleada: LEXANDRA MARCELA DUARTE GALVEZ       #  15760 los días MIERCOLES 03, JUEVES 04 Y VIERNES 05 DE JUNIO/2026.", "dirigido": "Lic. Cinthia Murillo                Jefe Depto.    Bienestar Social", "fecha_doc": "03/06/2026", "recibido": "Carmen    Cáceres", "entregado": "CONOCIMIENTO Y ARCHIVO", "year": 2026, "month": 6, "month_name": "Junio"}, {"num": "6", "instruc": "548", "fecha_ingreso": "03/06/2026", "memo": "OFICIO CHACARL-JEF-071-2026", "asunto": "Remisión trámite de pago clasula # 83 \"BONIFICACIÓN POR TRABAJOS EN DIAS ESPECIALES\" CCV area: CENTRAL HIDROELECTRICA CAÑAVERAL RIO LINDO", "dirigido": "Lic. Cinthia Murillo                Jefe Depto.    Bienestar Social", "fecha_doc": "04/06/2026", "recibido": "Carmen    Cáceres", "entregado": "SARA SAUCEDA 05-06-2026", "year": 2026, "month": 6, "month_name": "Junio"}, {"num": "7", "instruc": "549", "fecha_ingreso": "03/06/2026", "memo": "Solicitud trámite de pago clausula # 57 CCV del empleado: ISAUL PEREZ BUESO # 3443.", "asunto": "Solicitud trámite de pago clausula # 57 CCV del empleado: ISAUL PEREZ BUESO # 3443.", "dirigido": "Lic. Cinthia Murillo                Jefe Depto.    Bienestar Social", "fecha_doc": "26/05/2026", "recibido": "Carmen    Cáceres", "entregado": "WENDY IZAGUIRRE 05-06-2026", "year": 2026, "month": 6, "month_name": "Junio"}, {"num": "8", "instruc": "550", "fecha_ingreso": "03/06/2026", "memo": "Nota del STENEE para realizar las gestiones administrativas y presupuestaria en aplicación a la clausula # 88 CCV CONFRATERNIDAD DEL DÍA DEL EMPLEADO DE LA ENEE.", "asunto": "Nota del STENEE para realizar las gestiones administrativas y presupuestaria en aplicación a la clausula # 88 CCV CONFRATERNIDAD DEL DÍA DEL EMPLEADO DE LA ENEE.", "dirigido": "Lic. Cinthia Murillo                Jefe Depto.    Bienestar Social", "fecha_doc": "03/06/2026", "recibido": "Carmen    Cáceres", "entregado": "HACER NOTA RESERVA PRESUPUESTARIA", "year": 2026, "month": 6, "month_name": "Junio"}, {"num": "9", "instruc": "551", "fecha_ingreso": "03/06/2026", "memo": "Nota del STENEE para realizar las gestiones administrativas y presupuestaria en aplicación a la clausula # 74 CCV JUGUETES PARA HIJOS DE LOS TRABAJADORES 2026 asi mismo iniciar con la conformidad de las cimisiones con el fin de trabajar en conjunto ENEE/STENEE.", "asunto": "Nota del STENEE para realizar las gestiones administrativas y presupuestaria en aplicación a la clausula # 74 CCV JUGUETES PARA HIJOS DE LOS TRABAJADORES 2026 asi mismo iniciar con la conformidad de las cimisiones con el fin de trabajar en conjunto ENEE/STENEE.", "dirigido": "Lic. Cinthia Murillo                Jefe Depto.    Bienestar Social", "fecha_doc": "03/06/2026", "recibido": "Carmen    Cáceres", "entregado": "WENDY IZAGUIRRE 05-06-2026", "year": 2026, "month": 6, "month_name": "Junio"}, {"num": "10", "instruc": "552", "fecha_ingreso": "03/06/2026", "memo": "MEMO DL-481-VI-2026", "asunto": "Remisión DICTAMEN LEGAL DL-ENEE-181-V-2026", "dirigido": "Lic. Cinthia Murillo                Jefe Depto.    Bienestar Social", "fecha_doc": "01/06/2026", "recibido": "Carmen    Cáceres", "entregado": "GUSTAVO RODRIGUEZ 03-06-2026", "year": 2026, "month": 6, "month_name": "Junio"}, {"num": "10", "instruc": "552", "fecha_ingreso": "03/06/2026", "memo": "MEMO DL-480-VI-2026", "asunto": "Remisión DICTAMEN LEGAL DL-ENEE-179-V-2026", "dirigido": "Lic. Cinthia Murillo                Jefe Depto.    Bienestar Social", "fecha_doc": "", "recibido": "Carmen    Cáceres", "entregado": "", "year": 2026, "month": 6, "month_name": "Junio"}, {"num": "10", "instruc": "552", "fecha_ingreso": "03/06/2026", "memo": "MEMO DL-479-VI-2026", "asunto": "Remisión DICTAMEN LEGAL DL-ENEE-180-V-2026", "dirigido": "Lic. Cinthia Murillo                Jefe Depto.    Bienestar Social", "fecha_doc": "", "recibido": "Carmen    Cáceres", "entregado": "", "year": 2026, "month": 6, "month_name": "Junio"}, {"num": "11", "instruc": "553", "fecha_ingreso": "03/06/2026", "memo": "Solicitud trámite de pago clausula # 57 CCV del empleado: MARIO MELENDEZ #15720.", "asunto": "Solicitud trámite de pago clausula # 57 CCV del empleado: MARIO MELENDEZ #15720.", "dirigido": "Lic. Cinthia Murillo                Jefe Depto.    Bienestar Social", "fecha_doc": "01/06/2026", "recibido": "Carmen    Cáceres", "entregado": "WENDY IZAGUIRRE 05-06-2026", "year": 2026, "month": 6, "month_name": "Junio"}, {"num": "12", "instruc": "554", "fecha_ingreso": "03/06/2026", "memo": "MEMO AUXPLACHPATU-III-021-VI-2026", "asunto": "Remisión beneficio trámite de pago según cláusula          # 40 (ALIMENTACIÓN POR PROLOGACIÓN DE JORNADA) CCV area: CENTRAL HIDROLECTRICA PATUCA III.", "dirigido": "Lic. Cinthia Murillo                Jefe Depto.    Bienestar Social", "fecha_doc": "01/06/2026", "recibido": "Carmen    Cáceres", "entregado": "ADRIANA SALINAS", "year": 2026, "month": 6, "month_name": "Junio"}, {"num": "13", "instruc": "555", "fecha_ingreso": "03/06/2026", "memo": "MEMO AUXPLACHPATU-III-022-VI-2026", "asunto": "Remisión beneficio trámite de pago según cláusula          # 83 (BONIFICACIÓN POR TRABAJOS EN DIAS ESPECIALES) CCV area: CENTRAL HIDROLECTRICA PATUCA III.", "dirigido": "Lic. Cinthia Murillo                Jefe Depto.    Bienestar Social", "fecha_doc": "01/06/2026", "recibido": "Carmen    Cáceres", "entregado": "SARA SAUCEDA", "year": 2026, "month": 6, "month_name": "Junio"}, {"num": "14", "instruc": "556", "fecha_ingreso": "03/06/2026", "memo": "MEMO AUXPLACHPATU-III-025-VI-2026", "asunto": "Remisión beneficio trámite de pago según cláusula          # 83 (BONIFICACIÓN POR TRABAJOS EN DIAS ESPECIALES) CCV area: CENTRAL HIDROLECTRICA PATUCA III.", "dirigido": "Lic. Cinthia Murillo                Jefe Depto.    Bienestar Social", "fecha_doc": "01/06/2026", "recibido": "Carmen    Cáceres", "entregado": "SARA SAUCEDA", "year": 2026, "month": 6, "month_name": "Junio"}, {"num": "15", "instruc": "557", "fecha_ingreso": "03/06/2026", "memo": "MEMO DAGE-447-VI-2026", "asunto": "Remisión trámite de pago Clausula # 40 CCV area: GENERACIÓN, Central Hidroelectrica Francisco Morazan.", "dirigido": "Lic. Cinthia Murillo                Jefe Depto.    Bienestar Social", "fecha_doc": "03/06/2026", "recibido": "Carmen    Cáceres", "entregado": "ADRIANA SALINAS", "year": 2026, "month": 6, "month_name": "Junio"}, {"num": "16", "instruc": "558", "fecha_ingreso": "04/06/2026", "memo": "MEMO DRL-0996-V-2026", "asunto": "Solicitud de Constancia para trámite de Finiquito y pago de prestaciones del   ex empleado: HECTOR FERNANDO BECERRA ANDINO # 16646.", "dirigido": "Lic. Cinthia Murillo                Jefe Depto.    Bienestar Social", "fecha_doc": "01/06/2026", "recibido": "Carmen    Cáceres", "entregado": "GUSTAVO RODRIGUEZ 10-06-2026", "year": 2026, "month": 6, "month_name": "Junio"}, {"num": "17", "instruc": "559", "fecha_ingreso": "04/06/2026", "memo": "MEMO UBSNO-40-AP-3-VI-2026", "asunto": "Remisión beneficio trámite de pago según cláusula          # 40 (ALIMENTACIÓN POR PROLOGACIÓN DE JORNADA) CCV area: NOR OCCIDENTE.", "dirigido": "Lic. Cinthia Murillo                Jefe Depto.    Bienestar Social", "fecha_doc": "03/06/2026", "recibido": "Carmen    Cáceres", "entregado": "ROSA GARCIA                                                                                                08-06-2026", "year": 2026, "month": 6, "month_name": "Junio"}, {"num": "17", "instruc": "559", "fecha_ingreso": "04/06/2026", "memo": "MEMO UBSNO-40-AP-2-VI-2026", "asunto": "Remisión beneficio trámite de pago según cláusula          # 40 (ALIMENTACIÓN POR PROLOGACIÓN DE JORNADA) CCV area: NOR OCCIDENTE.", "dirigido": "Lic. Cinthia Murillo                Jefe Depto.    Bienestar Social", "fecha_doc": "03/06/2026", "recibido": "Carmen    Cáceres", "entregado": "ROSA GARCIA                                                                                                08-06-2026", "year": 2026, "month": 6, "month_name": "Junio"}, {"num": "18", "instruc": "560", "fecha_ingreso": "05/06/2026", "memo": "MEMO DRL-1009-VI-2026", "asunto": "Remisión DICTAMEN CLAUSULA # 57 CCV del empleado: CARLOS MANUEL HENRIQUEZ DOBLADO # 16554.", "dirigido": "Lic. Cinthia Murillo                Jefe Depto.    Bienestar Social", "fecha_doc": "01/06/2026", "recibido": "Carmen    Cáceres", "entregado": "WENDY IZAGUIRRE 09-06-2026", "year": 2026, "month": 6, "month_name": "Junio"}, {"num": "19", "instruc": "561", "fecha_ingreso": "05/06/2026", "memo": "MEMO UCODCS-294-V-2026", "asunto": "Remisión beneficio trámite de pago según cláusula          # 40 (ALIMENTACIÓN POR PROLOGACIÓN DE JORNADA) CCV area: DISTRIBUCIÓN, CENTRO SUR", "dirigido": "Lic. Cinthia Murillo                Jefe Depto.    Bienestar Social", "fecha_doc": "25/05/2026", "recibido": "Carmen    Cáceres", "entregado": "ROSA GARCIA", "year": 2026, "month": 6, "month_name": "Junio"}, {"num": "19", "instruc": "561", "fecha_ingreso": "05/06/2026", "memo": "MEMO UCODCS-283-V-2026", "asunto": "Remisión beneficio trámite de pago según cláusula          # 40 (ALIMENTACIÓN POR PROLOGACIÓN DE JORNADA) CCV area: DISTRIBUCIÓN, CENTRO SUR", "dirigido": "Lic. Cinthia Murillo                Jefe Depto.    Bienestar Social", "fecha_doc": "20/05/2026", "recibido": "Carmen    Cáceres", "entregado": "", "year": 2026, "month": 6, "month_name": "Junio"}, {"num": "19", "instruc": "561", "fecha_ingreso": "05/06/2026", "memo": "MEMO UCODCS-282-V-2026", "asunto": "Remisión beneficio trámite de pago según cláusula          # 40 (ALIMENTACIÓN POR PROLOGACIÓN DE JORNADA) CCV area: DISTRIBUCIÓN, CENTRO SUR", "dirigido": "Lic. Cinthia Murillo                Jefe Depto.    Bienestar Social", "fecha_doc": "20/05/2026", "recibido": "Carmen    Cáceres", "entregado": "", "year": 2026, "month": 6, "month_name": "Junio"}, {"num": "19", "instruc": "561", "fecha_ingreso": "05/06/2026", "memo": "MEMO UCODCS-281-V-2026", "asunto": "Remisión beneficio trámite de pago según cláusula          # 40 (ALIMENTACIÓN POR PROLOGACIÓN DE JORNADA) CCV area: DISTRIBUCIÓN, CENTRO SUR", "dirigido": "Lic. Cinthia Murillo                Jefe Depto.    Bienestar Social", "fecha_doc": "20/05/2026", "recibido": "Carmen    Cáceres", "entregado": "", "year": 2026, "month": 6, "month_name": "Junio"}, {"num": "19", "instruc": "561", "fecha_ingreso": "05/06/2026", "memo": "MEMO UCODCS-280-V-2026", "asunto": "Remisión beneficio trámite de pago según cláusula          # 40 (ALIMENTACIÓN POR PROLOGACIÓN DE JORNADA) CCV area: DISTRIBUCIÓN, CENTRO SUR", "dirigido": "Lic. Cinthia Murillo                Jefe Depto.    Bienestar Social", "fecha_doc": "20/05/2026", "recibido": "Carmen    Cáceres", "entregado": "", "year": 2026, "month": 6, "month_name": "Junio"}, {"num": "19", "instruc": "561", "fecha_ingreso": "05/06/2026", "memo": "MEMO UCODCS-279-V-2026", "asunto": "Remisión beneficio trámite de pago según cláusula          # 40 (ALIMENTACIÓN POR PROLOGACIÓN DE JORNADA) CCV area: DISTRIBUCIÓN, CENTRO SUR", "dirigido": "Lic. Cinthia Murillo                Jefe Depto.    Bienestar Social", "fecha_doc": "20/05/2026", "recibido": "Carmen    Cáceres", "entregado": "", "year": 2026, "month": 6, "month_name": "Junio"}, {"num": "19", "instruc": "561", "fecha_ingreso": "05/06/2026", "memo": "MEMO UCODCS-278-V-2026", "asunto": "Remisión beneficio trámite de pago según cláusula          # 40 (ALIMENTACIÓN POR PROLOGACIÓN DE JORNADA) CCV area: DISTRIBUCIÓN, CENTRO SUR", "dirigido": "Lic. Cinthia Murillo                Jefe Depto.    Bienestar Social", "fecha_doc": "20/05/2026", "recibido": "Carmen    Cáceres", "entregado": "", "year": 2026, "month": 6, "month_name": "Junio"}, {"num": "20", "instruc": "562", "fecha_ingreso": "05/06/2026", "memo": "COORDINACIÓN REGIONAL  N.O                                          UNIDAD DE BIENESTAR SOCIAL N.O.                                     PLAN MÉDICO", "asunto": "Remisión trámite de pago según cláusula # 55 CCV por reembolso de los empleados por GASTOS MÉDICOS cubietos por el PLAN MÉDICO area: NOR OCCIDENTE.", "dirigido": "Lic. Cinthia Murillo                Jefe Depto.    Bienestar Social", "fecha_doc": "03/06/2026", "recibido": "Carmen    Cáceres", "entregado": "ADRIANA SALINAS", "year": 2026, "month": 6, "month_name": "Junio"}, {"num": "21", "instruc": "563", "fecha_ingreso": "05/06/2026", "memo": "MEMO DRL-1039-VI-2026", "asunto": "Solicitud de Constancia para trámite de Finiquito y pago de prestaciones del   ex empleado: SUSY WALESKA NUÑEZ GALE           # 16464.", "dirigido": "Lic. Cinthia Murillo                Jefe Depto.    Bienestar Social", "fecha_doc": "04/06/2026", "recibido": "Carmen    Cáceres", "entregado": "", "year": 2026, "month": 6, "month_name": "Junio"}, {"num": "22", "instruc": "564", "fecha_ingreso": "05/06/2026", "memo": "MEMO DRL-1036-VI-2026", "asunto": "Solicitud de Constancia para trámite de Finiquito y pago de prestaciones del   ex empleado: MARIO ENRIQUE ELVIR GUERRERO # 6198.", "dirigido": "Lic. Cinthia Murillo                Jefe Depto.    Bienestar Social", "fecha_doc": "03/06/2026", "recibido": "Carmen    Cáceres", "entregado": "", "year": 2026, "month": 6, "month_name": "Junio"}, {"num": "23", "instruc": "565", "fecha_ingreso": "05/06/2026", "memo": "MEMO DRL-0902-V-2026", "asunto": "Solicitud de Constancia para trámite de Finiquito y pago de prestaciones del   ex empleado: JOSÉ ADAN GONZALEZ ELVIR           # 11535.", "dirigido": "Lic. Cinthia Murillo                Jefe Depto.    Bienestar Social", "fecha_doc": "18/05/2026", "recibido": "Carmen    Cáceres", "entregado": "", "year": 2026, "month": 6, "month_name": "Junio"}, {"num": "24", "instruc": "566", "fecha_ingreso": "05/06/2026", "memo": "MEMO DDCO-0567-VI-2026", "asunto": "Remisión de LISTADO DE EMPLEADOS ACTIVOS E INACTIVOS.", "dirigido": "Lic. Cinthia Murillo                Jefe Depto.    Bienestar Social", "fecha_doc": "05/06/2026", "recibido": "Carmen    Cáceres", "entregado": "SARA SAUCEDA                                          09-06-2026", "year": 2026, "month": 6, "month_name": "Junio"}, {"num": "25", "instruc": "567", "fecha_ingreso": "08/06/2026", "memo": "MEMO UCODCS-293-V-2026", "asunto": "Remisión beneficio trámite de pago según cláusula          # 40 (ALIMENTACIÓN POR PROLOGACIÓN DE JORNADA) CCV area: DISTRIBUCIÓN, CENTRO SUR", "dirigido": "Lic. Cinthia Murillo                Jefe Depto.    Bienestar Social", "fecha_doc": "20/05/2026", "recibido": "Carmen    Cáceres", "entregado": "ROSA GARCIA", "year": 2026, "month": 6, "month_name": "Junio"}, {"num": "25", "instruc": "567", "fecha_ingreso": "08/06/2026", "memo": "MEMO UCODCS-292-V-2026", "asunto": "Remisión beneficio trámite de pago según cláusula          # 40 (ALIMENTACIÓN POR PROLOGACIÓN DE JORNADA) CCV area: DISTRIBUCIÓN, CENTRO SUR", "dirigido": "Lic. Cinthia Murillo                Jefe Depto.    Bienestar Social", "fecha_doc": "25/05/2026", "recibido": "Carmen    Cáceres", "entregado": "", "year": 2026, "month": 6, "month_name": "Junio"}, {"num": "25", "instruc": "567", "fecha_ingreso": "08/06/2026", "memo": "MEMO UCODCS-291-V-2026", "asunto": "Remisión beneficio trámite de pago según cláusula          # 40 (ALIMENTACIÓN POR PROLOGACIÓN DE JORNADA) CCV area: DISTRIBUCIÓN, CENTRO SUR", "dirigido": "Lic. Cinthia Murillo                Jefe Depto.    Bienestar Social", "fecha_doc": "25/05/2026", "recibido": "Carmen    Cáceres", "entregado": "", "year": 2026, "month": 6, "month_name": "Junio"}, {"num": "25", "instruc": "567", "fecha_ingreso": "08/06/2026", "memo": "MEMO UCODCS-290-V-2026", "asunto": "Remisión beneficio trámite de pago según cláusula          # 40 (ALIMENTACIÓN POR PROLOGACIÓN DE JORNADA) CCV area: DISTRIBUCIÓN, CENTRO SUR", "dirigido": "Lic. Cinthia Murillo                Jefe Depto.    Bienestar Social", "fecha_doc": "25/05/2026", "recibido": "Carmen    Cáceres", "entregado": "", "year": 2026, "month": 6, "month_name": "Junio"}, {"num": "25", "instruc": "567", "fecha_ingreso": "08/06/2026", "memo": "MEMO UCODCS-289-V-2026", "asunto": "Remisión beneficio trámite de pago según cláusula          # 40 (ALIMENTACIÓN POR PROLOGACIÓN DE JORNADA) CCV area: DISTRIBUCIÓN, CENTRO SUR", "dirigido": "Lic. Cinthia Murillo                Jefe Depto.    Bienestar Social", "fecha_doc": "25/05/2026", "recibido": "Carmen    Cáceres", "entregado": "", "year": 2026, "month": 6, "month_name": "Junio"}, {"num": "25", "instruc": "567", "fecha_ingreso": "08/06/2026", "memo": "MEMO UCODCS-288-V-2026", "asunto": "Remisión beneficio trámite de pago según cláusula          # 40 (ALIMENTACIÓN POR PROLOGACIÓN DE JORNADA) CCV area: DISTRIBUCIÓN, CENTRO SUR", "dirigido": "Lic. Cinthia Murillo                Jefe Depto.    Bienestar Social", "fecha_doc": "25/05/2026", "recibido": "Carmen    Cáceres", "entregado": "", "year": 2026, "month": 6, "month_name": "Junio"}, {"num": "26", "instruc": "568", "fecha_ingreso": "08/06/2026", "memo": "MEMO UAPCS-166-V-2026", "asunto": "Remisión beneficio trámite de pago según cláusula          # 40 (ALIMENTACIÓN POR PROLOGACIÓN DE JORNADA) CCV area: ALUMBRADO PUBLICO, CENTRO SUR", "dirigido": "Lic. Cinthia Murillo                Jefe Depto.    Bienestar Social", "fecha_doc": "27/05/2026", "recibido": "Carmen    Cáceres", "entregado": "ROSA GARCIA", "year": 2026, "month": 6, "month_name": "Junio"}, {"num": "26", "instruc": "568", "fecha_ingreso": "08/06/2026", "memo": "MEMO UAPCS-101-IV-2026", "asunto": "Remisión beneficio trámite de pago según cláusula          # 40 (ALIMENTACIÓN POR PROLOGACIÓN DE JORNADA) CCV area: ALUMBRADO PUBLICO, CENTRO SUR", "dirigido": "Lic. Cinthia Murillo                Jefe Depto.    Bienestar Social", "fecha_doc": "09/04/2026", "recibido": "Carmen    Cáceres", "entregado": "", "year": 2026, "month": 6, "month_name": "Junio"}, {"num": "26", "instruc": "568", "fecha_ingreso": "08/06/2026", "memo": "MEMO UAPCS-100-IV-2026", "asunto": "Remisión beneficio trámite de pago según cláusula          # 40 (ALIMENTACIÓN POR PROLOGACIÓN DE JORNADA) CCV area: ALUMBRADO PUBLICO, CENTRO SUR", "dirigido": "Lic. Cinthia Murillo                Jefe Depto.    Bienestar Social", "fecha_doc": "09/04/2026", "recibido": "Carmen    Cáceres", "entregado": "", "year": 2026, "month": 6, "month_name": "Junio"}, {"num": "26", "instruc": "568", "fecha_ingreso": "08/06/2026", "memo": "MEMO UAPCS-99-IV-2026", "asunto": "Remisión beneficio trámite de pago según cláusula          # 40 (ALIMENTACIÓN POR PROLOGACIÓN DE JORNADA) CCV area: ALUMBRADO PUBLICO, CENTRO SUR", "dirigido": "Lic. Cinthia Murillo                Jefe Depto.    Bienestar Social", "fecha_doc": "09/04/2026", "recibido": "Carmen    Cáceres", "entregado": "", "year": 2026, "month": 6, "month_name": "Junio"}, {"num": "27", "instruc": "569", "fecha_ingreso": "08/06/2026", "memo": "Notificación donde  la empleada GRACIELA SALGADO menciona su estado de GRAVIDEZ.", "asunto": "Notificación donde  la empleada GRACIELA SALGADO menciona su estado de GRAVIDEZ.", "dirigido": "Lic. Cinthia Murillo                Jefe Depto.    Bienestar Social", "fecha_doc": "08/06/2026", "recibido": "Carmen    Cáceres", "entregado": "OSCAR PONCE", "year": 2026, "month": 6, "month_name": "Junio"}, {"num": "28", "instruc": "570", "fecha_ingreso": "08/06/2026", "memo": "MEMO UCG-122-V-2026", "asunto": "Solicitud de reunión de trabajo para presentación de matriz preliminar vinculada al  Marcaje de Género.", "dirigido": "Lic. Cinthia Murillo                Jefe Depto.    Bienestar Social", "fecha_doc": "29/05/2026", "recibido": "Carmen    Cáceres", "entregado": "CONOCIMIENTO", "year": 2026, "month": 6, "month_name": "Junio"}, {"num": "29", "instruc": "571", "fecha_ingreso": "08/06/2026", "memo": "MEMO UCG-120-V-2026", "asunto": "Solicitud de apoyo técnico para el fortalecimiento de los procesos administrativos y operativos.", "dirigido": "Lic. Cinthia Murillo                Jefe Depto.    Bienestar Social", "fecha_doc": "28/05/2026", "recibido": "Carmen    Cáceres", "entregado": "", "year": 2026, "month": 6, "month_name": "Junio"}, {"num": "30", "instruc": "572", "fecha_ingreso": "08/06/2026", "memo": "MEMO UCG-124-VI-2026", "asunto": "Solicutd de firma del Acta final de proceso de mesas de trabajo para la implementación operativa del Protocolo", "dirigido": "Lic. Cinthia Murillo                Jefe Depto.    Bienestar Social", "fecha_doc": "08/06/2026", "recibido": "Carmen    Cáceres", "entregado": "", "year": 2026, "month": 6, "month_name": "Junio"}, {"num": "31", "instruc": "573", "fecha_ingreso": "09/06/2026", "memo": "MEMO DDH-488-VI-2026", "asunto": "Nota de presentación al Depto. de Bienestar Social la empleada: AURA PATRICIA MARADIAGA ESCOBAR .", "dirigido": "Lic. Cinthia Murillo                Jefe Depto.    Bienestar Social", "fecha_doc": "08/06/2026", "recibido": "Carmen    Cáceres", "entregado": "CONOCIMIENTO Y ARCHIVO", "year": 2026, "month": 6, "month_name": "Junio"}, {"num": "32", "instruc": "574", "fecha_ingreso": "09/06/2026", "memo": "Nota solicitud trámite de pago clausula # 40 CCV area: LITORAL ATLANTICO.", "asunto": "Nota solicitud trámite de pago clausula # 40 CCV area: LITORAL ATLANTICO.", "dirigido": "Lic. Cinthia Murillo                Jefe Depto.    Bienestar Social", "fecha_doc": "22/05/2026", "recibido": "Carmen    Cáceres", "entregado": "ROSA GARCIA", "year": 2026, "month": 6, "month_name": "Junio"}, {"num": "33", "instruc": "575", "fecha_ingreso": "09/06/2026", "memo": "MEMO UAPLA-036-VI-2026", "asunto": "Remisión trámite de pago clausula # 40 CCV area: LITORAL ATLANTICO", "dirigido": "Lic. Cinthia Murillo                Jefe Depto.    Bienestar Social", "fecha_doc": "02/06/2026", "recibido": "Carmen    Cáceres", "entregado": "ROSA GARCIA", "year": 2026, "month": 6, "month_name": "Junio"}, {"num": "33", "instruc": "575", "fecha_ingreso": "09/06/2026", "memo": "MEMO UAPLA-039-VI-2026", "asunto": "Remisión trámite de pago clausula # 40 CCV area: LITORAL ATLANTICO", "dirigido": "Lic. Cinthia Murillo                Jefe Depto.    Bienestar Social", "fecha_doc": "04/06/2026", "recibido": "Carmen    Cáceres", "entregado": "", "year": 2026, "month": 6, "month_name": "Junio"}, {"num": "34", "instruc": "576", "fecha_ingreso": "09/06/2026", "memo": "Remisión de incapacidad de (62 días) del SEGURO SOCIAL de la empleada: CELIN OSIRIS NARVAEZ BLANDON # 12487.", "asunto": "Remisión de incapacidad de (62 días) del SEGURO SOCIAL de la empleada: CELIN OSIRIS NARVAEZ BLANDON # 12487.", "dirigido": "Lic. Cinthia Murillo                Jefe Depto.    Bienestar Social", "fecha_doc": "03/06/2026", "recibido": "Carmen    Cáceres", "entregado": "LO TIENE                                                      PATY LARIOS", "year": 2026, "month": 6, "month_name": "Junio"}, {"num": "35", "instruc": "577", "fecha_ingreso": "09/06/2026", "memo": "Nota solicitud de reembolso por GASTOS MÉDICOS en aplicación a la clausula # 16 CCV de la empleada: CELIN OSIRIS NARVAEZ BLANDON # 12487, area: DISTRIBUCIÓN, CENTRO SUR.", "asunto": "Nota solicitud de reembolso por GASTOS MÉDICOS en aplicación a la clausula # 16 CCV de la empleada: CELIN OSIRIS NARVAEZ BLANDON # 12487, area: DISTRIBUCIÓN, CENTRO SUR.", "dirigido": "Lic. Cinthia Murillo                Jefe Depto.    Bienestar Social", "fecha_doc": "04/06/2026", "recibido": "Carmen    Cáceres", "entregado": "SARA SAUCEDA                                                   11-06-2026", "year": 2026, "month": 6, "month_name": "Junio"}, {"num": "36", "instruc": "578", "fecha_ingreso": "09/06/2026", "memo": "MEMO DRL-1038-VI-2026", "asunto": "Remisión DICTAMEN CLAUSULA # 57 CCV del ex empleado: JEREMY ALESSANDRO LAINEZ HERNANDEZ # 16089 (QDDG).", "dirigido": "Lic. Cinthia Murillo                Jefe Depto.    Bienestar Social", "fecha_doc": "04/06/2026", "recibido": "Carmen    Cáceres", "entregado": "SARA SAUCEDA                                                   11-06-2026", "year": 2026, "month": 6, "month_name": "Junio"}, {"num": "37", "instruc": "579", "fecha_ingreso": "09/06/2026", "memo": "MEMO UCG-126-VI-2026", "asunto": "Convocatoria y solicitud de autorización para participación en el Modulo 3: Prevención de la Violencia  y el Acoso sexual en el ámbito laboral.", "dirigido": "Lic. Cinthia Murillo                Jefe Depto.    Bienestar Social", "fecha_doc": "09/06/2026", "recibido": "Carmen    Cáceres", "entregado": "CONOCIMIENTO Y ARCHIVO", "year": 2026, "month": 6, "month_name": "Junio"}, {"num": "38", "instruc": "580", "fecha_ingreso": "09/06/2026", "memo": "DIRECCIÓN DE DESARROLLO HUMANO  MEMO DDH-173-VI-2026", "asunto": "Reunión de Trabajo que se llevara a cabo  el día: MARTES 16 DE JUNIO/2026 a las 08:30 am en el Salón de Reuniones del Quinto piso, Edificio Cuerpo Bajo C del Centro Civico Gubernamental.", "dirigido": "Lic. Cinthia Murillo                Jefe Depto.    Bienestar Social", "fecha_doc": "05/06/2026", "recibido": "Carmen    Cáceres", "entregado": "DELMY DEL CARMEN GÁLVEZ 11-06-2026", "year": 2026, "month": 6, "month_name": "Junio"}, {"num": "39", "instruc": "581", "fecha_ingreso": "09/06/2026", "memo": "Solicitud trámite de pago clausula # 57 CCV del empleado: CARLOS EDUARDO JIMENEZ VELASQUEZ # 12875.", "asunto": "Solicitud trámite de pago clausula # 57 CCV del empleado: CARLOS EDUARDO JIMENEZ VELASQUEZ # 12875.", "dirigido": "Lic. Cinthia Murillo                Jefe Depto.    Bienestar Social", "fecha_doc": "29/05/2026", "recibido": "Carmen    Cáceres", "entregado": "WENDY IZAGUIRRE                                                         11-06-2026", "year": 2026, "month": 6, "month_name": "Junio"}, {"num": "40", "instruc": "582", "fecha_ingreso": "10/06/2026", "memo": "MEMO UGDCS-141-VI-2026", "asunto": "Remisión beneficio trámite de pago según cláusula          # 40 (ALIMENTACIÓN POR PROLOGACIÓN DE JORNADA) CCV area: UNIDAD GESTIÓN DE LA MEDIDA, CENTRO SUR", "dirigido": "Lic. Cinthia Murillo                Jefe Depto.    Bienestar Social", "fecha_doc": "05/06/2026", "recibido": "Carmen    Cáceres", "entregado": "ROSA GARCIA", "year": 2026, "month": 6, "month_name": "Junio"}, {"num": "41", "instruc": "583", "fecha_ingreso": "10/06/2026", "memo": "DIRECCIÓN DE GENERACIÓN TERMICA UNIDAD DE GENERACIÓN TERMICA L.A.", "asunto": "Remisión beneficio trámite de pago según cláusula          # 83 (BONIFICACIÓN POR TRABAJOS EN DIAS ESPECIALES) CCV area: DIRECCIÓN DE GENERACIÓN TERMICA L.A.", "dirigido": "Lic. Cinthia Murillo                Jefe Depto.    Bienestar Social", "fecha_doc": "08/06/2026", "recibido": "Carmen    Cáceres", "entregado": "SARITA SAUCEDA                                                        12-06-2026", "year": 2026, "month": 6, "month_name": "Junio"}, {"num": "41", "instruc": "583", "fecha_ingreso": "10/06/2026", "memo": "DIRECCIÓN DE GENERACIÓN TERMICA UNIDAD DE GENERACIÓN TERMICA L.A.", "asunto": "Remisión beneficio trámite de pago según cláusula          # 83 (BONIFICACIÓN POR TRABAJOS EN DIAS ESPECIALES) CCV area: DIRECCIÓN DE GENERACIÓN TERMICA L.A.", "dirigido": "Lic. Cinthia Murillo                Jefe Depto.    Bienestar Social", "fecha_doc": "", "recibido": "Carmen    Cáceres", "entregado": "", "year": 2026, "month": 6, "month_name": "Junio"}, {"num": "42", "instruc": "584", "fecha_ingreso": "10/06/2026", "memo": "DIRECCIÓN DE GENERACIÓN TERMICA UNIDAD DE GENERACIÓN TERMICA L.A.", "asunto": "Remisión beneficio trámite de pago según cláusula          # 40 (ALIMENTACIÓN POR PROLOGACIÓN DE JORNADA) CCV area: DIRECCIÓN DE GENERACIÓN TERMICA L.A.", "dirigido": "Lic. Cinthia Murillo                Jefe Depto.    Bienestar Social", "fecha_doc": "08/06/2026", "recibido": "Carmen    Cáceres", "entregado": "ADRIANA SALINAS", "year": 2026, "month": 6, "month_name": "Junio"}, {"num": "43", "instruc": "585", "fecha_ingreso": "10/06/2026", "memo": "Notificación de vacaciones de la empleada: CIELO PATRICIA INSTROZA MARTINEZ # 12254.", "asunto": "Notificación de vacaciones de la empleada: CIELO PATRICIA INSTROZA MARTINEZ             # 12254.", "dirigido": "Lic. Cinthia Murillo                Jefe Depto.    Bienestar Social", "fecha_doc": "10/06/2026", "recibido": "Carmen    Cáceres", "entregado": "CONOCIMIENTO Y ARCHIVO", "year": 2026, "month": 6, "month_name": "Junio"}, {"num": "44", "instruc": "586", "fecha_ingreso": "10/06/2026", "memo": "MEMO DRL-0831-V-2026", "asunto": "Solicitud de Constancia para trámite de Finiquito y pago de prestaciones del   ex empleado: FRANCISCO JAVIER BONILLA            # 6305.", "dirigido": "Lic. Cinthia Murillo                Jefe Depto.    Bienestar Social", "fecha_doc": "18/05/2026", "recibido": "Carmen    Cáceres", "entregado": "ROSA GARCIA                                                                                                    10-06-2026", "year": 2026, "month": 6, "month_name": "Junio"}, {"num": "45", "instruc": "587", "fecha_ingreso": "10/06/2026", "memo": "MEMO DRL-0485-VI-2027", "asunto": "Solicitud de Constancia para trámite de Finiquito y pago de prestaciones de la   ex empleada: DAYSI MELISSA QUIJADA GUTIERREZ  # 16367.", "dirigido": "Lic. Cinthia Murillo                Jefe Depto.    Bienestar Social", "fecha_doc": "24/03/2026", "recibido": "Carmen    Cáceres", "entregado": "ADRIANA SALINAS                                                      10-06-2026", "year": 2026, "month": 6, "month_name": "Junio"}, {"num": "46", "instruc": "588", "fecha_ingreso": "10/06/2026", "memo": "Remisión pagos de la Claúsula # 55 CCV con el Visto Bueno de la DIRECCIÓN DE DESARROLLO HUMANO del DEPTO. BIENESTAR SOCIAL se adjunta copia del MEMO DBS-882-VI-2026.", "asunto": "Remisión pagos de la Claúsula # 55 CCV con el Visto Bueno de la DIRECCIÓN DE DESARROLLO HUMANO del DEPTO. BIENESTAR SOCIAL se adjunta copia del MEMO DBS-882-VI-2026.", "dirigido": "Lic. Cinthia Murillo                Jefe Depto.    Bienestar Social", "fecha_doc": "08/06/2026", "recibido": "Carmen    Cáceres", "entregado": "PATRICIA MARADIAGA ESCOBAR                                                       11-06-2026", "year": 2026, "month": 6, "month_name": "Junio"}, {"num": "47", "instruc": "589", "fecha_ingreso": "10/06/2026", "memo": "Remisión pagos de las  Clausulas # 40, 55 y 57  CCV con el Visto Bueno de la DIRECCIÓN DE DESARROLLO HUMANO del DEPTO. BIENESTAR SOCIAL se adjunta copia del MEMO DBS-861-VI-2026.", "asunto": "Remisión pagos de las  # 40, 55 y 57  CCV con el Visto Bueno de la DIRECCIÓN DE DESARROLLO HUMANO del DEPTO. BIENESTAR SOCIAL se adjunta copia del MEMO DBS-861-VI-2026.", "dirigido": "Lic. Cinthia Murillo                Jefe Depto.    Bienestar Social", "fecha_doc": "09/06/2026", "recibido": "Carmen    Cáceres", "entregado": "", "year": 2026, "month": 6, "month_name": "Junio"}, {"num": "48", "instruc": "590", "fecha_ingreso": "10/06/2026", "memo": "Remisión pagos de las  Clausulas # 55 y 16  CCV con el Visto Bueno de la DIRECCIÓN DE DESARROLLO HUMANO del DEPTO. BIENESTAR SOCIAL se adjunta copia del MEMO DBS-892-VI-2026.", "asunto": "Remisión pagos de las  # 55 y 16  CCV con el Visto Bueno de la DIRECCIÓN DE DESARROLLO HUMANO del DEPTO. BIENESTAR SOCIAL se adjunta copia del MEMO DBS-892-VI-2026.", "dirigido": "Lic. Cinthia Murillo                Jefe Depto.    Bienestar Social", "fecha_doc": "09/06/2026", "recibido": "Carmen    Cáceres", "entregado": "", "year": 2026, "month": 6, "month_name": "Junio"}, {"num": "49", "instruc": "591", "fecha_ingreso": "10/06/2026", "memo": "MEMO DPS-852-VI-2026", "asunto": "Remisión trámite de pagp clausula # 40 CCV area: DEPTO. PLANILLAS", "dirigido": "Lic. Cinthia Murillo                Jefe Depto.    Bienestar Social", "fecha_doc": "02/06/2026", "recibido": "Carmen    Cáceres", "entregado": "ROSA GARCIA 12-06-2026", "year": 2026, "month": 6, "month_name": "Junio"}, {"num": "50", "instruc": "592", "fecha_ingreso": "10/06/2026", "memo": "MEMO UCG-128-VI-2026", "asunto": "Solicitud de espacio en su agenda para presentar el avance en la transversalización del Enfoque de Género en el Marco de la Politica Institucional de Género y sus documentos derivados.", "dirigido": "Lic. Cinthia Murillo                Jefe Depto.    Bienestar Social", "fecha_doc": "10/06/2026", "recibido": "Carmen    Cáceres", "entregado": "CONOCIMIENTO Y ARCHIVO", "year": 2026, "month": 6, "month_name": "Junio"}, {"num": "51", "instruc": "593", "fecha_ingreso": "11/06/2026", "memo": "Notificación de vacaciones de la empleada: VILMA PATRICIA LARIOS COBOS # 12333.", "asunto": "Notificación de vacaciones de la empleada: VILMA PATRICIA LARIOS COBOS # 12333.", "dirigido": "Lic. Cinthia Murillo                Jefe Depto.    Bienestar Social", "fecha_doc": "11/06/2026", "recibido": "Carmen    Cáceres", "entregado": "CONOCIMIENTO Y ARCHIVO", "year": 2026, "month": 6, "month_name": "Junio"}, {"num": "52", "instruc": "594", "fecha_ingreso": "11/06/2026", "memo": "COORDINACIÓN REGIONAL  N.O                                         UNIDAD DE BIENESTAR SOCIAL N.O.                                      PLAN MÉDICO", "asunto": "Remisión Orden de Pago a favor del Centro de                      Servicio:  CONTROL DIAGNOSTICO CLÍNICO, S.A. DE C.V                                                                           Cobranza #  2202607085    Lp.s         920.00 Cobranza #  2202607086    Lp.s      2,656.00  Cobranza #  2202607087    Lp.s      2,928.00", "dirigido": "Lic. Cinthia Murillo                Jefe Depto.    Bienestar Social", "fecha_doc": "09-06-202", "recibido": "Carmen    Cáceres", "entregado": "ADRIANA SALINAS", "year": 2026, "month": 6, "month_name": "Junio"}, {"num": "53", "instruc": "595", "fecha_ingreso": "11/06/2026", "memo": "COORDINACIÓN REGIONAL  N.O                                         UNIDAD DE BIENESTAR SOCIAL N.O.                                      PLAN MÉDICO", "asunto": "Remisión Orden de Pago a favor del Centro de                      Servicio:  LABORATORIO CONSULAB S. DE R.L.                                                                           Cobranza #  2202607088    Lp.s     4,042.75", "dirigido": "Lic. Cinthia Murillo                Jefe Depto.    Bienestar Social", "fecha_doc": "10/06/2026", "recibido": "Carmen    Cáceres", "entregado": "GUSTAVO RODRIGUEZ                                                                        12-06-2026", "year": 2026, "month": 6, "month_name": "Junio"}, {"num": "54", "instruc": "596", "fecha_ingreso": "11/06/2026", "memo": "MEMO DRL-1081-VI-2026", "asunto": "Solicitud de Constancia para trámite de Finiquito y pago de prestaciones del   ex empleado: JULIO CESAR SALGADO VELASQUEZ # 15003.", "dirigido": "Lic. Cinthia Murillo                Jefe Depto.    Bienestar Social", "fecha_doc": "09/06/2026", "recibido": "Carmen    Cáceres", "entregado": "GUSTAVO RODRIGUEZ                                                                        12-06-2026", "year": 2026, "month": 6, "month_name": "Junio"}, {"num": "55", "instruc": "597", "fecha_ingreso": "15/06/2026", "memo": "Remisión pagos de la Claúsula # 57 y 55 CCV con el Visto Bueno de la DIRECCIÓN DE DESARROLLO HUMANO del DEPTO. BIENESTAR SOCIAL se adjunta copia del MEMO DBS-882-VI-2026.", "asunto": "Remisión pagos de la Claúsula # 57 y 55 CCV con el Visto Bueno de la DIRECCIÓN DE DESARROLLO HUMANO del DEPTO. BIENESTAR SOCIAL se adjunta copia del MEMO DBS-882-VI-2026.", "dirigido": "Lic. Cinthia Murillo                Jefe Depto.    Bienestar Social", "fecha_doc": "10/06/2026", "recibido": "Carmen    Cáceres", "entregado": "PATRICIA MARADIAGA                                              15-06-2026", "year": 2026, "month": 6, "month_name": "Junio"}, {"num": "56", "instruc": "598", "fecha_ingreso": "12/06/2026", "memo": "MEMO UBSNO-16-06-2026", "asunto": "Remisión original de la Resonancia Magnetica del empleado: CRISTOBAL ALVARENGA SIBAJA # 12786.", "dirigido": "Lic. Cinthia Murillo                Jefe Depto.    Bienestar Social", "fecha_doc": "11/06/2026", "recibido": "Carmen    Cáceres", "entregado": "SARA SAUCEDA                                                            15-06-2026", "year": 2026, "month": 6, "month_name": "Junio"}, {"num": "57", "instruc": "599", "fecha_ingreso": "12/06/2026", "memo": "OFICIO DP-CRLA-003-2026", "asunto": "Remisión de solicitud de GLADYS DUNIA MOLINA ROSALES y VICTORIIA GABRIELA MARTEL CABRERA beneficiarias de MARIO ANTONIO MARTEL VARGAS (QDDG) # 7252 para trámite de pago de las CLAUSULAS # 56 Y 72 CCV.", "dirigido": "Lic. Cinthia Murillo                Jefe Depto.    Bienestar Social", "fecha_doc": "11/06/2026", "recibido": "Carmen    Cáceres", "entregado": "PATRICIA LARIOS                                                       15-06-2026", "year": 2026, "month": 6, "month_name": "Junio"}, {"num": "58", "instruc": "600", "fecha_ingreso": "12/06/2026", "memo": "COORDINACIÓN REGIONAL  N.O                                          UNIDAD DE BIENESTAR SOCIAL N.O.                                     PLAN MÉDICO", "asunto": "Remisión trámite de pago según cláusula # 55 CCV por reembolso de los empleados por GASTOS MÉDICOS cubietos por el PLAN MÉDICO area: NOR OCCIDENTE.", "dirigido": "Lic. Cinthia Murillo                Jefe Depto.    Bienestar Social", "fecha_doc": "11/06/2026", "recibido": "Carmen    Cáceres", "entregado": "GUSTAVO RODRIGUEZ 15-06-2026", "year": 2026, "month": 6, "month_name": "Junio"}, {"num": "59", "instruc": "601", "fecha_ingreso": "12/06/2026", "memo": "Solicitud trámite de pago clausula # 57 CCV del empleado: DANNY MAURICIO ORDOÑEZ SAUCEDA # 15846.", "asunto": "Solicitud trámite de pago clausula # 57 CCV del empleado: DANNY MAURICIO ORDOÑEZ SAUCEDA # 15846.", "dirigido": "Lic. Cinthia Murillo                Jefe Depto.    Bienestar Social", "fecha_doc": "12/06/2026", "recibido": "Carmen    Cáceres", "entregado": "WENDY IZAGUIRRE 15-06-2026", "year": 2026, "month": 6, "month_name": "Junio"}, {"num": "60", "instruc": "602", "fecha_ingreso": "12/06/2026", "memo": "MEMO DAPF-636-06-2026", "asunto": "Devolución de documentos de pagos de CLAUSULA # 40 CCV para ser corregidos.", "dirigido": "Lic. Cinthia Murillo                Jefe Depto.    Bienestar Social", "fecha_doc": "12/06/2026", "recibido": "Carmen    Cáceres", "entregado": "ADRIANA SALINAS", "year": 2026, "month": 6, "month_name": "Junio"}, {"num": "61", "instruc": "603", "fecha_ingreso": "12/06/2026", "memo": "MEMO DAGE-501-06-2026", "asunto": "Remisión trámite de pago Clausula # 40 CCV area: GENERACIÓN, Central Hidroelectrica Francisco Morazan.", "dirigido": "Lic. Cinthia Murillo                Jefe Depto.    Bienestar Social", "fecha_doc": "12/06/2026", "recibido": "Carmen    Cáceres", "entregado": "", "year": 2026, "month": 6, "month_name": "Junio"}, {"num": "62", "instruc": "604", "fecha_ingreso": "12/06/2026", "memo": "MEMO UCG-129-VI-2026", "asunto": "Solicitud de apoyo para la Coordinación del MODULO # 2 \"MASCULINIDADES LIBRES DE VIOLENCIA# en la región SUR.", "dirigido": "Lic. Cinthia Murillo                Jefe Depto.    Bienestar Social", "fecha_doc": "12/06/2026", "recibido": "Carmen    Cáceres", "entregado": "CINTHIA MURILLO", "year": 2026, "month": 6, "month_name": "Junio"}, {"num": "63", "instruc": "605", "fecha_ingreso": "12/06/2026", "memo": "DIRECCION DE DESARROLLO HUMANO                                                                                                  HOJA DE INSTRUCCIÓN # 194", "asunto": "Jornada de Capacitación, solicitada por la Dirección de Auditoria Interna al Tribunal Superior de Cuentas.", "dirigido": "Lic. Cinthia Murillo                Jefe Depto.    Bienestar Social", "fecha_doc": "11/06/2026", "recibido": "Carmen    Cáceres", "entregado": "CONOCIMIENTO Y ARCHIVO", "year": 2026, "month": 6, "month_name": "Junio"}, {"num": "64", "instruc": "606", "fecha_ingreso": "15/06/2026", "memo": "Nota de la empleada: CARLA PATRICIA MORENO ÁVILA # 16291 en atención a la CIRCULAR DBS-002-03-2026.", "asunto": "Nota de la empleada: CARLA PATRICIA MORENO ÁVILA # 16291 en atención a la CIRCULAR DBS-002-03-2026.", "dirigido": "Lic. Cinthia Murillo                Jefe Depto.    Bienestar Social", "fecha_doc": "15/06/2026", "recibido": "Carmen    Cáceres", "entregado": "OSCAR PONCE", "year": 2026, "month": 6, "month_name": "Junio"}, {"num": "65", "instruc": "607", "fecha_ingreso": "15-06-206", "memo": "PERMISO SINDICAL de la empleada: LEZANDRA MARCELA DUARTE LANZA              # 15760 los días: LUNES 15 Y MARTES 16 DE JUNIO/2026.", "asunto": "PERMISO SINDICAL de la empleada: LEZANDRA MARCELA DUARTE LANZA              # 15760 los días: LUNES 15 Y MARTES 16 DE JUNIO/2026.", "dirigido": "Lic. Cinthia Murillo                Jefe Depto.    Bienestar Social", "fecha_doc": "15/06/2026", "recibido": "Carmen    Cáceres", "entregado": "CONOCIMIENTO Y ARCHIVO", "year": 2026, "month": 6, "month_name": "Junio"}, {"num": "66", "instruc": "608", "fecha_ingreso": "15/06/2026", "memo": "MEMO UBSNO-40-COD-3-4/VI/2026", "asunto": "Remisión beneficio trámite de pago según cláusula          # 40 (ALIMENTACIÓN POR PROLOGACIÓN DE JORNADA) CCV area: NOR OCCIDENTE.", "dirigido": "Lic. Cinthia Murillo                Jefe Depto.    Bienestar Social", "fecha_doc": "11/06/2026", "recibido": "Carmen    Cáceres", "entregado": "ROSA GARCIA                                                              16-06-2026", "year": 2026, "month": 6, "month_name": "Junio"}, {"num": "67", "instruc": "609", "fecha_ingreso": "15/06/2026", "memo": "MEMO UCODCS-343-VI-2026", "asunto": "Remisión beneficio trámite de pago según cláusula          # 40 (ALIMENTACIÓN POR PROLOGACIÓN DE JORNADA) CCV area: DISTRIBUCIÓN, CENTRO SUR", "dirigido": "Lic. Cinthia Murillo                Jefe Depto.    Bienestar Social", "fecha_doc": "10/06/2026", "recibido": "Carmen    Cáceres", "entregado": "ROSA GARCIA                                                              16-06-2026", "year": 2026, "month": 6, "month_name": "Junio"}, {"num": "67", "instruc": "609", "fecha_ingreso": "15/06/2026", "memo": "MEMO UCODCS-342-VI-2026", "asunto": "Remisión beneficio trámite de pago según cláusula          # 40 (ALIMENTACIÓN POR PROLOGACIÓN DE JORNADA) CCV area: DISTRIBUCIÓN, CENTRO SUR", "dirigido": "Lic. Cinthia Murillo                Jefe Depto.    Bienestar Social", "fecha_doc": "", "recibido": "Carmen    Cáceres", "entregado": "", "year": 2026, "month": 6, "month_name": "Junio"}, {"num": "67", "instruc": "609", "fecha_ingreso": "15/06/2026", "memo": "MEMO UCODCS-341-VI-2026", "asunto": "Remisión beneficio trámite de pago según cláusula          # 40 (ALIMENTACIÓN POR PROLOGACIÓN DE JORNADA) CCV area: DISTRIBUCIÓN, CENTRO SUR", "dirigido": "Lic. Cinthia Murillo                Jefe Depto.    Bienestar Social", "fecha_doc": "", "recibido": "Carmen    Cáceres", "entregado": "", "year": 2026, "month": 6, "month_name": "Junio"}, {"num": "67", "instruc": "609", "fecha_ingreso": "15/06/2026", "memo": "MEMO UCODCS-321-VI-2026", "asunto": "Remisión beneficio trámite de pago según cláusula          # 40 (ALIMENTACIÓN POR PROLOGACIÓN DE JORNADA) CCV area: DISTRIBUCIÓN, CENTRO SUR", "dirigido": "Lic. Cinthia Murillo                Jefe Depto.    Bienestar Social", "fecha_doc": "", "recibido": "Carmen    Cáceres", "entregado": "", "year": 2026, "month": 6, "month_name": "Junio"}, {"num": "67", "instruc": "609", "fecha_ingreso": "15/06/2026", "memo": "MEMO UCODCS-320-VI-2026", "asunto": "Remisión beneficio trámite de pago según cláusula          # 40 (ALIMENTACIÓN POR PROLOGACIÓN DE JORNADA) CCV area: DISTRIBUCIÓN, CENTRO SUR", "dirigido": "Lic. Cinthia Murillo                Jefe Depto.    Bienestar Social", "fecha_doc": "", "recibido": "Carmen    Cáceres", "entregado": "", "year": 2026, "month": 6, "month_name": "Junio"}, {"num": "67", "instruc": "609", "fecha_ingreso": "15/06/2026", "memo": "MEMO UCODCS-319-VI-2026", "asunto": "Remisión beneficio trámite de pago según cláusula          # 40 (ALIMENTACIÓN POR PROLOGACIÓN DE JORNADA) CCV area: DISTRIBUCIÓN, CENTRO SUR", "dirigido": "Lic. Cinthia Murillo                Jefe Depto.    Bienestar Social", "fecha_doc": "", "recibido": "Carmen    Cáceres", "entregado": "", "year": 2026, "month": 6, "month_name": "Junio"}, {"num": "67", "instruc": "609", "fecha_ingreso": "15/06/2026", "memo": "MEMO UCODCS-318-VI-2026", "asunto": "Remisión beneficio trámite de pago según cláusula          # 40 (ALIMENTACIÓN POR PROLOGACIÓN DE JORNADA) CCV area: DISTRIBUCIÓN, CENTRO SUR", "dirigido": "Lic. Cinthia Murillo                Jefe Depto.    Bienestar Social", "fecha_doc": "", "recibido": "Carmen    Cáceres", "entregado": "", "year": 2026, "month": 6, "month_name": "Junio"}, {"num": "68", "instruc": "610", "fecha_ingreso": "15/06/2026", "memo": "MEMO DRL-1126-06-2026", "asunto": "Solicitud de Constancia para trámite de Finiquito y pago de prestaciones de la  ex empleada: ESTEFANI CAROLINA HERNANDEZ GARCIA # 16046.", "dirigido": "Lic. Cinthia Murillo                Jefe Depto.    Bienestar Social", "fecha_doc": "12/06/2026", "recibido": "Carmen    Cáceres", "entregado": "ROSA GARCIA                                                              16-06-2026", "year": 2026, "month": 6, "month_name": "Junio"}, {"num": "69", "instruc": "611", "fecha_ingreso": "15/06/2026", "memo": "MEMO DRL-1125-06-2026", "asunto": "Solicitud de Constancia para trámite de Finiquito y pago de prestaciones del  ex empleado: JIMMY FRANKLIN MARADIAGA MATUTE # 16405.", "dirigido": "Lic. Cinthia Murillo                Jefe Depto.    Bienestar Social", "fecha_doc": "12/06/2026", "recibido": "Carmen    Cáceres", "entregado": "GUSTAVO RODRIGUEZ                                                        15-06-2026", "year": 2026, "month": 6, "month_name": "Junio"}, {"num": "70", "instruc": "612", "fecha_ingreso": "15/06/2026", "memo": "MEMO DRL-1097-VI-2026", "asunto": "Remisión de PERMISO CLAUSULA # 50 CCV \"PERMISOS Y LICENCIAS\" del empleado: OSCAR ROLANDO PONCE MEJÍA # 15823.", "dirigido": "Lic. Cinthia Murillo                Jefe Depto.    Bienestar Social", "fecha_doc": "10/06/2026", "recibido": "Carmen    Cáceres", "entregado": "CONOCIMIENTO Y ARCHIVO", "year": 2026, "month": 6, "month_name": "Junio"}, {"num": "71", "instruc": "613", "fecha_ingreso": "16/05/2026", "memo": "Remisión pagos de la Claúsula # 57 y 55 CCV con el Visto Bueno de la DIRECCIÓN DE DESARROLLO HUMANO del DEPTO. BIENESTAR SOCIAL se adjunta copia del MEMO DBS-882-VI-2026.", "asunto": "Remisión pagos de la Claúsula # 57 y 55 CCV con el Visto Bueno de la DIRECCIÓN DE DESARROLLO HUMANO del DEPTO. BIENESTAR SOCIAL se adjunta copia del MEMO DBS-882-VI-2026.", "dirigido": "Lic. Cinthia Murillo                Jefe Depto.    Bienestar Social", "fecha_doc": "11/06/2026", "recibido": "Carmen    Cáceres", "entregado": "PATRICIA MARADIAGA                                              16-06-2026", "year": 2026, "month": 5, "month_name": "Mayo"}, {"num": "72", "instruc": "614", "fecha_ingreso": "16/06/2026", "memo": "Solicitud trámite de pago clausula # 66 CCV de la empleada: MELIN JULISSA VALERIANO AMAYA # 16077.", "asunto": "Solicitud trámite de pago clausula # 66 CCV de la empleada: MELIN JULISSA VALERIANO AMAYA # 16077.", "dirigido": "Lic. Cinthia Murillo                Jefe Depto.    Bienestar Social", "fecha_doc": "16/06/2026", "recibido": "Carmen    Cáceres", "entregado": "WENDY IZAGUIRRE                                                                  16-06-2026", "year": 2026, "month": 6, "month_name": "Junio"}, {"num": "73", "instruc": "615", "fecha_ingreso": "16/06/2026", "memo": "MEMO DAGT-T44-OP-C-79-VI-2026", "asunto": "Remisión beneficio trámite de pago según cláusula          # 44 (TRANSPORTE DE TRABAJADORES) CCV area: TRANSMISIÓN, GERENCIA TRANSMISIÓN, DEPTO. ADMINISTRATIVO TRANSMISIÓN.", "dirigido": "Lic. Cinthia Murillo                Jefe Depto.    Bienestar Social", "fecha_doc": "16/06/2026", "recibido": "Carmen    Cáceres", "entregado": "DANIELA REYES                                                             16-06-2026", "year": 2026, "month": 6, "month_name": "Junio"}, {"num": "73", "instruc": "615", "fecha_ingreso": "16/06/2026", "memo": "MEMO DAGT-T44-OP-C-78-VI-2026", "asunto": "Remisión beneficio trámite de pago según cláusula          # 44 (TRANSPORTE DE TRABAJADORES) CCV area: TRANSMISIÓN, GERENCIA TRANSMISIÓN, DEPTO. ADMINISTRATIVO TRANSMISIÓN.", "dirigido": "Lic. Cinthia Murillo                Jefe Depto.    Bienestar Social", "fecha_doc": "", "recibido": "Carmen    Cáceres", "entregado": "", "year": 2026, "month": 6, "month_name": "Junio"}, {"num": "74", "instruc": "616", "fecha_ingreso": "17/06/2026", "memo": "Remisión pagos de la Claúsula # 83, 55 y 40 CCV con el Visto Bueno de la DIRECCIÓN DE DESARROLLO HUMANO del DEPTO. BIENESTAR SOCIAL se adjunta copia del MEMO DBS-920-VI-2026.", "asunto": "Remisión pagos de la Claúsula # 83, 55 y 40CCV con el Visto Bueno de la DIRECCIÓN DE DESARROLLO HUMANO del DEPTO. BIENESTAR SOCIAL se adjunta copia del MEMO DBS-920-VI-2026.", "dirigido": "Lic. Cinthia Murillo                Jefe Depto.    Bienestar Social", "fecha_doc": "12/06/2026", "recibido": "Carmen    Cáceres", "entregado": "", "year": 2026, "month": 6, "month_name": "Junio"}, {"num": "75", "instruc": "617", "fecha_ingreso": "17/06/2026", "memo": "MEMO DIDCS-079-VI-2026", "asunto": "Remisión beneficio trámite de pago según cláusula          # 40 (ALIMENTACIÓN POR PROLOGACIÓN DE JORNADA) CCV area: DISTRIBUCIÓN, CENTRO SUR", "dirigido": "Lic. Cinthia Murillo                Jefe Depto.    Bienestar Social", "fecha_doc": "15/06/2026", "recibido": "Carmen    Cáceres", "entregado": "", "year": 2026, "month": 6, "month_name": "Junio"}, {"num": "76", "instruc": "618", "fecha_ingreso": "17/06/2026", "memo": "Remisión de facturas y recibos del CENTRO DE SERVICIO: LABORATORIO DE ANALISIS CLÍNICO MENDEZ Y ASOCIADOS S. DE R.L.", "asunto": "Remisión de facturas y recibos del CENTRO DE SERVICIO: LABORATORIO DE ANALISIS CLÍNICO MENDEZ Y ASOCIADOS S. DE R.L.", "dirigido": "Lic. Cinthia Murillo                Jefe Depto.    Bienestar Social", "fecha_doc": "30/06/2026", "recibido": "Carmen    Cáceres", "entregado": "", "year": 2026, "month": 6, "month_name": "Junio"}, {"num": "77", "instruc": "619", "fecha_ingreso": "17/06/2026", "memo": "PERMISO SINDICAL de la empleada: LEXANDRA MARCELA DUARTE LANZA # 15760 los días: MIERCOLES 17, JUEVES 18 Y VIERNES 18 DE JUNIO/2026.", "asunto": "PERMISO SINDICAL de la empleada: LEXANDRA MARCELA DUARTE LANZA # 15760 los días: MIERCOLES 17, JUEVES 18 Y VIERNES 18 DE JUNIO/2026.", "dirigido": "Lic. Cinthia Murillo                Jefe Depto.    Bienestar Social", "fecha_doc": "17/06/2026", "recibido": "Carmen    Cáceres", "entregado": "", "year": 2026, "month": 6, "month_name": "Junio"}, {"num": "78", "instruc": "620", "fecha_ingreso": "17/06/2026", "memo": "MEMO DAPF-647-VI-2026", "asunto": "Devolución de documentos de pagos de CLAUSULA # 44 CCV para ser corregidos.", "dirigido": "Lic. Cinthia Murillo                Jefe Depto.    Bienestar Social", "fecha_doc": "17/06/2026", "recibido": "Carmen    Cáceres", "entregado": "", "year": 2026, "month": 6, "month_name": "Junio"}, {"num": "79", "instruc": "621", "fecha_ingreso": "17/06/2026", "memo": "MEMO DAGE-531-06-2026", "asunto": "Remisión trámite de pago Clausula # 40 CCV area: GENERACIÓN.", "dirigido": "Lic. Cinthia Murillo                Jefe Depto.    Bienestar Social", "fecha_doc": "17/06/2026", "recibido": "Carmen    Cáceres", "entregado": "", "year": 2026, "month": 6, "month_name": "Junio"}, {"num": "79", "instruc": "621", "fecha_ingreso": "17/06/2026", "memo": "MEMO DAGE-530-06-2027", "asunto": "Remisión trámite de pago Clausula # 40 CCV area: GENERACIÓN.", "dirigido": "", "fecha_doc": "", "recibido": "Carmen    Cáceres", "entregado": "", "year": 2026, "month": 6, "month_name": "Junio"}, {"num": "79", "instruc": "621", "fecha_ingreso": "17/06/2026", "memo": "MEMO DAGE-529-06-2027", "asunto": "Remisión trámite de pago Clausula # 40 CCV area: GENERACIÓN, Central Hidroelectrica Francisco Morazan.", "dirigido": "", "fecha_doc": "", "recibido": "Carmen    Cáceres", "entregado": "", "year": 2026, "month": 6, "month_name": "Junio"}, {"num": "80", "instruc": "622", "fecha_ingreso": "17/06/2026", "memo": "MEMO DRL-1127-VI-2026", "asunto": "Solicitud de Constancia para trámite de Finiquito y pago de prestaciones del  ex empleado: JOSÉ PATRICIO ZUNIGA GIRON        # 7020", "dirigido": "Lic. Cinthia Murillo                Jefe Depto.    Bienestar Social", "fecha_doc": "15/06/2026", "recibido": "Carmen    Cáceres", "entregado": "", "year": 2026, "month": 6, "month_name": "Junio"}, {"num": "81", "instruc": "623", "fecha_ingreso": "18/06/2026", "memo": "MEMO UCG-145-VI-2026", "asunto": "Solicitud de habilitación de IP para canal  de atención al PROTOCOLO ANTIACOSO.", "dirigido": "Lic. Cinthia Murillo                Jefe Depto.    Bienestar Social", "fecha_doc": "18/06/2026", "recibido": "Carmen    Cáceres", "entregado": "CONOCIMIENTO Y ARCHIVO", "year": 2026, "month": 6, "month_name": "Junio"}, {"num": "82", "instruc": "624", "fecha_ingreso": "18/06/2026", "memo": "MEMO UBSNO-40-M-3/VI/2026", "asunto": "Remisión trámite de pago Clausula # 40 CCV area: NOR OCCIDENTE.", "dirigido": "Lic. Cinthia Murillo                Jefe Depto.    Bienestar Social", "fecha_doc": "16/06/2026", "recibido": "Carmen    Cáceres", "entregado": "", "year": 2026, "month": 6, "month_name": "Junio"}, {"num": "83", "instruc": "625", "fecha_ingreso": "18/06/2026", "memo": "COORDINACIÓN REGIONAL  N.O                                         UNIDAD DE BIENESTAR SOCIAL N.O.                                      PLAN MÉDICO", "asunto": "Remisión Orden de Pago a favor del Centro de                      Servicio:  HOSPITAL QUIRURGICO BARABDILLAS                                                                            Cobranza #  2202607091    Lp.s        4,250.00 Cobranza #  2202607092    Lp.s        8,470.00  Cobranza #  2202607093    Lp.s      13,630.00 Cobranza #  2202607095    Lp.s      39,220.00  Cobranza #  2202607094    Lp.s      46,850.00 Cobranza #  2202607096    Lp.s      54,810.00", "dirigido": "Lic. Cinthia Murillo                Jefe Depto.    Bienestar Social", "fecha_doc": "17/06/2026", "recibido": "Carmen    Cáceres", "entregado": "", "year": 2026, "month": 6, "month_name": "Junio"}, {"num": "84", "instruc": "626", "fecha_ingreso": "18/06/2026", "memo": "DIRECCIÓN DESARROLLO HUMANO                                         MEMO DDH-197-V-2026", "asunto": "Notificación de presentación del empeado: MARLON AMILCAR VALDEZ RAMIREZ                # 16911 al DEPARTAMENTO DE BIENESTAR SOCIAL.", "dirigido": "Lic. Cinthia Murillo                Jefe Depto.    Bienestar Social", "fecha_doc": "11/05/2026", "recibido": "Carmen    Cáceres", "entregado": "", "year": 2026, "month": 6, "month_name": "Junio"}, {"num": "85", "instruc": "627", "fecha_ingreso": "18/06/2026", "memo": "MEMO DAGT-T44-OP-N-67-VI-2026", "asunto": "Remisión beneficio trámite de pago según cláusula          # 44 (TRANSPORTE DE TRABAJADORES) CCV area: TRANSMISIÓN, GERENCIA TRANSMISIÓN, DEPTO. ADMINISTRATIVO TRANSMISIÓN.", "dirigido": "Lic. Cinthia Murillo                Jefe Depto.    Bienestar Social", "fecha_doc": "17/06/2026", "recibido": "Carmen    Cáceres", "entregado": "", "year": 2026, "month": 6, "month_name": "Junio"}, {"num": "85", "instruc": "627", "fecha_ingreso": "18/06/2026", "memo": "MEMO DAGT-T44-OP-N-68-VI-2026", "asunto": "Remisión beneficio trámite de pago según cláusula          # 44 (TRANSPORTE DE TRABAJADORES) CCV area: TRANSMISIÓN, GERENCIA TRANSMISIÓN, DEPTO. ADMINISTRATIVO TRANSMISIÓN.", "dirigido": "", "fecha_doc": "", "recibido": "Carmen    Cáceres", "entregado": "", "year": 2026, "month": 6, "month_name": "Junio"}, {"num": "86", "instruc": "628", "fecha_ingreso": "18/06/2026", "memo": "MEMO DAGT-A40-SE-N-82-VI-2026", "asunto": "Remisión beneficio trámite de pago según cláusula          # 40 (ALIMENTACIÓN POR PROLOGACIÓN DE JORNADA) CCV area: TRANSMISIÓN, GERENCIA TRANSMISIÓN, DEPTO. ADMINISTRATIVO TRANSMISIÓN.", "dirigido": "Lic. Cinthia Murillo                Jefe Depto.    Bienestar Social", "fecha_doc": "17/06/2026", "recibido": "Carmen    Cáceres", "entregado": "", "year": 2026, "month": 6, "month_name": "Junio"}, {"num": "86", "instruc": "628", "fecha_ingreso": "18/06/2026", "memo": "MEMO DAGT-A40-CE-C-83-VI-2026", "asunto": "Remisión beneficio trámite de pago según cláusula          # 40 (ALIMENTACIÓN POR PROLOGACIÓN DE JORNADA) CCV area: TRANSMISIÓN, GERENCIA TRANSMISIÓN, DEPTO. ADMINISTRATIVO TRANSMISIÓN.", "dirigido": "", "fecha_doc": "", "recibido": "Carmen    Cáceres", "entregado": "", "year": 2026, "month": 6, "month_name": "Junio"}, {"num": "86", "instruc": "628", "fecha_ingreso": "18/06/2026", "memo": "MEMO DAGT-A40-SE-N-81-VI-2026", "asunto": "Remisión beneficio trámite de pago según cláusula          # 40 (ALIMENTACIÓN POR PROLOGACIÓN DE JORNADA) CCV area: TRANSMISIÓN, GERENCIA TRANSMISIÓN, DEPTO. ADMINISTRATIVO TRANSMISIÓN.", "dirigido": "", "fecha_doc": "", "recibido": "Carmen    Cáceres", "entregado": "", "year": 2026, "month": 6, "month_name": "Junio"}, {"num": "86", "instruc": "628", "fecha_ingreso": "18/06/2026", "memo": "MEMO DAGT-A40-SE-N-65-VI-2026", "asunto": "Remisión beneficio trámite de pago según cláusula          # 40 (ALIMENTACIÓN POR PROLOGACIÓN DE JORNADA) CCV area: TRANSMISIÓN, GERENCIA TRANSMISIÓN, DEPTO. ADMINISTRATIVO TRANSMISIÓN.", "dirigido": "", "fecha_doc": "", "recibido": "Carmen    Cáceres", "entregado": "", "year": 2026, "month": 6, "month_name": "Junio"}, {"num": "86", "instruc": "628", "fecha_ingreso": "18/06/2026", "memo": "MEMO DAGT-A40-SE-N-64-VI-2026", "asunto": "Remisión beneficio trámite de pago según cláusula          # 40 (ALIMENTACIÓN POR PROLOGACIÓN DE JORNADA) CCV area: TRANSMISIÓN, GERENCIA TRANSMISIÓN, DEPTO. ADMINISTRATIVO TRANSMISIÓN.", "dirigido": "", "fecha_doc": "", "recibido": "Carmen    Cáceres", "entregado": "", "year": 2026, "month": 6, "month_name": "Junio"}, {"num": "86", "instruc": "628", "fecha_ingreso": "18/06/2026", "memo": "MEMO DAGT-A40-SE-N-62-VI-2026", "asunto": "Remisión beneficio trámite de pago según cláusula          # 40 (ALIMENTACIÓN POR PROLOGACIÓN DE JORNADA) CCV area: TRANSMISIÓN, GERENCIA TRANSMISIÓN, DEPTO. ADMINISTRATIVO TRANSMISIÓN.", "dirigido": "", "fecha_doc": "", "recibido": "Carmen    Cáceres", "entregado": "", "year": 2026, "month": 6, "month_name": "Junio"}, {"num": "87", "instruc": "629", "fecha_ingreso": "18/06/2026", "memo": "MEMO DAGE-537-VI-2027", "asunto": "Remisión trámite de pago Clausula # 40 CCV area: DIRECCIÓN GENERACIÓN TERMICA.", "dirigido": "Lic. Cinthia Murillo                Jefe Depto.    Bienestar Social", "fecha_doc": "17/06/2026", "recibido": "Carmen    Cáceres", "entregado": "", "year": 2026, "month": 6, "month_name": "Junio"}, {"num": "87", "instruc": "629", "fecha_ingreso": "18/06/2026", "memo": "MEMO DAGE-536-VI-2026", "asunto": "Remisión trámite de pago Clausula # 40 CCV area: DIRECCIÓN GENERACIÓN TERMICA.", "dirigido": "Lic. Cinthia Murillo                Jefe Depto.    Bienestar Social", "fecha_doc": "17/06/2026", "recibido": "Carmen    Cáceres", "entregado": "", "year": 2026, "month": 6, "month_name": "Junio"}, {"num": "87", "instruc": "629", "fecha_ingreso": "18/06/2026", "memo": "MEMO DAGE-532-VI-2026", "asunto": "Remisión trámite de pago Clausula # 40 CCV area: GENERACIÓN, Central Hidroelectrica Francisco Morazan.", "dirigido": "Lic. Cinthia Murillo                Jefe Depto.    Bienestar Social", "fecha_doc": "18/06/2026", "recibido": "Carmen    Cáceres", "entregado": "", "year": 2026, "month": 6, "month_name": "Junio"}, {"num": "87", "instruc": "629", "fecha_ingreso": "18/06/2026", "memo": "MEMO DAGE-528-VI-2026", "asunto": "Remisión trámite de pago Clausula # 40 CCV area: DEPARTAMENTO ADMINISTRATIVO DE  GENERACIÓN.", "dirigido": "Lic. Cinthia Murillo                Jefe Depto.    Bienestar Social", "fecha_doc": "18/06/2026", "recibido": "Carmen    Cáceres", "entregado": "", "year": 2026, "month": 6, "month_name": "Junio"}, {"num": "87", "instruc": "629", "fecha_ingreso": "18/06/2026", "memo": "MEMO DAGE-525-VI-2026", "asunto": "Remisión trámite de pago Clausula # 40 CCV area: DIRECCIÓN GENERACIÓN TERMICA.", "dirigido": "Lic. Cinthia Murillo                Jefe Depto.    Bienestar Social", "fecha_doc": "17/06/2026", "recibido": "Carmen    Cáceres", "entregado": "", "year": 2026, "month": 6, "month_name": "Junio"}, {"num": "87", "instruc": "629", "fecha_ingreso": "18/06/2026", "memo": "MEMO DAGE-524-VI-2026", "asunto": "Remisión trámite de pago Clausula # 40 CCV area: DIRECCIÓN GENERACIÓN TERMICA.", "dirigido": "Lic. Cinthia Murillo                Jefe Depto.    Bienestar Social", "fecha_doc": "17/06/2026", "recibido": "Carmen    Cáceres", "entregado": "", "year": 2026, "month": 6, "month_name": "Junio"}, {"num": "87", "instruc": "629", "fecha_ingreso": "18/06/2026", "memo": "MEMO DAGE-523-VI-2026", "asunto": "Remisión trámite de pago Clausula # 40 CCV area: DIRECCIÓN GENERACIÓN TERMICA.", "dirigido": "Lic. Cinthia Murillo                Jefe Depto.    Bienestar Social", "fecha_doc": "17/06/2026", "recibido": "Carmen    Cáceres", "entregado": "", "year": 2026, "month": 6, "month_name": "Junio"}, {"num": "87", "instruc": "629", "fecha_ingreso": "18/06/2026", "memo": "MEMO DAGE-522-VI-2026", "asunto": "Remisión trámite de pago Clausula # 40 CCV area: DIRECCIÓN GENERACIÓN TERMICA.", "dirigido": "Lic. Cinthia Murillo                Jefe Depto.    Bienestar Social", "fecha_doc": "17/06/2026", "recibido": "Carmen    Cáceres", "entregado": "", "year": 2026, "month": 6, "month_name": "Junio"}, {"num": "88", "instruc": "630", "fecha_ingreso": "18/06/2026", "memo": "Nota solicitud del calculo de los últimos 36 SALARIOS con AJUSTES del INDICE INFLACIONARIO del empleado: FRANCISCO E. TORRES AGUILAR # 8986.", "asunto": "Nota solicitud del calculo de los últimos 36 SALARIOS con AJUSTES del INDICE INFLACIONARIO del empleado: FRANCISCO E. TORRES AGUILAR # 8986.", "dirigido": "Lic. Cinthia Murillo                Jefe Depto.    Bienestar Social", "fecha_doc": "11/06/2026", "recibido": "Carmen    Cáceres", "entregado": "SARA SAUCEDA", "year": 2026, "month": 6, "month_name": "Junio"}, {"num": "88", "instruc": "630", "fecha_ingreso": "18/06/2026", "memo": "Nota solicitud del calculo de los últimos 36 SALARIOS con AJUSTES del INDICE INFLACIONARIO despues de mi RETIRO VOLUNTARIO del empleado: FRANCISCO E. TORRES AGUILAR # 8986.", "asunto": "Nota solicitud del calculo de los últimos 36 SALARIOS con AJUSTES del INDICE INFLACIONARIO despues de mi RETIRO VOLUNTARIO del empleado: FRANCISCO E. TORRES AGUILAR # 8986.", "dirigido": "", "fecha_doc": "", "recibido": "Carmen    Cáceres", "entregado": "", "year": 2026, "month": 6, "month_name": "Junio"}, {"num": "89", "instruc": "631", "fecha_ingreso": "18/06/2026", "memo": "MEMO DRL-0491-III-2026", "asunto": "Solicitud de Constancia para trámite de Finiquito y pago de prestaciones del  ex empleado: CHRISTHIAN JOSUE SANABRIA HERRERA # 15696.", "dirigido": "Lic. Cinthia Murillo                Jefe Depto.    Bienestar Social", "fecha_doc": "24/03/2026", "recibido": "Carmen    Cáceres", "entregado": "", "year": 2026, "month": 6, "month_name": "Junio"}, {"num": "89", "instruc": "631", "fecha_ingreso": "18/06/2026", "memo": "MEMO DRL-0475-III-2026", "asunto": "Solicitud de Constancia para trámite de Finiquito y pago de prestaciones del  ex empleado: ERICK VLADIMIR CARDONA LEZAMA # 16407.", "dirigido": "Lic. Cinthia Murillo                Jefe Depto.    Bienestar Social", "fecha_doc": "20/03/2026", "recibido": "Carmen    Cáceres", "entregado": "", "year": 2026, "month": 6, "month_name": "Junio"}, {"num": "90", "instruc": "632", "fecha_ingreso": "19/06/2026", "memo": "MEMO DAGE-549-VI-2026", "asunto": "Remisión trámite de pago Clausula # 40 CCV area: GENERACIÓN, Central Hidroelectrica El Níspero.", "dirigido": "Lic. Cinthia Murillo                Jefe Depto.    Bienestar Social", "fecha_doc": "19/06/2026", "recibido": "Carmen    Cáceres", "entregado": "ADRIANA SALINAS", "year": 2026, "month": 6, "month_name": "Junio"}, {"num": "90", "instruc": "632", "fecha_ingreso": "19/06/2026", "memo": "MEMO DAGE-546-VI-2027", "asunto": "Remisión trámite de pago Clausula # 40 CCV area: GENERACIÓN, Central Hidroelectrica El Níspero.", "dirigido": "", "fecha_doc": "", "recibido": "Carmen    Cáceres", "entregado": "", "year": 2026, "month": 6, "month_name": "Junio"}, {"num": "90", "instruc": "632", "fecha_ingreso": "19/06/2026", "memo": "MEMO DAGE-531-VI-2028", "asunto": "Remisión trámite de pago Clausula # 40 CCV area: GENERACIÓN, DIRECCIÓN DE GENERACIÓN TÉRMICA.", "dirigido": "", "fecha_doc": "", "recibido": "Carmen    Cáceres", "entregado": "", "year": 2026, "month": 6, "month_name": "Junio"}, {"num": "91", "instruc": "633", "fecha_ingreso": "22/06/2026", "memo": "MEMO DBS-872-VI-2026", "asunto": "Remisión de CONVENIO DE PRESTACIÓN DE SERVICIOS FARMACEUTICOS entre la FARMACIA MI ESPERANZA para conseguir firma del representante de la FARMACIA.", "dirigido": "Lic. Cinthia Murillo                Jefe Depto.    Bienestar Social", "fecha_doc": "04/06/2026", "recibido": "Carmen    Cáceres", "entregado": "GUSTAVO ADOLFO RODRÍGUEZ                                22-06-2026", "year": 2026, "month": 6, "month_name": "Junio"}, {"num": "92", "instruc": "634", "fecha_ingreso": "22/06/2026", "memo": "Remisión de TRANSCRIPCIÓN DE CONSTANCIA del INSTITUTO HONDUREÑO DE SEGURIDAD SOCIAL del empleado JAVIER ANTONIO PAZ MEJIA.", "asunto": "Remisión de TRANSCRIPCIÓN DE CONSTANCIA del INSTITUTO HONDUREÑO DE SEGURIDAD SOCIAL del empleado JAVIER ANTONIO PAZ MEJIA.", "dirigido": "Lic. Cinthia Murillo                Jefe Depto.    Bienestar Social", "fecha_doc": "17/06/2026", "recibido": "Carmen    Cáceres", "entregado": "", "year": 2026, "month": 6, "month_name": "Junio"}, {"num": "93", "instruc": "635", "fecha_ingreso": "22/06/2026", "memo": "Remisión trámite de pago clausula # 77 CCV de la empleada: RUTH ONEIDA MARTINEZ AGUIRRE # 8793.", "asunto": "Remisión trámite de pago clausula # 77 CCV de la empleada: RUTH ONEIDA MARTINEZ AGUIRRE # 8793.", "dirigido": "Lic. Cinthia Murillo                Jefe Depto.    Bienestar Social", "fecha_doc": "22/06/2026", "recibido": "Carmen    Cáceres", "entregado": "", "year": 2026, "month": 6, "month_name": "Junio"}, {"num": "94", "instruc": "636", "fecha_ingreso": "22/06/2026", "memo": "PERMISO SINDICAL de la empleada: LEXANDRA MARCELA DUARTE LANZA     # 15760 los días: LUNES 22, MARTES 23, MIERCOLES 24, JUEVES 25 Y VIERNES 26 DE JUNIO/2026.", "asunto": "PERMISO SINDICAL de la empleada: LEXANDRA MARCELA DUARTE LANZA     # 15760 los días: LUNES 22, MARTES 23, MIERCOLES 24, JUEVES 25 Y VIERNES 26 DE JUNIO/2026.", "dirigido": "Lic. Cinthia Murillo                Jefe Depto.    Bienestar Social", "fecha_doc": "22/06/2026", "recibido": "Carmen    Cáceres", "entregado": "", "year": 2026, "month": 6, "month_name": "Junio"}, {"num": "96", "instruc": "637", "fecha_ingreso": "22/06/2026", "memo": "MEMO UCG-147-VI-2026", "asunto": "Convocatoria al personal asignado para participar en el primer taller de formación del Equipo Interdisciplinario.", "dirigido": "Lic. Cinthia Murillo                Jefe Depto.    Bienestar Social", "fecha_doc": "22/06/2026", "recibido": "Carmen    Cáceres", "entregado": "", "year": 2026, "month": 6, "month_name": "Junio"}, {"num": "97", "instruc": "638", "fecha_ingreso": "22/06/2026", "memo": "Remisión pagos de la Claúsula # 83, 55 y 40 CCV con el Visto Bueno de la DIRECCIÓN DE DESARROLLO HUMANO del DEPTO. BIENESTAR SOCIAL se adjunta copia del MEMO DBS-920-VI-2026.", "asunto": "", "dirigido": "Lic. Cinthia Murillo                Jefe Depto.    Bienestar Social", "fecha_doc": "", "recibido": "Carmen    Cáceres", "entregado": "", "year": 2026, "month": 6, "month_name": "Junio"}];
-
-try{const s=localStorage.getItem('enee_correspondencia');if(s)DATA=JSON.parse(s);}catch(e){}
-function saveLocal(){try{localStorage.setItem('enee_correspondencia',JSON.stringify(DATA));}catch(e){}}
-function saveData(){saveLocal();}
+// Los registros viven en la hoja de Google. En esta PC solo se guardan los que
+// todavía no se han podido subir, cada uno con el usuario que los escribió.
+let DATA = [];
+const LLAVE_PEND='corr_pendientes';
+function leerLocal(k){try{const a=JSON.parse(localStorage.getItem(k)||'[]');return Array.isArray(a)?a.filter(r=>r&&typeof r==='object'):[];}catch(e){return [];}}
+function pendientesAjenos(){return leerLocal(LLAVE_PEND).filter(r=>r._de!==currentUser.id);}
+function saveLocal(){
+  const mios=DATA.filter(r=>r._pend).map(r=>{const c=Object.assign({},r,{_de:currentUser.id});delete c._subiendo;return c;});
+  const t=pendientesAjenos().concat(mios);
+  try{if(t.length)localStorage.setItem(LLAVE_PEND,JSON.stringify(t));else localStorage.removeItem(LLAVE_PEND);return true;}
+  catch(e){return false;}
+}
+// La versión anterior guardaba en esta PC todos los registros y las claves de los
+// usuarios. Se rescata lo que no se había subido y se borra lo demás.
+function traerPendientesViejos(){
+  const viejos=leerLocal('enee_correspondencia').filter(r=>r._pend&&!r._id);
+  viejos.forEach(r=>{
+    if(DATA.some(x=>x.memo===r.memo&&x.asunto===r.asunto&&x.fecha_ingreso===r.fecha_ingreso))return;   // ya está en la hoja
+    delete r._err;delete r._subiendo;
+    if(!r._op){r._op=nuevoOp();r._modo='nuevo';r._sinNum=true;}
+    DATA.push(normalizarPeriodo(r));
+  });
+  if(viejos.length&&!saveLocal())return;
+  ['enee_correspondencia','enee_users_v2'].forEach(k=>localStorage.removeItem(k));
+  sessionStorage.removeItem('enee_session');
+}
+// Cada fila se busca por su código, nunca por su posición: la posición cambia al actualizar.
+function clave(r){return r._id||r._op;}
+function porClave(k){return DATA.find(r=>clave(r)===k);}
 
 // ============================================================
 // CIERRE ANUAL
@@ -1089,7 +787,7 @@ function getPeriods(){
 }
 function getYM(){const ym={};getPeriods().forEach(([y,m])=>{if(!ym[y])ym[y]=[];ym[y].push(m);});return ym;}
 
-let activeYear,activeMonth,editIdx=null,deleteIdx=null,searchTerm='';
+let activeYear,activeMonth,editRec=null,deleteK=null,searchTerm='';   // editRec: copia del registro tal como estaba al abrirlo
 
 function initActive(){const n=new Date();activeYear=n.getFullYear();activeMonth=n.getMonth()+1;}
 
@@ -1106,15 +804,19 @@ function buildTabs(){
 function selYear(y){const ym=getYM();activeYear=y;activeMonth=ym[y][0];buildTabs();renderTable();}
 function selMonth(y,m){activeYear=y;activeMonth=m;buildTabs();renderTable();}
 
-function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
 
 function renderTable(){
   const q=searchTerm.toLowerCase();
-  let rows=DATA.map((r,i)=>({...r,_i:i})).filter(r=>r.year===activeYear&&r.month===activeMonth).reverse();
+  let rows=DATA.filter(r=>r.year===activeYear&&r.month===activeMonth).reverse();
   if(q)rows=rows.filter(r=>(r.memo+r.asunto+r.entregado+r.recibido+r.num+r.instruc+r.dirigido+r.fecha_ingreso+r.fecha_doc).toLowerCase().includes(q));
   const tb=document.getElementById('tableBody');
-  if(!rows.length){tb.innerHTML='<tr><td colspan="11" class="no-data">No se encontraron registros.</td></tr>';document.getElementById('countBadge').textContent='0 registros';return;}
-  tb.innerHTML=rows.map(r=>'<tr class="'+(r._new?'new-row':(r.num||r._sinNum)?'main-row':'sub-row')+(r._pend?' pend-row':'')+(esAnulado(r)?' anul-row':'')+'" onclick="openDetail('+r._i+')" title="'+(r._err?esc('No se pudo registrar: '+r._err):r._sinNum?'Esperando que el servidor asigne el número':'Clic para ver el detalle')+'">'+
+  document.getElementById('totalBadge').textContent=!cargado?'Cargando...':'Total '+activeYear+(esCerrado(activeYear)?' 🔒 cerrado':'')+': '+DATA.filter(r=>r.year===activeYear).length+' docs';
+  if(!rows.length){
+    tb.innerHTML='<tr><td colspan="11" class="no-data">'+(cargado?'No se encontraron registros.':falloCarga?'No se pudieron cargar los registros. Pulsa 🔄 Actualizar para intentar de nuevo.':'Cargando registros...')+'</td></tr>';
+    document.getElementById('countBadge').textContent='0 registros';return;
+  }
+  tb.innerHTML=rows.map(r=>'<tr class="'+(r._new?'new-row':(r.num||r._sinNum)?'main-row':'sub-row')+(r._pend?' pend-row':'')+(esAnulado(r)?' anul-row':'')+'" data-k="'+esc(clave(r))+'" onclick="openDetail(this.dataset.k)" title="'+(r._err?esc('No se pudo registrar: '+r._err):r._sinNum?'Esperando que el servidor asigne el número':'Clic para ver el detalle')+'">'+
     '<td class="col-num">'+(r._sinNum?(r._err?'⚠️':'⏳'):esc(r.num))+(r._new?' 🆕':'')+'</td>'+
     '<td class="col-inst" style="text-align:center;color:#778;font-size:12px">'+(r._sinNum?(r._err?'⚠️':'⏳'):esc(r.instruc))+'</td>'+
     '<td class="col-fi" style="white-space:nowrap;font-size:12px;color:#445">'+esc(r.fecha_ingreso)+'</td>'+
@@ -1127,13 +829,12 @@ function renderTable(){
     '<td class="col-fent" style="white-space:nowrap;font-size:12px;color:#2a5a2a;font-weight:700">'+esc(r.fecha_entregado||'')+'</td>'+
     '<td class="col-act" onclick="event.stopPropagation()">'+
       (puedeEditarFila(r)
-        ?'<button class="btn-edit" onclick="openEdit('+r._i+')" title="Editar">✏️</button>'+
-         '<button class="btn-del" onclick="confirmDelete('+r._i+')" title="Eliminar">🗑️</button>'
+        ?'<button class="btn-edit" onclick="openEdit(this.closest(\'tr\').dataset.k)" title="Editar">✏️</button>'+
+         '<button class="btn-del" onclick="confirmDelete(this.closest(\'tr\').dataset.k)" title="Eliminar">🗑️</button>'
         :'<span style="color:#aab;font-size:11px">—</span>')+
     '</td></tr>').join('');
   const mc=rows.filter(r=>r.num&&r.num!=='').length;
   document.getElementById('countBadge').textContent=rows.length+' registros ('+mc+' principales)';
-  document.getElementById('totalBadge').textContent='Total '+activeYear+(esCerrado(activeYear)?' 🔒 cerrado':'')+': '+DATA.filter(r=>r.year===activeYear).length+' docs';
 }
 
 // ============================================================
@@ -1141,22 +842,12 @@ function renderTable(){
 // El número lo reserva el servidor de forma atómica: si dos PCs registran
 // al mismo tiempo, cada una recibe un número distinto.
 // ============================================================
-let sugeridos={num:'',instruc:''}, guardando=false;
+let guardando=false;
 
 function maxNumMes(y,m){return DATA.filter(r=>r.year===y&&r.month===m).reduce((a,r)=>Math.max(a,parseInt(r.num)||0),0);}
 // La instrucción se numera por AÑO: cada año empieza en 1.
 function maxInstruc(y){return DATA.reduce((a,r)=>(y===undefined||r.year===y)?Math.max(a,parseInt(r.instruc)||0):a,0);}
 
-async function reservarCorrelativos(y,m){
-  if(!syncEnabled)return null;
-  try{
-    const res=await jsonp({action:'reservar',token:USERS_TOKEN,
-      periodo:y+'-'+String(m).padStart(2,'0'),
-      minnum:maxNumMes(y,m), mininstruc:maxInstruc(y), anio:y},15000);
-    if(res&&res.ok&&res.num&&res.instruc)return {num:String(res.num),instruc:String(res.instruc)};
-  }catch(e){}
-  return null;
-}
 
 // ============================================================
 // CORRELATIVOS SIN SALTOS
@@ -1170,27 +861,13 @@ async function reservarCorrelativos(y,m){
 //   llenar un hueco.
 // - En vez de borrar se ANULA: el número se conserva.
 // ============================================================
-let correlServidor=null;   // null: sin verificar · true: servidor listo · false: servidor sin Correlativos.gs
-let avisoCorrelMostrado=false, reintentando=false;
+let reintentando=false;
 const MARCA_ANUL='*** ANULADO ***';
 
 function esAdminCorr(){return !!currentUser&&currentUser.access==='admin';}
 function esAnulado(r){return String(r&&r.asunto||'').indexOf(MARCA_ANUL)===0;}
 function nuevoOp(){return Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10)+'-'+((currentUser&&currentUser.username)||'x');}
 
-async function verificarServidorCorrel(){
-  if(!syncEnabled)return correlServidor;
-  try{
-    const n=new Date();
-    const r=await jsonp({action:'siguiente',token:USERS_TOKEN,periodo:n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')},15000);
-    correlServidor=!!(r&&r.ok&&r.version>=1);
-    if(!correlServidor&&esAdminCorr()&&!avisoCorrelMostrado){
-      avisoCorrelMostrado=true;
-      showToast('⚠️ Falta actualizar el Apps Script (Codigo_Completo.gs): se usa el método anterior','',true);
-    }
-  }catch(e){/* sin red: se decide al registrar */}
-  return correlServidor;
-}
 
 // ---------- Modo de número en el formulario ----------
 function bloquearNums(b){
@@ -1202,19 +879,17 @@ function periodoForm(){
   const d=new Date(fi+'T12:00:00');return [d.getFullYear(),d.getMonth()+1];
 }
 function prepararModoNum(){
-  const nuevo=editIdx===null, sinSaltos=correlServidor!==false, adm=esAdminCorr();
+  const nuevo=editRec===null, adm=esAdminCorr();
   const opH=document.querySelector('#f_modo option[value="hueco"]');
   opH.hidden=!adm;opH.disabled=!adm;
-  document.getElementById('g_modo').style.display=(nuevo&&sinSaltos)?'':'none';
+  document.getElementById('g_modo').style.display=nuevo?'':'none';
   document.getElementById('g_grupo').style.display='none';
   document.getElementById('g_hueco').style.display='none';
-  const hn=document.getElementById('hint_num'),hi=document.getElementById('hint_ins');
-  if(nuevo&&sinSaltos){document.getElementById('f_modo').value='nuevo';cambiarModoNum();}
-  else if(!nuevo){
-    bloquearNums(!adm);
-    hn.textContent=adm?'Cambiarlo puede dejar huecos':'Solo el administrador puede cambiarlo';
-    hi.textContent=hn.textContent;
-  }else{bloquearNums(false);hn.textContent='Número de orden';hi.textContent='Número interno';}
+  if(nuevo){document.getElementById('f_modo').value='nuevo';cambiarModoNum();return;}
+  const libre=adm&&!editRec._sinNum;
+  bloquearNums(!libre);
+  const t=editRec._sinNum?'Lo asigna el sistema al subirlo':adm?'Cambiarlo puede dejar huecos':'Solo el administrador puede cambiarlo';
+  document.getElementById('hint_num').textContent=t;document.getElementById('hint_ins').textContent=t;
 }
 function gruposMes(y,m){
   const vistos={},out=[];
@@ -1238,8 +913,8 @@ function cambiarModoNum(){
   document.getElementById('g_hueco').style.display=modo==='hueco'?'':'none';
   bloquearNums(true);
   if(modo==='nuevo'){
-    document.getElementById('f_num').value=maxNumMes(y,m)+1;
-    document.getElementById('f_instruc').value=maxInstruc(y)+1;
+    document.getElementById('f_num').value=cargado?maxNumMes(y,m)+1:'';
+    document.getElementById('f_instruc').value=cargado?maxInstruc(y)+1:'';
     hn.textContent='Próximo estimado — se confirma al guardar';hi.textContent=hn.textContent;
   }else if(modo==='grupo'){
     const g=gruposMes(y,m),sel=document.getElementById('f_grupo');
@@ -1272,7 +947,7 @@ function elegirHueco(){
   const el=document.getElementById('f_instruc');el.readOnly=false;el.classList.remove('num-lock');
 }
 document.getElementById('f_fecha_ingreso').addEventListener('change',function(){
-  if(editIdx===null&&document.getElementById('g_modo').style.display!=='none')cambiarModoNum();
+  if(editRec===null&&document.getElementById('g_modo').style.display!=='none')cambiarModoNum();
 });
 
 // ---------- Guardar un registro nuevo ----------
@@ -1301,11 +976,11 @@ async function guardarNuevoSinSaltos(b){
     year:b.year,month:b.month,month_name:MONTHS[b.month]||String(b.month),
     _new:true,_pend:true,_op:nuevoOp(),_modo:modo,_user:currentUser?currentUser.name:''};
   if(modo==='nuevo')rec._sinNum=true;
-  DATA.push(rec);saveLocal();
+  DATA.push(rec);const enPC=saveLocal();
   activeYear=b.year;activeMonth=b.month;closeModal();buildTabs();renderTable();
   showToast('⏳ Registrando... el sistema asigna el número');
   const ok=await subirRegistro(rec);
-  renderTable();
+  buildTabs();renderTable();
   if(ok){showToast('✅ Registrada: N° '+rec.num+' · Instrucción '+rec.instruc);return;}
   if(rec._err){
     // Error de validación (p. ej. el hueco ya lo llenó otra PC): no se guarda y se reabre el formulario
@@ -1313,7 +988,8 @@ async function guardarNuevoSinSaltos(b){
     alert('No se pudo registrar:\n\n'+rec._err+'\n\nSe volverá a abrir el formulario con los datos.');
     reabrirConDatos(rec);return;
   }
-  showToast('📴 Guardada sin conexión: el N° se asignará al reconectar','',true);
+  if(enPC)showToast('📴 Guardada sin conexión: el N° se asignará al reconectar','',true);
+  else alert('No hay conexión y este navegador no permite guardar en la computadora.\n\nNo cierres esta ventana: el registro se subirá en cuanto vuelva la conexión.');
 }
 function reabrirConDatos(r){
   openModal();
@@ -1322,85 +998,91 @@ function reabrirConDatos(r){
   document.getElementById('f_memo').value=r.memo||'';
   document.getElementById('f_asunto').value=r.asunto||'';
   document.getElementById('f_dirigido').value=r.dirigido||'';
+  ponerRecibido(r.recibido);
   document.getElementById('f_entregado').value=r.entregado||'';
   document.getElementById('f_fecha_entregado').value=parseDI(r.fecha_entregado||'');
   cambiarModoNum();
 }
 
-// ---------- Envío al servidor (idempotente gracias a _op) ----------
+// ---------- Envío al servidor (repetirlo no duplica, gracias a _op) ----------
 async function subirRegistro(rec){
   if(rec._subiendo)return false;
   rec._subiendo=true;
-  try{
-    if(correlServidor===false)return await subirLegacy(rec);
-    const payload={};
-    Object.keys(rec).forEach(k=>{if(['_pend','_sinNum','_new','_subiendo','_err','_id'].indexOf(k)<0)payload[k]=rec[k];});
-    if(payload._modo==='nuevo'){payload.num='';payload.instruc='';}
-    let res;
-    setSyncStatus('sync','Registrando...');
-    try{res=await jsonp({action:'registrar',token:USERS_TOKEN,data:JSON.stringify(payload)},30000);}
-    catch(e){setSyncStatus('err','Sin conexión');return false;}
-    if(res&&res.ok&&res.num){
-      rec.num=String(res.num);rec.instruc=String(res.instruc);rec._id=res.id;
-      delete rec._pend;delete rec._sinNum;delete rec._err;
-      correlServidor=true;setSyncStatus('ok','Guardado');return true;
-    }
-    if(!res||res.version===undefined){correlServidor=false;return await subirLegacy(rec);}   // Apps Script sin Correlativos.gs
-    setSyncStatus('err','Error');
-    if(res.ocupado)return false;
-    rec._err=res.error||'Error desconocido';return false;
-  }finally{delete rec._subiendo;saveLocal();}
-}
-// Respaldo si el Apps Script todavía no tiene Correlativos.gs (método anterior)
-async function subirLegacy(rec){
-  if(rec._sinNum){
-    const a=await reservarCorrelativos(rec.year,rec.month);
-    if(!a)return false;
-    rec.num=a.num;rec.instruc=a.instruc;delete rec._sinNum;
+  setSyncStatus('sync','Registrando...');
+  const {err,res}=await enviar({accion:'registrar',op:rec._op,modo:rec._modo,registro:soloDatos(rec)});
+  delete rec._subiendo;
+  if(err){
+    if(!sinRed(err))rec._err=err.message;
+    estadoErr(err);saveLocal();return false;
   }
-  const copia={};Object.keys(rec).forEach(k=>{if(['_op','_modo','_subiendo','_err','_pend','_new'].indexOf(k)<0)copia[k]=rec[k];});
-  const res=await cloudSave(copia);
-  if(res&&res.ok){rec._id=copia._id;delete rec._pend;delete rec._op;delete rec._modo;return true;}
-  return false;
+  ['_pend','_sinNum','_err','_op','_modo','_de'].forEach(k=>delete rec[k]);
+  Object.assign(rec,res.registro);
+  saveLocal();setSyncStatus('ok','Guardado');return true;
 }
+const CAMPOS=['num','instruc','fecha_ingreso','memo','asunto','dirigido','fecha_doc','recibido','entregado','fecha_entregado'];
+function soloDatos(r){const o={};CAMPOS.forEach(c=>o[c]=String(r[c]||''));return o;}
+
 async function reintentarPendientes(){
-  if(reintentando||!syncEnabled||!currentUser)return;
-  const pend=DATA.filter(r=>r._pend&&r._op&&!r._id&&!r._err&&!r._subiendo);
+  if(reintentando||!currentUser||!puedeEditar())return;
+  const pend=DATA.filter(r=>r._pend&&!r._err&&!r._subiendo);
   if(!pend.length)return;
   reintentando=true;
   let n=0;
-  try{for(const r of pend){const ok=await subirRegistro(r);if(ok)n++;else if(!r._err)break;}}
-  finally{reintentando=false;saveLocal();renderTable();}
+  try{for(const r of pend){if(DATA.indexOf(r)<0)continue;const ok=await subirRegistro(r);if(ok)n++;else if(!r._err)break;}}
+  finally{reintentando=false;buildTabs();renderTable();}
   if(n)showToast('✅ '+n+' registro(s) pendiente(s) recibieron su número');
 }
 setInterval(reintentarPendientes,30000);
 window.addEventListener('online',()=>setTimeout(reintentarPendientes,1500));
 
+// Cambia un registro que ya está en la hoja. Si otra persona lo cambió mientras
+// tanto, pregunta antes de reemplazar. Devuelve true solo si quedó guardado.
+async function cambiarEnHoja(cuerpo){
+  setSyncStatus('sync','Guardando...');
+  let {err,res}=await enviar(cuerpo);
+  if(err&&err.codigo==='cambio'){
+    const a=err.actual;
+    if(!confirm('Otra persona cambió este registro mientras lo tenías abierto. Ahora dice:\n\n'+a.memo+'\n'+a.asunto.slice(0,120)+
+      '\nEntregado a: '+(a.entregado||'—')+' '+a.fecha_entregado+'\n\n¿Reemplazarlo con lo tuyo?')){
+      setSyncStatus('ok','Sin cambios');return false;
+    }
+    ({err,res}=await enviar(Object.assign({},cuerpo,{reemplazar:a.v})));
+  }
+  if(err){
+    estadoErr(err);
+    showToast('⚠️ No se guardó: '+err.message,'',true);
+    if(err.codigo==='borrado')cloudLoad(true);
+    return false;
+  }
+  const i=DATA.findIndex(r=>r._id===cuerpo.id);
+  if(i>=0)DATA[i]=res.registro;
+  setSyncStatus('ok','Guardado');
+  return true;
+}
+
 // ---------- Anular / eliminar ----------
-function dejaHueco(r,idx){
+function dejaHueco(r){
   const partes=[];
   const n=parseInt(r.num),i=parseInt(r.instruc);
-  if(n>0&&n<maxNumMes(r.year,r.month)&&!DATA.some((x,j)=>j!==idx&&x.year===r.year&&x.month===r.month&&String(x.num)===String(r.num)))
+  if(n>0&&n<maxNumMes(r.year,r.month)&&!DATA.some(x=>x!==r&&x.year===r.year&&x.month===r.month&&String(x.num)===String(r.num)))
     partes.push('el N° '+n+' de '+MONTHS[r.month]);
-  if(i>0&&i<maxInstruc(r.year)&&!DATA.some((x,j)=>j!==idx&&x.year===r.year&&String(x.instruc)===String(r.instruc)))
+  if(i>0&&i<maxInstruc(r.year)&&!DATA.some(x=>x!==r&&x.year===r.year&&String(x.instruc)===String(r.instruc)))
     partes.push('la instrucción '+i);
   return partes.join(' y ');
 }
-function doAnular(){
-  if(deleteIdx===null)return;
-  const r=DATA[deleteIdx];
+async function doAnular(){
+  const r=porClave(deleteK);
+  if(!r||guardando)return;
   if(esAnulado(r)){closeConfirm();return;}
-  r.asunto=MARCA_ANUL+' '+(r.asunto||'');
-  r.entregado='ANULADO'+(r.entregado?' — '+r.entregado:'');
-  r._user=currentUser?currentUser.name:'';
-  saveLocal();closeConfirm();renderTable();
-  showToast('🚫 Registro anulado: el N° '+(r.num||'')+' se conserva');
-  if(r._id)cloudSave(r).then(res=>{if(!(res&&res.ok))showToast('⚠️ La anulación quedó solo en esta PC; vuelve a intentarlo','',true);});
+  guardando=true;closeConfirm();
+  const ok=await cambiarEnHoja({accion:'anular',id:r._id,v:r.v});
+  guardando=false;renderTable();
+  if(ok)showToast('🚫 Registro anulado: el N° '+(r.num||'')+' se conserva');
 }
-function efectoMoverPeriodo(o,idx,y,m,vNum,vIns){
-  const compartido=DATA.some((r,i)=>i!==idx&&r.year===o.year&&r.month===o.month&&String(r.num)===String(o.num));
+function efectoMoverPeriodo(o,y,m,vNum,vIns){
+  const compartido=DATA.some(r=>clave(r)!==clave(o)&&r.year===o.year&&r.month===o.month&&String(r.num)===String(o.num));
   const huecoOrig=!compartido&&parseInt(o.num)<maxNumMes(o.year,o.month);
-  const choca=DATA.some((r,i)=>i!==idx&&r.year===y&&r.month===m&&String(r.num)===String(vNum)&&String(r.instruc)!==String(vIns));
+  const choca=DATA.some(r=>clave(r)!==clave(o)&&r.year===y&&r.month===m&&String(r.num)===String(vNum)&&String(r.instruc)!==String(vIns));
   if(!huecoOrig&&!choca)return {msg:''};
   let t='La nueva fecha de ingreso pasa este registro de '+MONTHS[o.month]+' '+o.year+' a '+MONTHS[m]+' '+y+'.\n';
   if(huecoOrig)t+='\n• El N° '+o.num+' quedaría vacío en '+MONTHS[o.month]+'.';
@@ -1410,13 +1092,10 @@ function efectoMoverPeriodo(o,idx,y,m,vNum,vIns){
 
 // ---------- Revisión de la serie (🔢 Revisar N°) ----------
 function analizarCorrel(y){
-  const filas=DATA.map((r,i)=>({r,i})).filter(o=>o.r.year===y);
+  const filas=DATA.filter(r=>r.year===y).map(r=>({r}));
   const meses={};
   filas.forEach(o=>{const m=o.r.month;(meses[m]=meses[m]||[]).push(o);});
-  const res={meses:[],insFalt:[],insRango:null,sospechosos:[],pendientes:filas.filter(o=>o.r._pend&&o.r._op).length};
-  const rangos={};
-  Object.keys(meses).forEach(m=>{const v=meses[m].map(o=>parseInt(o.r.instruc)).filter(x=>x>0);
-    if(v.length)rangos[m]={min:Math.min(...v),max:Math.max(...v)};});
+  const res={meses:[],insFalt:[],insRango:null,sospechosos:[],pendientes:filas.filter(o=>o.r._pend).length,repetidos:repetidosDe(y)};
   Object.keys(meses).map(Number).sort((a,b)=>a-b).forEach(m=>{
     const lista=meses[m],us={},pares={};let max=0;
     lista.forEach(o=>{const n=parseInt(o.r.num);if(n>0){us[n]=1;if(n>max)max=n;
@@ -1425,14 +1104,22 @@ function analizarCorrel(y){
     const conflictos=Object.keys(pares).filter(n=>pares[n].size>1).map(n=>({num:n,ins:[...pares[n]]}));
     res.meses.push({m,max,falt,conflictos,total:lista.length});
   });
-  // Registros cuya instrucción cae dentro del rango de OTRO mes (típico de una fecha mal escrita)
+  // La instrucción sube junto con las fechas. Se compara cada fecha con la fecha central
+  // de las 20 instrucciones de alrededor: si se aleja más de 15 días, está mal escrita.
+  const DIA=864e5,dias={};
+  filas.forEach(o=>{const i=parseInt(o.r.instruc),f=leerFecha(o.r.fecha_ingreso);
+    if(i>0&&f){o.i=i;o.f=f;o.t=Date.UTC(f.y,f.mo-1,f.d)/DIA;(dias[i]=dias[i]||[]).push(o.t);}});
+  const orden=Object.keys(dias).map(Number).sort((a,b)=>a-b),lugar={};
+  orden.forEach((v,k)=>{lugar[v]=k;});
   filas.forEach(o=>{
-    const i=parseInt(o.r.instruc);if(!(i>0))return;
-    const propios=meses[o.r.month].filter(x=>x!==o).map(x=>parseInt(x.r.instruc)).filter(x=>x>0);
-    const dentro=propios.length&&i>=Math.min(...propios)&&i<=Math.max(...propios);
-    if(dentro)return;
-    const otro=Object.keys(rangos).map(Number).find(m=>m!==o.r.month&&i>=rangos[m].min&&i<=rangos[m].max);
-    if(otro)res.sospechosos.push({idx:o.i,r:o.r,otro});
+    if(!o.f)return;
+    const k=lugar[o.i],cerca=[].concat(...orden.slice(Math.max(0,k-10),k).concat(orden.slice(k+1,k+11)).map(v=>dias[v])).sort((a,b)=>a-b);
+    if(cerca.length<6)return;
+    const centro=cerca[cerca.length>>1];
+    if(Math.abs(o.t-centro)<=15)return;
+    const volteada=o.f.d<=12&&Math.abs(Date.UTC(o.f.y,o.f.d-1,o.f.mo)/DIA-centro)<=15;   // 03/09 guardado como 09/03
+    res.sospechosos.push({r:o.r,otro:new Date(centro*DIA).getUTCMonth()+1,
+      quiza:volteada?String(o.f.mo).padStart(2,'0')+'/'+String(o.f.d).padStart(2,'0')+'/'+o.f.y:''});
   });
   const insVals=[...new Set(filas.map(o=>parseInt(o.r.instruc)).filter(x=>x>0))].sort((a,b)=>a-b);
   if(insVals.length){
@@ -1472,13 +1159,44 @@ function abrirRevisionCorrel(){
     h+='<div class="cor-sec"><h4>Posible fecha de ingreso equivocada</h4>';
     a.sospechosos.forEach(s=>{
       h+='<div>N° <b>'+esc(s.r.num)+'</b> (instr. '+esc(s.r.instruc)+', ingreso '+esc(s.r.fecha_ingreso)+') está en <b>'+MONTHS[s.r.month]+
-         '</b>, pero su instrucción corresponde a <b>'+MONTHS[s.otro]+'</b>. '+
-         '<button class="cor-btn" onclick="cerrarRevisionCorrel();'+(adm?'openEdit(':'openDetail(')+s.idx+')">'+(adm?'Corregir':'Ver')+'</button></div>';
+         '</b>, pero su instrucción corresponde a <b>'+MONTHS[s.otro]+'</b>. '+(s.quiza?'¿Será <b>'+s.quiza+'</b>? ':'')+
+         '<button class="cor-btn" onclick="cerrarRevisionCorrel();'+(adm?'openEdit':'openDetail')+'(this.dataset.k)" data-k="'+esc(clave(s.r))+'">'+(adm?'Corregir':'Ver')+'</button></div>';
     });
+    h+='</div>';
+  }
+  if(a.repetidos.length){
+    const sobran=a.repetidos.reduce((t,g)=>t.concat(g.sobran),[]);
+    h+='<div class="cor-sec"><h4>Registros repetidos — '+a.repetidos.length+'</h4><div>El mismo documento aparece más de una vez con el mismo número.</div>';
+    a.repetidos.slice(0,30).forEach(g=>{h+='<div>N° <b>'+esc(g.r.num)+'</b> (instr. '+esc(g.r.instruc)+', ingreso '+esc(g.r.fecha_ingreso)+') — '+esc(g.r.memo.slice(0,60))+' × '+g.n+' '+
+      '<button class="cor-btn" onclick="cerrarRevisionCorrel();openDetail(this.dataset.k)" data-k="'+esc(clave(g.r))+'">Ver</button></div>';});
+    if(adm&&sobran.length)h+='<div style="margin-top:6px"><button class="cor-btn" style="background:#b91c1c" onclick="quitarRepetidos()">Quitar '+sobran.length+' copia(s) de más</button> Se conserva la que tiene la entrega anotada.</div>';
     h+='</div>';
   }
   document.getElementById('correlBody').innerHTML=h;
   ov.classList.add('open');
+}
+// Mismo documento, mismo número y misma fecha. Sobran las copias que no tienen
+// ningún dato de entrega distinto al de la más completa.
+function repetidosDe(y){
+  const g={};
+  DATA.forEach(r=>{if(r.year!==y||r._pend)return;
+    const k=['num','instruc','fecha_ingreso','memo','asunto','dirigido','fecha_doc','recibido'].map(c=>r[c]).join('\u0001');(g[k]=g[k]||[]).push(r);});
+  return Object.values(g).filter(l=>l.length>1).map(l=>{
+    const lleno=r=>(r.entregado?1:0)+(r.fecha_entregado?1:0);
+    const queda=l.reduce((a,r)=>lleno(r)>lleno(a)?r:a);
+    return {r:queda,n:l.length,sobran:l.filter(r=>r!==queda&&(!r.entregado||r.entregado===queda.entregado)&&(!r.fecha_entregado||r.fecha_entregado===queda.fecha_entregado))};
+  });
+}
+async function quitarRepetidos(){
+  const lista=repetidosDe(activeYear).reduce((t,g)=>t.concat(g.sobran),[]).slice(0,200).map(r=>({id:r._id,v:r.v}));
+  if(!lista.length||guardando)return;
+  if(!confirm('Se quitarán '+lista.length+' copia(s) repetida(s) de '+activeYear+'.\n\nDe cada documento queda una, con su entrega. Las copias se guardan en la hoja PapeleraCorr.\n\n¿Continuar?'))return;
+  guardando=true;setSyncStatus('sync','Quitando copias...');
+  const {err,res}=await enviar({accion:'borrar',lista});
+  guardando=false;
+  if(err){estadoErr(err);showToast('⚠️ No se quitaron: '+err.message,'',true);return;}
+  cerrarRevisionCorrel();showToast('🗑️ Copias quitadas: '+res.borrados);
+  await cloudLoad(true);
 }
 function cerrarRevisionCorrel(){const ov=document.getElementById('correlOverlay');if(ov)ov.classList.remove('open');}
 function llenarHueco(y,m,n){
@@ -1494,28 +1212,20 @@ function llenarHueco(y,m,n){
 }
 
 function today(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}  // fecha LOCAL (toISOString daba la de mañana después de las 6 p. m.)
-function parseDI(s){if(!s)return '';const m=s.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);if(m)return`${m[3]}-${m[2]}-${m[1]}`;return s.slice(0,10);}
+function parseDI(s){const f=leerFecha(s);return f?f.y+'-'+String(f.mo).padStart(2,'0')+'-'+String(f.d).padStart(2,'0'):'';}
 function fmtD(s){if(!s)return '';const m=s.match(/^(\d{4})-(\d{2})-(\d{2})$/);if(m)return`${m[3]}/${m[2]}/${m[1]}`;return s;}
 
 function openModal(){
   if(!puedeEditar()){showToast('Tu usuario es de solo lectura','',true);return;}
-  editIdx=null;
+  editRec=null;
   document.getElementById('modalTitle').textContent='Registrar Nueva Correspondencia';
   document.getElementById('btnSave').textContent='💾 Guardar';
-  const mr=DATA.filter(r=>r.year===activeYear&&r.month===activeMonth);
-  const sugNum=maxNumMes(activeYear,activeMonth)+1, sugIns=maxInstruc(anioVigente())+1;
-  document.getElementById('f_num').value=sugNum;
-  document.getElementById('f_instruc').value=sugIns;
-  // Se recuerda lo sugerido: si el usuario NO lo cambia a mano, el número
-  // definitivo lo reserva el servidor al guardar (evita repetidos entre PCs).
-  sugeridos={num:String(sugNum),instruc:String(sugIns)};
-  const hn=document.getElementById('hint_num');
-  if(hn)hn.textContent=syncEnabled?'Se confirma al guardar':'Número de orden';
   document.getElementById('f_fecha_ingreso').value=today();
   ['f_fecha_doc','f_memo','f_asunto','f_entregado','f_fecha_entregado'].forEach(id=>document.getElementById(id).value='');
   document.getElementById('f_dirigido').value='Lic. Cinthia Murillo    Jefe Depto.  Bienestar Social';
   const sel=document.getElementById('f_recibido');
-  if(currentUser){const o=Array.from(sel.options).find(o=>o.text.toLowerCase().includes((currentUser.short||'').toLowerCase()));sel.value=o?o.value:'';}
+  if(Array.from(sel.options).some(o=>o.value===currentUser.name))sel.value=currentUser.name;
+  else if(currentUser.short){const o=Array.from(sel.options).find(o=>o.text.toLowerCase().includes(currentUser.short.toLowerCase()));sel.value=o?o.value:'';}
   else sel.value='';
   document.getElementById('f_recibido_otro').value='';
   document.getElementById('rec_otro_g').style.display='none';
@@ -1524,10 +1234,20 @@ function openModal(){
   setTimeout(()=>document.getElementById('f_memo').focus(),80);
 }
 
-function openEdit(idx){
+// Si el nombre no está en la lista (persona que ya no está, o escrito distinto) se conserva como "Otro".
+function ponerRecibido(nombre){
+  const sel=document.getElementById('f_recibido'),esta=Array.from(sel.options).some(o=>o.value===(nombre||'')&&o.value!=='otro');
+  sel.value=esta?(nombre||''):'otro';
+  document.getElementById('rec_otro_g').style.display=esta?'none':'flex';
+  document.getElementById('f_recibido_otro').value=esta?'':nombre;
+}
+function openEdit(k){
   if(!puedeEditar()){showToast('Tu usuario es de solo lectura','',true);return;}
-  if(DATA[idx]&&esCerrado(DATA[idx].year)&&!esAdminCorr()){showToast('🔒 Año cerrado: solo lectura','',true);return;}
-  const r=DATA[idx];editIdx=idx;
+  const r=porClave(k);
+  if(!r){showToast('Ese registro ya no está','',true);return;}
+  if(r._subiendo){showToast('⏳ Espera: este registro se está enviando al servidor','',true);return;}
+  if(esCerrado(r.year)&&!esAdminCorr()){showToast('🔒 Año cerrado: solo lectura','',true);return;}
+  editRec=Object.assign({},r);
   document.getElementById('modalTitle').textContent='Editar Registro';
   document.getElementById('btnSave').textContent='💾 Actualizar';
   document.getElementById('f_num').value=r.num||'';
@@ -1537,21 +1257,21 @@ function openEdit(idx){
   document.getElementById('f_memo').value=r.memo||'';
   document.getElementById('f_asunto').value=r.asunto||'';
   document.getElementById('f_dirigido').value=r.dirigido||'';
-  const names=USERS.map(u=>u.name);
-  const sel=document.getElementById('f_recibido');
-  if(names.includes(r.recibido)){sel.value=r.recibido;document.getElementById('rec_otro_g').style.display='none';}
-  else{sel.value='otro';document.getElementById('rec_otro_g').style.display='flex';document.getElementById('f_recibido_otro').value=r.recibido||'';}
+  ponerRecibido(r.recibido);
   document.getElementById('f_entregado').value=r.entregado||'';
   document.getElementById('f_fecha_entregado').value=parseDI(r.fecha_entregado||'');
   prepararModoNum();
   document.getElementById('modalOverlay').classList.add('open');
 }
 
-function closeModal(){document.getElementById('modalOverlay').classList.remove('open');}
+function closeModal(){if(!guardando)document.getElementById('modalOverlay').classList.remove('open');}
 
 document.getElementById('f_recibido').addEventListener('change',function(){
   document.getElementById('rec_otro_g').style.display=this.value==='otro'?'flex':'none';
 });
+
+// Una fecha mal escrita no se puede mostrar en la casilla: si queda vacía, se conserva como estaba.
+function fechaDe(id,antes){const v=document.getElementById(id).value;return !v&&antes&&!leerFecha(antes)?antes:fmtD(v);}
 
 async function saveRecord(){
   if(!puedeEditar()){showToast('Tu usuario es de solo lectura','',true);return;}
@@ -1572,7 +1292,7 @@ async function saveRecord(){
   }
 
   // ---- Fecha de ingreso: una fecha equivocada cambia el mes y deja huecos ----
-  if(editIdx===null){
+  if(editRec===null){
     const fin=new Date();fin.setHours(23,59,59,999);
     if(dt>fin){showToast('⚠️ La fecha de ingreso no puede ser futura','',true);return;}
     const hoy=new Date(),modoSel=document.getElementById('f_modo').value;
@@ -1583,98 +1303,50 @@ async function saveRecord(){
   }
 
   // ---- Registro nuevo: el servidor asigna el N° al guardar (sin saltos) ----
-  if(editIdx===null&&correlServidor!==false){
+  if(editRec===null){
     await guardarNuevoSinSaltos({fi,memo,asunto,recibido,year,month});
     return;
   }
 
-  // Registro nuevo con los números que sugirió la app (no tocados a mano):
-  // se pide el correlativo al servidor para que no choque con otra PC.
+  // ---- Corrección de un registro que ya existe ----
+  const o=editRec;
   let vNum=document.getElementById('f_num').value.trim();
   let vIns=document.getElementById('f_instruc').value.trim();
-  if(editIdx!==null){
-    const o=DATA[editIdx];
-    if(!esAdminCorr()){vNum=String(o.num||'');vIns=String(o.instruc||'');}
-    else if((String(o.num||'')!==vNum||String(o.instruc||'')!==vIns)&&
+  if(!esAdminCorr()||o._sinNum){vNum=String(o.num||'');vIns=String(o.instruc||'');}
+  else{
+    // Un "número" escrito con letras no cabe en la casilla: si quedó vacía, se conserva.
+    if(!vNum&&o.num&&!/^\d+$/.test(o.num))vNum=o.num;
+    if(!vIns&&o.instruc&&!/^\d+$/.test(o.instruc))vIns=o.instruc;
+    if((String(o.num||'')!==vNum||String(o.instruc||'')!==vIns)&&
       !confirm('Vas a cambiar N° '+(o.num||'—')+' / instrucción '+(o.instruc||'—')+' por N° '+(vNum||'—')+' / instrucción '+(vIns||'—')+'.\n\n'+
                'Esto puede dejar un hueco o un número repetido en la serie. ¿Continuar?'))return;
-    if(o.num&&(o.year!==year||o.month!==month)){
-      const ef=efectoMoverPeriodo(o,editIdx,year,month,vNum,vIns);
-      if(ef.msg&&!confirm(ef.msg))return;
-    }
   }
-  if(editIdx===null&&vNum===sugeridos.num&&vIns===sugeridos.instruc){
-    guardando=true;
-    const btn=document.getElementById('btnSave');
-    const fnumEl=document.getElementById('f_num');
-    const finsEl=document.getElementById('f_instruc');
-    const txt=btn.textContent;
-    btn.textContent='⏳ Asignando N°...'; btn.disabled=true;
-    fnumEl.disabled=true; finsEl.disabled=true;
-    const asignado=await reservarCorrelativos(year,month);
-    btn.textContent=txt; btn.disabled=false;
-    fnumEl.disabled=false; finsEl.disabled=false;
-    guardando=false;
-    if(asignado){
-      // El servidor asignó un número único: usarlo siempre
-      if(asignado.num!==vNum)showToast('N° asignado por el servidor: '+asignado.num);
-      vNum=asignado.num; vIns=asignado.instruc;
-      document.getElementById('f_num').value=vNum;
-      document.getElementById('f_instruc').value=vIns;
-    } else if(syncEnabled){
-      // Sin conexión Y los números son solo sugeridos (podrían repetirse):
-      // recalcular desde los datos locales para reducir el riesgo de duplicado.
-      const localMax=maxNumMes(year,month);
-      const localIns=maxInstruc(year);
-      const recalcNum=String(localMax+1);
-      const recalcIns=String(localIns+1);
-      // Verificar que no existan ya en DATA
-      const dupNum=DATA.some(r=>r.year===year&&r.month===month&&String(r.num)===recalcNum);
-      const dupIns=DATA.some(r=>r.year===year&&String(r.instruc)===recalcIns);
-      if(dupNum||dupIns){
-        showToast('⚠️ Sin conexión y el N° podría repetirse. Ingresa el número manualmente.','',true);
-        return; // Detener: exigir número manual
-      }
-      vNum=recalcNum; vIns=recalcIns;
-      document.getElementById('f_num').value=vNum;
-      document.getElementById('f_instruc').value=vIns;
-      showToast('⚠️ Sin conexión con el servidor. N° calculado localmente: '+vNum,'',true);
-    }
-  } else if(editIdx===null){
-    // El usuario escribió el número a mano: verificar duplicado local antes de guardar
-    const dupNum=DATA.some((r,i)=>r.year===year&&r.month===month&&String(r.num)===String(vNum));
-    const dupIns=DATA.some((r,i)=>r.year===year&&String(r.instruc)===String(vIns)&&!(editIdx!==null&&i===editIdx));
-    if(dupNum){
-      showToast('⚠️ El N° correlativo '+vNum+' ya existe en este mes. Verifica antes de guardar.','',true);
-      if(!confirm('El N° correlativo '+vNum+' ya existe en '+MONTHS[month]+' '+year+'.\n\n¿Guardar de todas formas?'))return;
-    }
-    if(dupIns&&!dupNum){
-      showToast('⚠️ El N° de instrucción '+vIns+' ya existe. Verifica.','',true);
-    }
+  if(o.num&&(o.year!==year||o.month!==month)){
+    const ef=efectoMoverPeriodo(o,year,month,vNum,vIns);
+    if(ef.msg&&!confirm(ef.msg))return;
   }
-  const rec={num:vNum,instruc:vIns,
-    fecha_ingreso:fmtD(fi),memo,asunto,dirigido:document.getElementById('f_dirigido').value.trim(),
-    fecha_doc:fmtD(document.getElementById('f_fecha_doc').value),recibido,
+  const datos={num:vNum,instruc:vIns,fecha_ingreso:fmtD(fi),memo,asunto,
+    dirigido:document.getElementById('f_dirigido').value.trim(),
+    fecha_doc:fechaDe('f_fecha_doc',o.fecha_doc),recibido,
     entregado:document.getElementById('f_entregado').value.trim(),
-    fecha_entregado:fmtD(document.getElementById('f_fecha_entregado').value),
-    year,month,month_name:MONTHS[month]||String(month),_new:editIdx===null};
-  if(editIdx!==null){
-    rec._id=DATA[editIdx]._id||'';
-    rec._new=DATA[editIdx]._new||false;
-    DATA[editIdx]=rec;
-    showToast('✅ Registro actualizado');
-  } else {
-    DATA.push(rec);
-    showToast('✅ Correspondencia registrada');
+    fecha_entregado:fechaDe('f_fecha_entregado',o.fecha_entregado)};
+
+  if(o._pend){                               // todavía no se ha subido: se corrige aquí y se envía
+    const r=porClave(clave(o));
+    if(!r||!r._pend){showToast('Ese registro ya se subió. Ábrelo de nuevo','',true);closeModal();return;}
+    Object.assign(r,datos,{year,month,month_name:MONTHS[month]});delete r._err;
+    saveLocal();activeYear=year;activeMonth=month;closeModal();buildTabs();renderTable();
+    reintentarPendientes();return;
   }
-  rec._user = currentUser ? currentUser.name : '';
-  saveLocal();
+  guardando=true;
+  const btn=document.getElementById('btnSave'),txt=btn.textContent;
+  btn.textContent='⏳ Guardando...';btn.disabled=true;
+  let ok=false;
+  try{ok=await cambiarEnHoja({accion:'editar',id:o._id,v:o.v,registro:datos});}
+  finally{guardando=false;btn.textContent=txt;btn.disabled=false;}
+  if(!ok)return;                             // el formulario queda abierto con lo escrito
   activeYear=year;activeMonth=month;closeModal();buildTabs();renderTable();
-  cloudSave(rec).then(res=>{
-    if(res&&res.ok){delete rec._pend;}
-    else{rec._pend=true;showToast('⚠️ Guardado local: se subirá a la nube al reconectar','',true);}
-    saveLocal();
-  });
+  showToast('✅ Registro actualizado');
   } catch(e) {
     showToast('Error inesperado al guardar: '+e.message,'',true);
   } finally {
@@ -1682,22 +1354,23 @@ async function saveRecord(){
   }
 }
 
-function confirmDelete(idx){
+function confirmDelete(k){
   if(!puedeEditar()){showToast('Tu usuario es de solo lectura','',true);return;}
-  const r=DATA[idx];
+  const r=porClave(k);
+  if(!r)return;
   if(esCerrado(r.year)&&!esAdminCorr()){showToast('🔒 Año cerrado: solo lectura','',true);return;}
   if(r._subiendo){showToast('⏳ Espera: este registro se está enviando al servidor','',true);return;}
-  deleteIdx=idx;
+  deleteK=k;
   const adm=esAdminCorr(), bA=document.getElementById('btnAnular'), bE=document.getElementById('btnEliminarDef');
   let msg='"'+String(r.memo||r.asunto||'').slice(0,70)+'"\n\n';
-  if(r._sinNum||(!r._id&&r._op)){
+  if(r._pend){
     msg+='Este registro todavía no está en el servidor. Se puede eliminar sin afectar la numeración.';
     bA.style.display='none';bE.style.display='';
   }else if(esAnulado(r)){
     msg+='Este registro ya está anulado.'+(adm?'':' Solo un administrador puede eliminarlo.');
     bA.style.display='none';bE.style.display=adm?'':'none';
   }else{
-    const h=dejaHueco(r,idx);
+    const h=dejaHueco(r);
     msg+='Anular lo marca como ANULADO y conserva el N° '+(r.num||'—')+' / instrucción '+(r.instruc||'—')+
          ', así la serie no queda con saltos (recomendado).';
     if(h)msg+='\n\nEliminarlo dejaría un hueco en '+h+'.'+(adm?'':' Solo un administrador puede hacerlo.');
@@ -1707,10 +1380,29 @@ function confirmDelete(idx){
   document.getElementById('confirmMsg').textContent=msg;
   document.getElementById('confirmOverlay').classList.add('open');
 }
-function closeConfirm(){document.getElementById('confirmOverlay').classList.remove('open');deleteIdx=null;}
-function doDelete(){if(deleteIdx===null)return;const rid=DATA[deleteIdx]._id;DATA.splice(deleteIdx,1);saveLocal();closeConfirm();buildTabs();renderTable();showToast('🗑️ Eliminado');if(rid)cloudDelete(rid);}
+function closeConfirm(){document.getElementById('confirmOverlay').classList.remove('open');}
+async function doDelete(){
+  const r=porClave(deleteK);
+  if(!r||guardando)return;
+  closeConfirm();
+  if(r._pend){                               // nunca llegó a la hoja
+    if(r._subiendo){showToast('⏳ Espera: este registro se está enviando al servidor','',true);return;}
+    DATA.splice(DATA.indexOf(r),1);saveLocal();buildTabs();renderTable();showToast('🗑️ Eliminado');return;
+  }
+  guardando=true;setSyncStatus('sync','Eliminando...');
+  const {err}=await enviar({accion:'borrar',lista:[{id:r._id,v:r.v}]});
+  guardando=false;
+  if(err){
+    estadoErr(err);showToast('⚠️ No se eliminó: '+err.message,'',true);
+    if(err.codigo==='cambio')cloudLoad(true);
+    return;
+  }
+  DATA=DATA.filter(x=>x._id!==r._id);
+  setSyncStatus('ok','Eliminado');buildTabs();renderTable();showToast('🗑️ Eliminado');
+}
 
-function showToast(msg,_,err=false){const t=document.getElementById('toast');t.textContent=msg;t.className='toast'+(err?' err':'')+' show';setTimeout(()=>t.classList.remove('show'),3000);}
+let relojAviso;
+function showToast(msg,_,err=false){const t=document.getElementById('toast');t.textContent=msg;t.className='toast'+(err?' err':'')+' show';clearTimeout(relojAviso);relojAviso=setTimeout(()=>t.classList.remove('show'),err?6000:3000);}
 
 document.getElementById('searchBox').addEventListener('input',function(){searchTerm=this.value;renderTable();});
 
@@ -1740,18 +1432,36 @@ function openImportModal(){
   excelRawRows=[];excelColMap={};
   document.getElementById('importOverlay').classList.add('open');
 }
-function closeImport(){document.getElementById('importOverlay').classList.remove('open');}
+function closeImport(){if(!guardando)document.getElementById('importOverlay').classList.remove('open');}
 const dz=document.getElementById('dropZone');
 dz.addEventListener('dragover',e=>{e.preventDefault();dz.classList.add('over');});
 dz.addEventListener('dragleave',()=>dz.classList.remove('over'));
 dz.addEventListener('drop',e=>{e.preventDefault();dz.classList.remove('over');if(e.dataTransfer.files[0])procFile(e.dataTransfer.files[0]);});
 function handleFile(i){if(i.files[0])procFile(i.files[0]);}
 function procFile(f){const r=new FileReader();r.onload=e=>parseCSV(e.target.result,f.name);r.readAsText(f,'UTF-8');}
+// Separa filas y columnas. Lo que va entre comillas puede traer comas, comillas y saltos de línea.
+function separar(text,sep){
+  text=text.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n');
+  const filas=[];let f=[],i=0;
+  const cita=/"((?:[^"]|"")*)"[ ]*(?=[\n\t;,]|$)/y;
+  while(i<=text.length){
+    let v;cita.lastIndex=i;
+    const m=text[i]==='"'?cita.exec(text):null,sig=m&&text[cita.lastIndex];
+    if(m&&(sig===undefined||sig===sep||sig==='\n')){v=m[1].replace(/""/g,'"');i=cita.lastIndex;}
+    else{const a=i;while(i<text.length&&text[i]!==sep&&text[i]!=='\n')i++;v=text.slice(a,i);}
+    f.push(v.replace(/\s*\n\s*/g,' ').trim());
+    if(text[i]!==sep){if(f.some(c=>c))filas.push(f);f=[];}
+    i++;
+  }
+  return filas;
+}
+function fechaTexto(v){return leerFecha(v)?fmtD(parseDI(v)):v;}
+
 function parseCSV(text,fname){
   const fl=text.split('\n')[0];const sep=fl.split(';').length>fl.split(',').length?';':',';
-  const lines=text.split('\n').map(l=>l.trim()).filter(l=>l);
+  const lines=separar(text,sep);
   if(lines.length<2){showToast('Archivo vacío','',true);return;}
-  const rh=lines[0].split(sep).map(h=>h.replace(/^"|"$/g,'').trim().toLowerCase()
+  const rh=lines[0].map(h=>h.toLowerCase()
     .replace(/n°.*correlativo|^num$/,'num').replace(/n°.*instruc.*|instruc.*/,'instruc')
     .replace(/fecha.*ingreso|f\.\s*ingreso/,'fecha_ingreso').replace(/n°.*memo.*|memo.*/,'memo')
     .replace(/^asunto$/,'asunto').replace(/dirigido.*/,'dirigido').replace(/fecha.*doc.*/,'fecha_doc')
@@ -1760,12 +1470,11 @@ function parseCSV(text,fname){
   const FM={num:1,instruc:1,fecha_ingreso:1,memo:1,asunto:1,dirigido:1,fecha_doc:1,recibido:1,entregado:1,fecha_entregado:1};
   const parsed=[];let skip=0;
   for(let i=1;i<lines.length;i++){
-    const cols=lines[i].split(sep).map(c=>c.replace(/^"|"$/g,'').trim());
+    const cols=lines[i];
     const obj={};rh.forEach((h,idx)=>{if(FM[h])obj[h]=cols[idx]||'';});
     if(!obj.memo&&!obj.asunto){skip++;continue;}
-    let year=activeYear,month=activeMonth;
-    if(obj.fecha_ingreso){const m1=obj.fecha_ingreso.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);const m2=obj.fecha_ingreso.match(/^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})$/);if(m1){year=parseInt(m1[3]);month=parseInt(m1[2]);}else if(m2){year=parseInt(m2[1]);month=parseInt(m2[2]);}}
-    parsed.push(normalizarPeriodo({num:obj.num||'',instruc:obj.instruc||'',fecha_ingreso:obj.fecha_ingreso||'',memo:obj.memo||'',asunto:obj.asunto||'',dirigido:obj.dirigido||'Lic. Cinthia Murillo    Jefe Depto.  Bienestar Social',fecha_doc:obj.fecha_doc||'',recibido:obj.recibido||'',entregado:obj.entregado||'',fecha_entregado:obj.fecha_entregado||'',year,month,_new:true}));
+    const year=activeYear,month=activeMonth;   // solo si no trae una fecha que se pueda leer
+    parsed.push(normalizarPeriodo({num:obj.num||'',instruc:obj.instruc||'',fecha_ingreso:fechaTexto(obj.fecha_ingreso||''),memo:obj.memo||'',asunto:obj.asunto||'',dirigido:obj.dirigido||'Lic. Cinthia Murillo    Jefe Depto.  Bienestar Social',fecha_doc:fechaTexto(obj.fecha_doc||''),recibido:obj.recibido||'',entregado:obj.entregado||'',fecha_entregado:fechaTexto(obj.fecha_entregado||''),year,month,_new:true}));
   }
   impRows=parsed;
   document.getElementById('impPreview').style.display='block';
@@ -1881,6 +1590,7 @@ function autoMap(nCols, dataRows) {
 }
 
 function normalizeHdr(s) {
+  if (/^\s*(n[°ºo]\.?|#|no\.?)\s*$/i.test(s)) return 'num';
   return s.toLowerCase().replace(/n[°º]\.?\s*/g,'').replace(/\s+/g,' ').trim()
     .replace(/memo\s*\/\s*oficio/,'memo').replace('f. ingreso','fecha_ingreso')
     .replace('fecha ingreso','fecha_ingreso').replace('fecha de ingreso','fecha_ingreso')
@@ -1892,22 +1602,22 @@ function normalizeHdr(s) {
 }
 
 function onExcelPaste() {
-  const raw = document.getElementById('excelPasteArea').value.trim();
-  if (!raw) {
+  const raw = document.getElementById('excelPasteArea').value;   // sin recortar: las primeras celdas pueden venir vacías
+  if (!raw.trim()) {
     document.getElementById('excelColMapWrap').style.display = 'none';
     document.getElementById('excelPreview').style.display   = 'none';
     document.getElementById('btnImpOk').disabled = true;
     impRows = []; return;
   }
 
-  const lines = raw.split(/\r?\n/).filter(l => l.trim());
-  excelRawRows = lines.map(l => l.split('\t').map(c => c.trim()));
+  excelRawRows = separar(raw, '\t');
   const nCols = Math.max(...excelRawRows.map(r => r.length));
   const firstRow = excelRawRows[0] || [];
 
   // ¿Primera fila es encabezado?
-  const hdScore = firstRow.filter(h => h && !isDateVal(h) && !isSmallInt(h) && h.length < 50 && h.length > 1).length;
-  excelHasHeader = hdScore >= Math.min(2, Math.floor(nCols * 0.3));
+  // Solo si trae al menos dos títulos conocidos y ninguna fecha: antes una fila de datos se tomaba por encabezado y se perdía.
+  const titulos = firstRow.map(normalizeHdr).filter(n => EXCEL_FIELDS.some(f => n.includes(f.key))).length;
+  excelHasHeader = titulos >= 2 && !firstRow.some(isDateVal);
 
   // Siempre aplicar detección de contenido sobre filas de datos
   const dataRows = excelHasHeader ? excelRawRows.slice(1) : excelRawRows;
@@ -1915,15 +1625,20 @@ function onExcelPaste() {
 
   // Si hay encabezado, refinar con nombres de columna (sobrescriben solo si son más específicos)
   if (excelHasHeader) {
-    firstRow.forEach((h, i) => {
-      const n = normalizeHdr(h);
-      EXCEL_FIELDS.forEach(f => {
-        if (n === f.key || n.includes(f.key) || f.key.includes(n)) {
-          excelColMap[f.key] = i + 1;
-        }
-      });
-      if (n.includes('memo') || n.includes('oficio')) excelColMap['memo'] = i + 1;
+    const enc = firstRow.map(normalizeHdr);
+    // Primero los títulos iguales; después, los que contienen el nombre del campo.
+    const directo = {};
+    EXCEL_FIELDS.forEach(f => { const i = enc.indexOf(f.key); if (i >= 0) directo[f.key] = i + 1; });
+    EXCEL_FIELDS.forEach(f => {
+      if (directo[f.key]) return;
+      const i = enc.findIndex((n, j) => n && !Object.values(directo).includes(j + 1) &&
+        (n.includes(f.key) || (f.key === 'memo' && n.includes('oficio'))));
+      if (i >= 0) directo[f.key] = i + 1;
     });
+    // Una columna con título propio no puede quedarse además en otro campo por su contenido.
+    const tomadas = Object.values(directo);
+    Object.keys(excelColMap).forEach(k => { if (!directo[k] && tomadas.includes(excelColMap[k])) delete excelColMap[k]; });
+    Object.assign(excelColMap, directo);
   }
 
   buildExcelColMap(nCols);
@@ -1963,19 +1678,13 @@ function buildExcelPreview() {
     const memo = get('memo'), asunto = get('asunto');
     if (!memo && !asunto) { skip++; return; }
 
-    let year = activeYear, month = activeMonth;
-    const fi = get('fecha_ingreso');
-    if (fi) {
-      const m1 = fi.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
-      const m2 = fi.match(/^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})$/);
-      if (m1) { year = parseInt(m1[3]); month = parseInt(m1[2]); }
-      else if (m2) { year = parseInt(m2[1]); month = parseInt(m2[2]); }
-    }
+    const year = activeYear, month = activeMonth;   // solo si no trae una fecha que se pueda leer
+    const fi = fechaTexto(get('fecha_ingreso'));
     parsed.push(normalizarPeriodo({
       num: get('num'), instruc: get('instruc'), fecha_ingreso: fi, memo, asunto,
       dirigido: get('dirigido') || 'Lic. Cinthia Murillo    Jefe Depto.  Bienestar Social',
-      fecha_doc: get('fecha_doc'), recibido: get('recibido'),
-      entregado: get('entregado'), fecha_entregado: get('fecha_entregado'),
+      fecha_doc: fechaTexto(get('fecha_doc')), recibido: get('recibido'),
+      entregado: get('entregado'), fecha_entregado: fechaTexto(get('fecha_entregado')),
       year, month, _new: true
     }));
   });
@@ -2005,16 +1714,26 @@ function buildExcelPreview() {
 
 async function doImport(){
   if(!puedeEditar()){showToast('Tu usuario es de solo lectura','',true);return;}
-  if(!impRows.length)return;
-  const batch=impRows.slice();
-  batch.forEach(r=>{r._user=currentUser?currentUser.name:'';});
-  DATA.push(...batch);
-  saveLocal();closeImport();buildTabs();renderTable();
-  showToast('⬆️ Subiendo '+batch.length+' registros a la nube...');
-  impRows=[];
-  const res=await cloudUploadAll(batch);
-  saveLocal();
-  showToast('✅ Importados: '+res.ok+(res.fail?' · Fallidos: '+res.fail:''));
+  if(!impRows.length||guardando)return;
+  guardando=true;
+  const btn=document.getElementById('btnImpOk'),filas=impRows,txt=btn.textContent;
+  btn.disabled=true;btn.textContent='⏳ Importando...';
+  let nuevos=0,estaban=0,error=null;
+  for(let i=0;i<filas.length&&!error;i+=200){
+    setSyncStatus('sync','Subiendo '+Math.min(i+200,filas.length)+'/'+filas.length);
+    const {err,res}=await enviar({accion:'importar',registros:filas.slice(i,i+200).map(r=>Object.assign(soloDatos(r),{year:r.year,month:r.month}))});
+    if(err)error=err;else{nuevos+=res.guardados;estaban+=res.repetidos;}
+  }
+  guardando=false;btn.disabled=false;btn.textContent=txt;
+  const resumen='Importados: '+nuevos+(estaban?' · Ya estaban: '+estaban:'');
+  if(error){
+    estadoErr(error);
+    alert('La importación no terminó: '+error.message+'\n\n'+resumen+'\n\nPuedes pulsar Importar otra vez: los que ya se guardaron no se repiten.');
+    return;
+  }
+  impRows=[];closeImport();
+  await cloudLoad(true);
+  showToast('✅ '+resumen);
 }
 function dlTemplate(){
   const blob=new Blob(['\uFEFFnum;instruc;fecha_ingreso;memo;asunto;dirigido;fecha_doc;recibido;entregado;fecha_entregado\n1;543;01/06/2026;MEMO EJEMPLO-001-VI-2026;Descripción del asunto;Lic. Cinthia Murillo Jefe Depto. Bienestar Social;28/05/2026;Carmen Cáceres;ROSA GARCIA;03/06/2026'],{type:'text/csv;charset=utf-8'});
@@ -2022,12 +1741,11 @@ function dlTemplate(){
 }
 
 
-
 // ============================================================
 // MODAL DETALLE
 // ============================================================
-function openDetail(idx) {
-  const r = DATA[idx];
+function openDetail(k) {
+  const r = porClave(k);
   if (!r) return;
 
   const entregado = r.entregado && r.entregado.trim();
@@ -2090,8 +1808,8 @@ function openDetail(idx) {
     '</div>' +
 
     '<div class="det-foot">' +
-      '<button class="btn-det-edit" onclick="closeDetail();openEdit(' + idx + ')">✏️ Editar</button>' +
-      '<button class="btn-det-del" onclick="closeDetail();confirmDelete(' + idx + ')">🗑️ Eliminar</button>' +
+      (puedeEditarFila(r) ? '<button class="btn-det-edit" data-k="' + esc(k) + '" onclick="closeDetail();openEdit(this.dataset.k)">✏️ Editar</button>' +
+      '<button class="btn-det-del" data-k="' + esc(k) + '" onclick="closeDetail();confirmDelete(this.dataset.k)">🗑️ Eliminar</button>' : '') +
       '<div style="flex:1"></div>' +
       '<button class="btn-c" onclick="closeDetail()">Cerrar</button>' +
     '</div>';
@@ -2115,9 +1833,11 @@ function closeDetail() {
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeModal();closeConfirm();closeImport();closeAdmin();closeDetail();cerrarRevisionCorrel();}});
 
 // INIT
-initActive();buildTabs();renderTable();populateRecibido();
+initActive();identificar();
+DATA=leerLocal(LLAVE_PEND).filter(r=>currentUser&&r._de===currentUser.id);
+buildTabs();renderTable();
+if(currentUser)cloudLoad(true);
 </script>
-<!-- PORTAL-DBS-SSO retirado: esta app ya entra sola, sin contrasena. -->
 <!-- RESPALDO-MENSUAL-DBS -->
 <script>
 /* =========================================================================
