@@ -1,12 +1,10 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<!-- PORTAL-DBS-GUARD -->
-<script src="guard.js"></script>
-
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="google" content="notranslate">
+<script src="guard.js?v=8"></script>
 <title>Generador Cláusula 40 &mdash; DBS ENEE</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -35,19 +33,6 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--azul-med
 input[readonly]{background:#eef2f7;color:#44586e}
 label{display:block;font-size:11.5px;font-weight:600;letter-spacing:.7px;
   text-transform:uppercase;color:var(--gris2);margin-bottom:4px}
-
-/* ---------- LOGIN ---------- */
-#login{position:fixed;inset:0;background:linear-gradient(150deg,#00203f,#003366 55%,#00509e);
-  display:flex;align-items:center;justify-content:center;z-index:900}
-.login-card{background:#fff;border-radius:16px;padding:34px 32px;width:370px;
-  box-shadow:0 24px 60px rgba(0,0,0,.35)}
-.login-card .esc{width:60px;height:60px;border-radius:50%;background:var(--acento);
-  display:flex;align-items:center;justify-content:center;font-size:30px;margin:0 auto 14px}
-.login-card h2{text-align:center;color:var(--azul);font-size:24px;letter-spacing:.5px}
-.login-card p.sub{text-align:center;color:var(--gris2);font-size:12.5px;margin-bottom:20px;
-  letter-spacing:.5px;text-transform:uppercase}
-.login-card .fila{margin-bottom:13px}
-#login-err{color:var(--rojo);font-size:12.5px;text-align:center;height:16px;margin-top:8px}
 
 /* ---------- APP ---------- */
 #app{display:none}
@@ -168,27 +153,9 @@ tbody tr.repetido:hover td{background:#fbe3e3}
 .dot{width:9px;height:9px;border-radius:50%;background:var(--gris2)}
 .dot.ok{background:var(--verde)}.dot.err{background:var(--rojo)}
 </style>
+<link rel="stylesheet" href="dbs-tema.css?v=2">
 </head>
 <body>
-
-<!-- ============ LOGIN ============ -->
-<div id="login">
-  <div class="login-card">
-    <div class="esc">&#9889;</div>
-    <h2>Cláusula N.&ordm; 40</h2>
-    <p class="sub">Generador de Memorándums &mdash; DBS</p>
-    <div class="fila">
-      <label>Usuario</label>
-      <select id="lg-user"></select>
-    </div>
-    <div class="fila" style="display:none">
-      <label>Contraseña</label>
-      <input type="password" id="lg-pass" placeholder="••••••••">
-    </div>
-    <button style="width:100%;padding:11px;font-size:15.5px" onclick="entrar()">INGRESAR</button>
-    <div id="login-err"></div>
-  </div>
-</div>
 
 <!-- ============ APP ============ -->
 <div id="app">
@@ -360,8 +327,8 @@ tbody tr.repetido:hover td{background:#fbe3e3}
           <select id="e-dep" style="max-width:230px" onchange="renderEmp()"><option value="">Todas las dependencias</option></select>
           <button class="ok" onclick="nuevoEmpleado()">Nuevo empleado</button>
           <button class="sec" onclick="abrirPegarEmp()">Pegar desde Excel</button>
-          <button class="sec" onclick="cargarEmpleadosSheets()">Traer de Google Sheets</button>
-          <button class="sec" onclick="subirEmpleadosSheets()">Subir a Google Sheets</button>
+          <button class="sec" onclick="sincronizar()">Traer de Google Sheets</button>
+          <button class="sec" id="btn-emp-pend" style="display:none" onclick="subirEmpleadosSheets()">Subir a Google Sheets</button>
           <button class="sec" onclick="exportarEmp()">Exportar CSV</button>
           <span class="estado"><span class="dot" id="dot-emp"></span><span id="txt-emp">Local</span></span>
         </div>
@@ -457,7 +424,7 @@ tbody tr.repetido:hover td{background:#fbe3e3}
         <h3>Cierre de mes</h3>
         <div class="acciones" style="margin-bottom:13px">
           <button class="danger" onclick="cerrarMes()">Cerrar el mes mostrado</button>
-          <button class="sec" onclick="cargarCierresSheets()">Actualizar</button>
+          <button class="sec" onclick="sincronizar()">Actualizar</button>
           <span id="i-estado"></span>
         </div>
         <div class="hint" style="margin-bottom:12px">
@@ -478,7 +445,7 @@ tbody tr.repetido:hover td{background:#fbe3e3}
       <div class="card">
         <h3>Informes generados</h3>
         <div class="acciones" style="margin-bottom:13px">
-          <button class="sec" onclick="cargarInformesSheets()">Actualizar lista</button>
+          <button class="sec" onclick="sincronizar()">Actualizar lista</button>
           <span class="hint">Los que ha generado todo el equipo, con su período y sus totales.</span>
         </div>
         <div class="tabla-wrap">
@@ -503,25 +470,11 @@ tbody tr.repetido:hover td{background:#fbe3e3}
     <section class="vista" id="v-Config">
       <div class="card">
         <h3>Configuración general</h3>
-        <div class="grid g2">
-          <div>
-            <label>URL del Apps Script (/exec)</label>
-            <input id="c-url" placeholder="https://script.google.com/macros/s/…/exec">
-            <div class="hint">Al actualizar el script use <b>Administrar implementaciones &rarr; editar (lápiz) &rarr; Nueva versión</b>. Si crea una implementación nueva, la URL cambia y hay que pegarla otra vez aquí.</div>
-          </div>
-          <div>
-            <label>Nombre de la hoja de memorandos</label>
-            <input id="c-hoja" value="Clausula40">
-            <label style="margin-top:11px">Hoja del catálogo de empleados</label>
-            <input id="c-hojaemp" value="Empleados40">
-            <label style="margin-top:11px">Hoja de accesos de usuarios</label>
-            <input id="c-hojausr" value="Usuarios40">
-          </div>
-        </div>
-        <div class="grid g3" style="margin-top:13px">
+        <div class="grid g3">
           <div><label>Jefe que firma</label><input id="c-jefe" value="LIC. CINTHIA ISABEL MURILLO"></div>
           <div><label>Cargo del jefe</label><input id="c-jefecargo" value="Jefe Depto. De Bienestar Social"></div>
-          <div><label>Correlativo siguiente</label><input id="c-corr" type="number" min="1"></div>
+          <div><label>Correlativo siguiente</label><input id="c-corr" type="number" min="1">
+            <div class="hint">Es de esta computadora. Lo demás es igual para todo el equipo y lo cambia un administrador.</div></div>
         </div>
         <div class="grid g2" style="margin-top:13px">
           <div><label>Visto bueno (V.B.)</label><input id="c-vb" value="LIC. PAOLA ISEL ARRIAZA"></div>
@@ -554,40 +507,30 @@ tbody tr.repetido:hover td{background:#fbe3e3}
             <span class="av" id="mc-av">?</span><span id="mc-nom">&mdash;</span>
           </span>
           <span class="badge" id="mc-rol">usuario</span>
-          <button class="sec" onclick="cambiarMiClave()">Cambiar mi contraseña</button>
-        </div>
+          </div>
+        <div class="hint">La contraseña es la del Portal y se cambia ahí.</div>
       </div>
 
       <div class="card" id="card-usuarios">
-        <h3>Accesos de usuarios</h3>
+        <h3>Nombres e iniciales</h3>
         <div class="acciones" style="margin-bottom:13px">
-          <button class="ok" onclick="nuevoUsuario()">Nuevo usuario</button>
-          <button class="sec" onclick="cargarUsuariosSheets()">Traer de Google Sheets</button>
-          <button class="sec" onclick="subirUsuariosSheets()">Subir a Google Sheets</button>
+          <button class="ok" onclick="nuevoUsuario()">Agregar persona</button>
+          <button class="sec" onclick="sincronizar()">Traer de Google Sheets</button>
           <span class="estado"><span class="dot" id="dot-usr"></span><span id="txt-usr">Local</span></span>
-          <span class="hint" id="u-aviso"></span>
         </div>
         <div class="tabla-wrap">
           <table>
             <thead><tr>
               <th style="width:140px">Usuario</th><th style="width:150px">Primer nombre</th>
               <th>Nombre completo</th><th style="width:100px">Iniciales</th>
-              <th style="width:110px">Rol</th><th style="width:100px">Estado</th>
-              <th style="width:190px"></th>
+              <th style="width:110px"></th>
             </tr></thead>
             <tbody id="u-tb"></tbody>
           </table>
         </div>
         <div class="hint">
-          El rol <b>admin</b> puede crear, editar y eliminar usuarios y modificar la
-          configuración. El rol <b>usuario</b> solo genera y consulta memorandos.
-        </div>
-        <div class="warn" style="margin-top:12px">
-          Los accesos se guardan en la hoja <b id="u-hoja">Usuarios40</b> del mismo
-          Google Sheets, así que son los mismos en todas las computadoras: si crea o
-          desactiva a alguien, aplica para todo el equipo.<br>
-          Tenga presente que <b>las contraseñas quedan legibles en esa hoja</b>.
-          Comparta el archivo solo con quien deba administrarlas.
+          De aquí salen el nombre del historial y del informe, y las iniciales bajo "CC. Archivo".
+          Los usuarios, sus permisos y sus contraseñas se administran en el <b>Portal</b>.
         </div>
       </div>
     </section>
@@ -670,19 +613,18 @@ tbody tr.repetido:hover td{background:#fbe3e3}
       <div class="warn" style="border-color:#e8a0a0;background:#fdf0f0;color:#8a1f2a" id="dup-texto"></div>
       <div class="tabla-wrap" style="max-height:260px;overflow-y:auto">
         <table>
-          <thead><tr><th>N.º memorando</th><th>Ya en el historial</th><th>Se va a registrar</th></tr></thead>
+          <thead><tr><th>N.º memorando</th><th>Ya en el historial</th><th>Viene en la lista</th></tr></thead>
           <tbody id="dup-tb"></tbody>
         </table>
       </div>
       <div class="hint">
-        Puede registrarlos igual, y quedarán marcados como repetidos en el
-        historial para revisarlos después, o dejarlos fuera.
+        Los que ya existen se dejan como están. Si alguno es otro memorando,
+        corrija su número y vuelva a importarlo.
       </div>
     </div>
     <div class="modal-foot">
       <button class="sec" onclick="cerrar('m-dup')">Cancelar todo</button>
-      <button class="sec" onclick="resolverRepetidos(false)">Registrar solo los nuevos</button>
-      <button class="ok" onclick="resolverRepetidos(true)">Registrar todos, repetidos incluidos</button>
+      <button class="ok" onclick="resolverRepetidos()">Registrar solo los nuevos</button>
     </div>
   </div>
 </div>
@@ -742,23 +684,17 @@ tbody tr.repetido:hover td{background:#fbe3e3}
   <div class="modal-box" style="max-width:620px">
     <div class="modal-head"><h3 id="us-tit">Usuario</h3><button class="x" onclick="cerrar('m-user')">&times;</button></div>
     <div class="modal-body">
-      <input type="hidden" id="us-idx">
       <div class="grid g2">
         <div>
-          <label>Usuario (para ingresar)</label>
+          <label>Usuario del Portal</label>
           <input id="us-id" placeholder="sara">
           <div class="hint">Sin espacios ni mayúsculas.</div>
         </div>
         <div>
           <label>Primer nombre</label>
           <input id="us-nom" placeholder="Sara">
-          <div class="hint">Es el que aparece en la lista de ingreso.</div>
+          <div class="hint">Es el que aparece arriba a la derecha.</div>
         </div>
-      </div>
-      <div style="margin-top:12px">
-        <label>Contraseña</label>
-        <input type="text" id="us-pass" placeholder="Mínimo 4 caracteres">
-        <div class="hint" id="us-passhint">Al editar, deje el campo vacío para conservar la actual.</div>
       </div>
       <div class="grid g2" style="margin-top:12px">
         <div>
@@ -770,14 +706,6 @@ tbody tr.repetido:hover td{background:#fbe3e3}
           <label>Iniciales en el memorando</label>
           <input id="us-ini" placeholder="S.E.M" maxlength="10">
           <div class="hint">Es lo que sale bajo "CC. Archivo" en el Word.</div>
-        </div>
-      </div>
-      <div class="grid g2" style="margin-top:12px">
-        <div><label>Rol</label>
-          <select id="us-rol"><option value="usuario">usuario</option><option value="admin">admin</option></select>
-        </div>
-        <div><label>Estado</label>
-          <select id="us-act"><option value="1">Activo</option><option value="0">Inactivo</option></select>
         </div>
       </div>
     </div>
@@ -795,24 +723,12 @@ tbody tr.repetido:hover td{background:#fbe3e3}
 /* =========================================================
    GENERADOR DE MEMORÁNDUMS — CLÁUSULA N.º 40
    Departamento de Bienestar Social — DDH — ENEE
-   App independiente. Datos en localStorage + Google Sheets opcional.
+   Se abre solo desde el Portal. Los datos viven en Google Sheets; en la
+   computadora queda una copia para trabajar si se cae el internet.
    ========================================================= */
 
-/* ---------------- USUARIOS ----------------
-   Estos son los usuarios de fábrica. Al primer arranque se copian a
-   localStorage y desde ahí se pueden crear, editar y eliminar desde
-   la pestaña Configuración.
-------------------------------------------- */
-var USUARIOS_INICIALES = [
-  {id:'gustavo', nombre:'Gustavo', completo:'Gustavo David Rodriguez', pass:'gustavo2026', rol:'admin',   activo:true, iniciales:'G.D.R'},
-  {id:'sara',    nombre:'Sara',    completo:'Sara',           pass:'sara2026',    rol:'usuario', activo:true, iniciales:'S'},
-  {id:'wendy',   nombre:'Wendy',   completo:'Wendy',          pass:'wendy2026',   rol:'usuario', activo:true, iniciales:'W'},
-  {id:'oponce',  nombre:'Ponce',   completo:'O. Ponce',       pass:'oponce2026',  rol:'usuario', activo:true, iniciales:'O.P'},
-  {id:'rosa',    nombre:'Rosa',    completo:'Rosa',           pass:'rosa2026',    rol:'usuario', activo:true, iniciales:'R'},
-  {id:'adriana', nombre:'Adriana', completo:'Adriana',        pass:'adriana2026', rol:'usuario', activo:true, iniciales:'A'},
-  {id:'carmen',  nombre:'Carmen',  completo:'Carmen Caceres', pass:'carmen2026',  rol:'usuario', activo:true, iniciales:'C.C'},
-  {id:'admin',   nombre:'Admin',   completo:'Administrador',  pass:'admin2026',   rol:'admin',   activo:true, iniciales:'ADM'}
-];
+/* Nombre completo e iniciales de cada persona. Se leen de la hoja; quien entra y
+   con que rol lo decide el Portal. */
 /* Iniciales a partir del nombre completo:
    "Gustavo David Rodriguez" -> "G.D.R"   (se omiten DE, DEL, LA, LOS, Y…) */
 function inicialesDe(completo){
@@ -837,12 +753,47 @@ var USUARIOS = [];
    Asi esta URL NO cambia y no hay que tocar la app.
 ------------------------------------------ */
 var URL_SCRIPT = 'https://script.google.com/macros/s/AKfycbyi9q4T_UGeFtRXwzhcSD4QosN7JyonHmpB4VxjI8VBpPgzeWjYgHxtVu9me0T7UJDleg/exec';
+/* ---- Conexion con el Apps Script ----
+   Va por POST y lleva la sesion del Portal: no queda en ninguna direccion.
+   cb(err, respuesta); err.codigo dice por que lo rechazo. */
+function pedir(cuerpo, cb){
+  function falla(t, cod){ var e=new Error(t); e.codigo=cod||''; cb(e); }
+  var clave=Portal.CONFIG.claveToken, token=function(){ return localStorage.getItem(clave)||''; };
+  if(!clave) return falla('El Portal publicado es una versión anterior. Hay que subir index.html y guard.js nuevos.');
+  cuerpo.token=token();
+  var corte=new AbortController(), t=setTimeout(function(){ corte.abort(); }, 45000), res=null;
+  fetch(URL_SCRIPT, {method:'POST', body:new URLSearchParams({data:JSON.stringify(cuerpo)}), credentials:'omit', signal:corte.signal})
+    .then(function(r){ return r.json(); })
+    .then(function(r){ res=r; }, function(){})
+    .then(function(){
+      clearTimeout(t);
+      if(!res) return falla('Sin conexión con el servidor','red');
+      if(res.codigo==='sesion' && cuerpo.token===token()){ Portal.salir('expirada'); return; }
+      if(!res.ok){ var e=new Error(res.error||'El servidor lo rechazó'); e.codigo=res.codigo||''; e.actual=res.actual; cb(e); return; }
+      cb(null, res);
+    });
+}
+/* Todo pasa en fila, de uno en uno: asi una lectura nunca trae datos anteriores
+   a algo que ya se guardo, ni un cambio choca con el siguiente. */
+var cola = [], enviando = false;
+function enCola(armar, cb){ cola.push({armar:armar, cb:cb}); avanzarCola(); }
+function avanzarCola(){
+  if(enviando || !cola.length) return;
+  enviando = true;
+  var x = cola.shift();
+  pedir(x.armar(), function(err, res){
+    enviando = false;
+    try{ x.cb(err, res); } finally{ avanzarCola(); }
+  });
+}
+function sinRed(err){ return err.codigo === 'red' || err.codigo === 'portal'; }
+function textoSync(err){ return err.codigo === 'red' ? 'Sin conexión con Sheets' : 'No sincronizado'; }
 
 /* ---------------- CONSTANTES ---------------- */
 var LS = {
   cfg:'c40_cfg', emp:'c40_empleados', hist:'c40_historial',
-  draft:'c40_borrador', user:'c40_usuario', usuarios:'c40_usuarios',
-  cierres:'c40_cierres'
+  draft:'c40_borrador', personas:'c40_personas',
+  cierres:'c40_cierres', empPend:'c40_empleados_pend'
 };
 /* Cada usuario tiene su propio borrador: al entrar con otra cuenta no se
    arrastra lo que dejó escrito la anterior. */
@@ -862,39 +813,13 @@ var ADJ_DEF = [
 var usuarioActual = null;
 var CFG = {};
 var EMPLEADOS = [];
+var memoRetomado = false;
+var EMP_PEND = [];         // cambios del catálogo que aún no llegan a la hoja
 var HISTORIAL = [];
 var FILAS = [];
 var modoPegar = 'filas';
 var memoGuardado = null;   // N.º del memorando cargado del historial
 
-/* ---------------- CATÁLOGO SEMILLA ---------------- */
-var SEMILLA = [
-  ['663','JOSE CATALINO VIJIL ESPINAL','1707-1974-00103','17','67','1740'],
-  ['12457','JIMMY EDUARDO RODRIGUEZ PADILLA','0801-1972-00638','17','67','1740'],
-  ['6826','PEDRO VELASQUEZ MARTINEZ','0815-1969-00028','17','67','1740'],
-  ['11119','DELMER ADONAY LOPEZ CORTES','0801-1984-00941','17','67','1740'],
-  ['9819','LEONARDO ALEXIS MORAZAN CASTELLANOS','0801-1981-22017','17','67','1740'],
-  ['15507','OSMAN AUDY FLORES MOLINA','0611-1976-00847','17','67','1740'],
-  ['12810','JOEL ORLANDO VARELA FLORES','0801-1987-20999','17','67','1740'],
-  ['10957','FRANCISCO ARMANDO ENAMORADO ENAMORADO','1601-1977-01142','17','67','1742'],
-  ['16906','MARIO DE JESUS CHEVEZ JUAREZ','0809-1993-00566','17','67','1740'],
-  ['10418','OLLIE SARYS REAÑOS GUTIERREZ','0311-1984-00210','17','67','1740'],
-  ['15500','ERICK ALEXANDER ESCOBAR GODOY','0801-1989-20516','17','67','1740'],
-  ['5375','SENIA SUYAPA GONZALEZ','0704-1973-00051','17','67','1742'],
-  ['12589','GERMAN EDGARDO SOTO URQUIA','0801-1968-00364','17','67','1740'],
-  ['11252','EFRAIN VALENTIN VARELA GIRON','0801-1984-04667','17','67','1740'],
-  ['10581','RONY ALEXANDER CORTES ESPINAL','0801-1980-01041','17','67','1740'],
-  ['12666','CARLOS FHABRICIO ALMENDARES GARCIA','0801-1984-03955','17','67','1740'],
-  ['15512','HARRY ANTONIO BENNETT LAINEZ','0801-1995-17160','17','67','1740'],
-  ['11350','DIANA LIZETH TEJADA DIAZ','0801-1984-08580','17','67','1740'],
-  ['9658','MARLO JOEL ESPINOZA HERRERA','0611-1979-00975','17','67','1740']
-];
-var SEMILLA2 = [
-  ['872','OSCAR RENE OSORTO MIRANDA','0107-1974-01296','10','75','1080'],
-  ['3524','WALTER JOSE SANCHEZ SANCHEZ','0801-1975-03491','10','75','1080'],
-  ['5668','RONY FRANCOIS MARTINEZ JUAREZ','0501-1969-07550','10','75','1080'],
-  ['5727','DENNIS MARCIO LARA CRUZ','0501-1968-08746','10','75','1080']
-];
 
 /* =========================================================
    UTILIDADES
@@ -902,7 +827,7 @@ var SEMILLA2 = [
 function $(id){ return document.getElementById(id); }
 function esc(s){
   return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;')
-    .replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    .replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
 }
 function num(v){ var n = parseFloat(String(v==null?'':v).replace(/,/g,'')); return isNaN(n)?0:n; }
 function fmt(n){
@@ -1009,71 +934,56 @@ function leerLS(k, def){
 function guardarLS(k, v){
   try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){ console.warn('LS', e); }
 }
+function copia(o){ return JSON.parse(JSON.stringify(o)); }
+function celdaCSV(v){ return '"' + String(v==null?'':v).replace(/"/g,'""') + '"'; }
+var nId = 0;
+function nuevoId(){ return 'C40-' + Date.now() + '-' + (++nId); }
 function cargarTodo(){
   CFG = leerLS(LS.cfg, {});
+  // La direccion y los nombres de las hojas los fija el servidor.
+  ['url','hoja','hojaEmp','hojaUsr','hojaCfg','hojaInf','hojaCie'].forEach(function(k){ delete CFG[k]; });
   if(!CFG.adjuntos) CFG.adjuntos = ADJ_DEF.slice();
-  if(!CFG.hoja)     CFG.hoja = 'Clausula40';
-  if(!CFG.hojaEmp)  CFG.hojaEmp = 'Empleados40';
-  if(!CFG.hojaUsr)  CFG.hojaUsr = 'Usuarios40';
-  if(!CFG.hojaCfg)  CFG.hojaCfg = 'Config40';
-  if(!CFG.hojaInf)  CFG.hojaInf = 'Informes40';
-  if(!CFG.hojaCie)  CFG.hojaCie = 'Cierres40';
   if(!CFG.jefe)     CFG.jefe = 'LIC. CINTHIA ISABEL MURILLO';
   if(!CFG.jefeCargo)CFG.jefeCargo = 'Jefe Depto. De Bienestar Social';
   if(!CFG.vb)       CFG.vb = 'LIC. PAOLA ISEL ARRIAZA';
   if(!CFG.vbCargo)  CFG.vbCargo = 'Directora de Desarrollo Humano';
   if(!CFG.correlativo) CFG.correlativo = 1;
-  if(!CFG.url)      CFG.url = URL_SCRIPT;
 
-  EMPLEADOS = leerLS(LS.emp, null);
-  if(!EMPLEADOS){
-    EMPLEADOS = [];
-    for(var i=0;i<SEMILLA.length;i++) EMPLEADOS.push(semillaAObj(SEMILLA[i],'ALUMBRADO PUBLICO C.S.'));
-    for(var j=0;j<SEMILLA2.length;j++) EMPLEADOS.push(semillaAObj(SEMILLA2[j],'POR DEFINIR'));
-    guardarLS(LS.emp, EMPLEADOS);
-  }
+  // Copias de lo ultimo leido de la hoja, por si no hay internet.
+  EMPLEADOS = leerLS(LS.emp, []);
+  EMP_PEND  = leerLS(LS.empPend, []);
   HISTORIAL = leerLS(LS.hist, []);
   CIERRES   = leerLS(LS.cierres, []);
-
-  USUARIOS = leerLS(LS.usuarios, null);
-  if(!USUARIOS || !USUARIOS.length){
-    USUARIOS = JSON.parse(JSON.stringify(USUARIOS_INICIALES));
-    guardarLS(LS.usuarios, USUARIOS);
-  } else {
-    var arreglado = false;
-    for(var u=0;u<USUARIOS.length;u++){
-      var us = USUARIOS[u];
-      if(!us.completo){                       // versión anterior: un solo campo
-        us.completo = us.nombre || us.id;
-        us.nombre   = String(us.completo).trim().split(/\s+/)[0];
-        arreglado = true;
-      }
-      if(!us.iniciales){ us.iniciales = inicialesDe(us.completo); arreglado = true; }
-    }
-    if(arreglado) guardarLS(LS.usuarios, USUARIOS);
-  }
-  localStorage.removeItem('c40_borrador');   // borrador viejo, era común a todos
+  USUARIOS  = leerLS(LS.personas, []);
+  HISTORIAL.forEach(function(m){ if(!/^C40-[\d-]+$/.test(m.id)) m.id = nuevoId(); });
+  // Restos de versiones anteriores. Los accesos tenian contrasenas.
+  ['c40_borrador','c40_usuario','c40_usuarios'].forEach(function(k){ localStorage.removeItem(k); });
 }
 function buscarUsuario(id){
   for(var i=0;i<USUARIOS.length;i++) if(USUARIOS[i].id === id) return USUARIOS[i];
   return null;
 }
-function hayOtroAdmin(id){
-  for(var i=0;i<USUARIOS.length;i++){
-    if(USUARIOS[i].id !== id && USUARIOS[i].rol === 'admin' && USUARIOS[i].activo !== false) return true;
-  }
-  return false;
+function esAdmin(){ return !!usuarioActual && usuarioActual.rol === 'admin'; }
+/* Quien trabaja es siempre quien entro en el Portal. De la hoja Usuarios40
+   solo se toman su nombre completo y sus iniciales. */
+function identificar(){
+  var u = Portal.identidad(); if(!u) return false;      // sin sesion, guard.js regresa al Portal
+  var p = buscarUsuario(u.id);
+  if(!p){ p = {id:u.id, nombre:u.nombre, completo:u.nombre, iniciales:inicialesDe(u.nombre)}; USUARIOS.push(p); }
+  usuarioActual = {id:u.id, rol:u.rol, nombre:p.nombre || u.nombre, completo:p.completo || u.nombre,
+                   iniciales:p.iniciales || inicialesDe(p.completo || u.nombre)};
+  $('hd-nom').textContent = usuarioActual.nombre;
+  $('hd-av').textContent  = usuarioActual.nombre.charAt(0).toUpperCase();
+  return true;
 }
-function esAdmin(){ return usuarioActual && usuarioActual.rol === 'admin'; }
 /* Muestra u oculta lo que solo corresponde a un administrador. */
 function aplicarPermisos(){
   var admin = esAdmin();
-  if($('card-usuarios')) $('card-usuarios').style.display = admin ? '' : 'none';
-  if(usuarioActual && $('mc-nom')){
-    $('mc-nom').textContent = usuarioActual.completo || usuarioActual.nombre;
-    $('mc-av').textContent  = (usuarioActual.nombre||'?').charAt(0).toUpperCase();
-    $('mc-rol').textContent = usuarioActual.rol;
-  }
+  $('card-usuarios').style.display = admin ? '' : 'none';
+  ['c-jefe','c-jefecargo','c-vb','c-vbcargo','c-adj'].forEach(function(id){ $(id).readOnly = !admin; });
+  $('mc-nom').textContent = usuarioActual.completo;
+  $('mc-av').textContent  = usuarioActual.nombre.charAt(0).toUpperCase();
+  $('mc-rol').textContent = usuarioActual.rol;
 }
 /* Iniciales que van al pie del memorando, bajo "CC. Archivo". */
 function inicialesUsuario(){
@@ -1081,85 +991,11 @@ function inicialesUsuario(){
   return usuarioActual.iniciales
       || inicialesDe(usuarioActual.completo || usuarioActual.nombre);
 }
-function semillaAObj(a, dep){
-  return {clave:a[0], nombre:a[1], identidad:a[2], estatus:'PERMANENTE',
-          dependencia:dep, ga:a[3], ue:a[4], ua:a[5]};
-}
 
-/* =========================================================
-   LOGIN
-   ========================================================= */
-function pintarLogin(){
-  var s = $('lg-user'), h = '';
-  for(var i=0;i<USUARIOS.length;i++){
-    if(USUARIOS[i].activo === false) continue;
-    h += '<option value="'+USUARIOS[i].id+'">'+esc(USUARIOS[i].nombre)+'</option>';
-  }
-  s.innerHTML = h || '<option value="">Sin usuarios activos</option>';
-}
-function entrar(){
-  var u = buscarUsuario($('lg-user').value);
-  /* PORTAL-DBS: la unica contrasena del sistema es la de index.html */
-  if(!u || u.activo === false){
-    $('login-err').textContent = 'Ese usuario no existe o esta desactivado.';
-    return;
-  }
-  usuarioActual = u;
-  guardarLS(LS.user, {id:u.id});
-  iniciarApp();
-}
-function salir(){
-  localStorage.removeItem(LS.user);
-  usuarioActual = null;
-  salirAlPortal();
-}
-/* PORTAL-DBS-SALIR
-   Al salir de un modulo se cierra tambien la sesion del portal y se vuelve
-   a index.html. Antes se quedaba en la pantalla de esta app, que ya no pide
-   contrasena: cualquiera podia volver a entrar eligiendo un nombre. */
-function salirAlPortal(){
-  /* Cierra este modulo SIN cerrar la sesion: la del portal se queda abierta
-     a proposito, para no tener que escribir la clave cada vez que se pasa de
-     un modulo a otro. Se cierra esta pestana y el usuario queda en la del
-     portal, ya conectado, viendo el panel de modulos.
-     El navegador solo deja cerrar las pestanas que abrio el portal; si no
-     puede, medio segundo despues volvemos al portal en esta misma pestana.
-     Para cerrar la sesion de verdad esta el boton SALIR del portal. */
-  try{ if(window.opener && !window.opener.closed) window.opener.focus(); }catch(e){}
-  try{ window.close(); }catch(e){}
-  setTimeout(function(){ location.replace('index.html'); }, 500);
-}
+function salir(){ Portal.cerrarModulo(); }
 
-/* PORTAL-DBS-AUTOENTRAR
-   Esta app ya no pide contrasena: la unica clave del sistema es la de
-   index.html. Aqui solo se decide con que nombre se entra.
-     1. Si vienes del portal, entra con tu mismo usuario.
-     2. Si abres el archivo directo, entra con 'admin' (o el primer usuario activo).
-   Si algo falla, queda visible el selector de usuario, sin contrasena. */
-function autoEntrarPortal(){
-  if(usuarioActual) return true;
-  var quiero = null;
-  try{
-    var d = JSON.parse(localStorage.getItem('enee_sso_v1') || 'null');
-    if(d && d.id && Date.now() - (d.ts||0) <= 12*60*60*1000) quiero = String(d.id).toLowerCase();
-  }catch(e){}
-  var activos = [];
-  for(var i=0;i<USUARIOS.length;i++) if(USUARIOS[i].activo !== false) activos.push(USUARIOS[i]);
-  if(!activos.length) return false;
-  var u = null, j;
-  if(quiero) for(j=0;j<activos.length;j++) if(String(activos[j].id).toLowerCase() === quiero) u = activos[j];
-  if(!u) for(j=0;j<activos.length;j++) if(activos[j].id === 'admin') u = activos[j];
-  if(!u) u = activos[0];
-  usuarioActual = u;
-  guardarLS(LS.user, {id:u.id});
-  iniciarApp();
-  return true;
-}
 function iniciarApp(){
-  $('login').style.display = 'none';
   $('app').style.display = 'block';
-  $('hd-nom').textContent = usuarioActual.nombre;
-  $('hd-av').textContent = usuarioActual.nombre.charAt(0).toUpperCase();
   pintarConfig();
   aplicarPermisos();
   pintarUsuarios();
@@ -1168,7 +1004,7 @@ function iniciarApp(){
   renderHist();
   poblarDatalists();
   pintarInforme();
-  if(CFG.url) sincronizar(true);
+  sincronizar(true);
 }
 
 /* =========================================================
@@ -1206,7 +1042,8 @@ function limpiarFilas(){
   if(!FILAS.length) return;
   if(!confirm('¿Borrar todas las filas de la tabla?')) return;
   FILAS = [];
-  memoGuardado = null;
+  if(memoGuardado) $('f-corr').value = CFG.correlativo;   // ese numero ya se uso
+  memoGuardado = null; memoRetomado = false;
   $('f-fecha').value = hoyISO();
   armarNo();
   renderFilas();
@@ -1291,32 +1128,28 @@ function empleadoPorClave(c){
   return null;
 }
 /* Aprende de lo que se escribe: las filas completas que no estén en el
-   catálogo se agregan solas, y las que ya están se actualizan. */
+   catálogo se agregan solas, y a las que ya están se les completa lo vacío. */
 function aprenderEmpleados(){
   var dep = String($('f-dep').value||'').trim().toUpperCase();
-  var nuevos = 0, cambios = false;
+  var nuevos = 0, tocados = [];
   for(var i=0;i<FILAS.length;i++){
-    var f = FILAS[i];
-    var clave = String(f.clave||'').trim();
+    var f = FILAS[i], clave = String(f.clave||'').trim(), cambio = false;
     if(!clave || !String(f.nombre||'').trim()) continue;
     var e = empleadoPorClave(clave);
     if(!e){
-      EMPLEADOS.push({
-        clave:clave, nombre:String(f.nombre).toUpperCase(), identidad:f.identidad,
+      e = {clave:clave, nombre:String(f.nombre).trim().toUpperCase(), identidad:f.identidad,
         estatus:normalizarEstatus(f.estatus) || 'PERMANENTE',
-        dependencia:dep, ga:f.ga, ue:f.ue, ua:f.ua});
-      nuevos++; cambios = true;
+        dependencia:dep, ga:f.ga, ue:f.ue, ua:f.ua};
+      EMPLEADOS.push(e);
+      nuevos++; cambio = true;
     } else {
-      if(!e.identidad && f.identidad){ e.identidad = f.identidad; cambios = true; }
-      if(!e.ga && f.ga){ e.ga = f.ga; e.ue = f.ue; e.ua = f.ua; cambios = true; }
-      if(!e.dependencia && dep){ e.dependencia = dep; cambios = true; }
+      if(!e.identidad && f.identidad){ e.identidad = f.identidad; cambio = true; }
+      if(!e.ga && f.ga){ e.ga = f.ga; e.ue = f.ue; e.ua = f.ua; cambio = true; }
+      if(!e.dependencia && dep){ e.dependencia = dep; cambio = true; }
     }
+    if(cambio) tocados.push(copia(e));
   }
-  if(cambios){
-    guardarLS(LS.emp, EMPLEADOS);
-    renderEmp(); poblarDatalists();
-    if(CFG.url) enviarEmpleadosSheets();
-  }
+  if(tocados.length) enviarEmpleados(tocados);
   return nuevos;
 }
 function aplicarValorCena(){
@@ -1409,7 +1242,7 @@ function guardarBorrador(){
     para:$('f-para').value, cargo:$('f-cargo').value, de:$('f-de').value,
     dep:$('f-dep').value, mespago:$('f-mespago').value, aniopago:$('f-aniopago').value,
     valcena:$('f-valcena').value, asunto:$('f-asunto').value,
-    gerencia:$('f-gerencia').value, filas:FILAS
+    gerencia:$('f-gerencia').value, filas:FILAS, memo:memoGuardado
   });
 }
 function restaurarBorrador(){
@@ -1418,6 +1251,9 @@ function restaurarBorrador(){
   // Siempre el día de hoy: el borrador de ayer no debe dejar la fecha vieja.
   $('f-fecha').value = hoy;
   $('f-corr').value  = (d && d.corr)  || CFG.correlativo || 1;
+  memoGuardado = (d && d.memo) || null;
+  memoRetomado = !!memoGuardado;       // quedó en pantalla de la vez anterior: se pregunta antes de reemplazarlo
+  if(memoGuardado && d.fecha) $('f-fecha').value = d.fecha;   // se estaba corrigiendo uno ya registrado
   if(d){
     $('f-para').value    = d.para || 'Lic. Ana Lourdes Aguilar';
     $('f-cargo').value   = d.cargo || 'Gerencia de Finanzas Corporativas';
@@ -1443,6 +1279,7 @@ function restaurarBorrador(){
     FILAS = [];
   }
   armarNo();
+  if(memoGuardado && d.no){ $('f-no').value = d.no; avisarNumeroUsado(); }
   renderFilas();
   var ids = ['f-para','f-cargo','f-de','f-asunto'];
   for(var i=0;i<ids.length;i++) $(ids[i]).addEventListener('input', guardarBorrador);
@@ -1535,7 +1372,7 @@ function mapearEncabezado(celdas){
 }
 function partirLinea(l){
   var c = l.split(/\t|;|\|/);
-  if(c.length < 2) c = l.split(/\s{2,}/);
+  if(c.length < 2) c = l.trim().split(/\s{2,}/);
   for(var k=0;k<c.length;k++) c[k] = c[k].trim();
   return c;
 }
@@ -1543,23 +1380,23 @@ function partirLinea(l){
 function procesarPegado(){
   if(modoPegar === 'memos'){ procesarPegadoMemos(); return; }
   var txt = $('pg-txt').value || '';
-  var lineas = txt.split(/\r?\n/), n = 0, mapa = null, i, k;
+  var lineas = txt.split(/\r?\n/), n = 0, mapa = null, i, k, agregados = [];
 
   /* 1) Si la primera línea con datos es un encabezado, se usa para
         saber qué columna es cada cosa (no importa el orden). */
   for(i=0;i<lineas.length;i++){
     if(!lineas[i].trim()) continue;
-    mapa = mapearEncabezado(partirLinea(lineas[i].trim()));
+    mapa = mapearEncabezado(partirLinea(lineas[i]));
     if(mapa) lineas[i] = '';
     break;
   }
 
   for(i=0;i<lineas.length;i++){
-    var l = lineas[i].trim();
-    if(!l) continue;
+    var l = lineas[i];
+    if(!l.trim()) continue;
     var c = partirLinea(l);
     if(c.length < 2) continue;
-    var prim = limpiaEncabezado(c[0]);
+    var prim = limpiaEncabezado(primeraConTexto(c));
     if(prim === 'TOTAL' || prim === 'CLAVE') continue;
 
     var r;
@@ -1600,8 +1437,8 @@ function procesarPegado(){
       completarDesdeCatalogo(FILAS.length - 1);
       n++;
     } else {
-      if(!r.clave && !r.nombre) continue;
-      EMPLEADOS.push({
+      if(!r.clave || !r.nombre) continue;
+      agregados.push({
         clave:r.clave, nombre:String(r.nombre||'').toUpperCase(), identidad:r.identidad,
         estatus:r.estatus || 'PERMANENTE',
         dependencia:String(r.dependencia||'').toUpperCase(), ga:r.ga, ue:r.ue, ua:r.ua});
@@ -1610,7 +1447,10 @@ function procesarPegado(){
   }
   cerrar('m-pegar');
   if(modoPegar === 'filas'){ renderFilas(); }
-  else { guardarLS(LS.emp, EMPLEADOS); renderEmp(); poblarDatalists(); }
+  else if(n){
+    enviarEmpleados(agregados, function(err){ if(!err) toast(n + ' empleados guardados en la hoja.','ok'); });
+    return;
+  }
   toast(n ? (n + ' registros agregados.') : 'No se reconoció ninguna fila.', n ? 'ok' : 'err');
 }
 function completarDesdeCatalogo(i){
@@ -1632,6 +1472,7 @@ function completarDesdeCatalogo(i){
    ========================================================= */
 var TOPE_CATALOGO = 60;   // máximo de filas que se dibujan a la vez
 function renderEmp(){
+  $('btn-emp-pend').style.display = EMP_PEND.length ? '' : 'none';
   var q   = ($('e-buscar').value||'').trim().toLowerCase();
   var dep = $('e-dep').value;
 
@@ -1707,11 +1548,44 @@ function nuevoEmpleado(){
 function editarEmpleado(i){
   var e = EMPLEADOS[i];
   $('em-tit').textContent = 'Editar empleado';
-  $('em-idx').value = i;
+  $('em-idx').value = String(e.clave).trim();
   $('em-clave').value=e.clave; $('em-nom').value=e.nombre; $('em-ident').value=e.identidad;
   $('em-est').value=normalizarEstatus(e.estatus)||'PERMANENTE'; $('em-dep').value=e.dependencia||'';
   $('em-ga').value=e.ga||''; $('em-ue').value=e.ue||''; $('em-ua').value=e.ua||'';
   abrir('m-emp');
+}
+function primeraConTexto(c){ for(var i=0;i<c.length;i++) if(c[i]) return c[i]; return ''; }
+/* ---- Cambios del catálogo: van a la hoja por clave, sin tocar a los demás.
+   Si no hay conexión quedan apuntados y se suben en la próxima. ---- */
+function anotarEnCatalogo(e){
+  var ya = empleadoPorClave(e.clave);
+  if(ya) Object.assign(ya, e); else EMPLEADOS.push(copia(e));
+}
+function enviarEmpleados(lista, cb){
+  lista.forEach(function(e){
+    EMP_PEND = EMP_PEND.filter(function(x){ return x.clave !== e.clave; });
+    EMP_PEND.push(e); anotarEnCatalogo(e);
+  });
+  guardarLS(LS.empPend, EMP_PEND); guardarLS(LS.emp, EMPLEADOS);
+  _depsFirma = null; renderEmp(); poblarDatalists();
+  if(!lista.length) lista = EMP_PEND.slice();
+  if(!lista.length){ if(cb) cb(null); return; }
+  enCola(function(){ return {accion:'guardarEmpleados', empleados:lista}; }, function(err){
+    if(!err || !sinRed(err)){
+      EMP_PEND = EMP_PEND.filter(function(x){ return lista.indexOf(x) < 0; });
+      guardarLS(LS.empPend, EMP_PEND);
+    }
+    if(err){
+      estadoEmp(false, sinRed(err) ? 'Pendiente de subir' : 'No se guardó');
+      toast(sinRed(err) ? 'Sin conexión: el catálogo se subirá en la próxima sincronización.' : err.message, 'err');
+    } else {
+      lista.forEach(anotarEnCatalogo);
+      guardarLS(LS.emp, EMPLEADOS);
+      estadoEmp(true, 'Catálogo guardado en la hoja');
+    }
+    renderEmp();
+    if(cb) cb(err);
+  });
 }
 function guardarEmpleado(){
   var o = {
@@ -1721,25 +1595,37 @@ function guardarEmpleado(){
     ga:$('em-ga').value.trim(), ue:$('em-ue').value.trim(), ua:$('em-ua').value.trim()
   };
   if(!o.clave || !o.nombre){ toast('Clave y nombre son obligatorios.','err'); return; }
-  var i = $('em-idx').value;
-  if(i === '') EMPLEADOS.push(o); else EMPLEADOS[parseInt(i,10)] = o;
-  guardarLS(LS.emp, EMPLEADOS);
-  cerrar('m-emp'); renderEmp(); poblarDatalists();
-  toast('Empleado guardado.','ok');
-  if(CFG.url) enviarEmpleadosSheets();
+  var antes = $('em-idx').value, ya = empleadoPorClave(o.clave);
+  if(ya && String(ya.clave).trim() !== antes){
+    toast('La clave ' + o.clave + ' ya es de ' + ya.nombre + '.','err'); return;
+  }
+  cerrar('m-emp');
+  enviarEmpleados([o], function(err){
+    if(err) return;
+    toast('Empleado guardado.','ok');
+    if(antes && antes !== o.clave) quitarEmpleado(antes);    // se corrigió la clave
+  });
 }
 function borrarEmpleado(i){
-  if(!confirm('¿Eliminar a ' + EMPLEADOS[i].nombre + ' del catálogo?')) return;
-  EMPLEADOS.splice(i,1);
-  guardarLS(LS.emp, EMPLEADOS);
-  renderEmp(); poblarDatalists();
-  if(CFG.url) enviarEmpleadosSheets();
+  var e = EMPLEADOS[i];
+  if(!confirm('¿Eliminar a ' + e.nombre + ' del catálogo?')) return;
+  quitarEmpleado(e.clave, function(){ toast('Empleado eliminado del catálogo.','ok'); });
+}
+function quitarEmpleado(clave, cb){
+  enCola(function(){ return {accion:'borrarEmpleado', clave:clave}; }, function(err){
+    if(err){ toast('No se eliminó la clave ' + clave + ': ' + err.message,'err'); return; }
+    EMPLEADOS = EMPLEADOS.filter(function(x){ return String(x.clave).trim() !== clave; });
+    EMP_PEND  = EMP_PEND.filter(function(x){ return x.clave !== clave; });
+    guardarLS(LS.emp, EMPLEADOS); guardarLS(LS.empPend, EMP_PEND);
+    _depsFirma = null; renderEmp(); poblarDatalists();
+    if(cb) cb();
+  });
 }
 function exportarEmp(){
   var f = ['CLAVE,NOMBRE,IDENTIDAD,ESTATUS,DEPENDENCIA,GA,UE,UA'];
   for(var i=0;i<EMPLEADOS.length;i++){
     var e = EMPLEADOS[i];
-    f.push([e.clave,'"'+e.nombre+'"',e.identidad,e.estatus,'"'+(e.dependencia||'')+'"',e.ga,e.ue,e.ua].join(','));
+    f.push([e.clave,e.nombre,e.identidad,e.estatus,e.dependencia,e.ga,e.ue,e.ua].map(celdaCSV).join(','));
   }
   descargar(f.join('\n'), 'Catalogo_Empleados_C40.csv', 'text/csv;charset=utf-8');
 }
@@ -1860,6 +1746,21 @@ function tablaDatos(pares){
 function validar(){
   if(!FILAS.length){ toast('Agregue al menos un empleado.','err'); return false; }
   if(!$('f-dep').value.trim()){ toast('Indique la dependencia de los empleados.','err'); return false; }
+  if(!$('f-no').value.trim()){ toast('Falta el N.º de memorando.','err'); return false; }
+  if(!$('f-fecha').value){ toast('Falta la fecha del memorando.','err'); return false; }
+  var vistas = {}, repetidas = [], sinCenas = 0;
+  for(var i=0;i<FILAS.length;i++){
+    var f = FILAS[i], c = String(f.clave||'').trim();
+    if(!String(f.nombre||'').trim()){ toast('La fila ' + (i+1) + ' no tiene nombre.','err'); return false; }
+    if(num(f.cenas) < 0 || num(f.valor) < 0){ toast('La fila ' + (i+1) + ' tiene una cantidad negativa.','err'); return false; }
+    if(!num(f.cenas) || !num(f.valor)) sinCenas++;
+    if(c && vistas[c]) repetidas.push(c + ' ' + f.nombre);
+    vistas[c] = 1;
+  }
+  var ojo = [];
+  if(repetidas.length) ojo.push('Está(n) dos veces en el cuadro: ' + repetidas.join(', ') + '.');
+  if(sinCenas) ojo.push(sinCenas + ' empleado(s) sin cenas o sin valor: saldrán con L 0.00.');
+  if(ojo.length && !confirm(ojo.join('\n\n') + '\n\n¿Continuar de todas formas?')) return false;
   if(!permiteMesCerrado()) return false;
   return true;
 }
@@ -1868,8 +1769,9 @@ function vistaPrevia(){
   $('prev-hoja').innerHTML = htmlMemo(false);
   abrir('m-prev');
 }
+/* Primero se registra y después se descarga: así no sale un Word con un
+   número que otra persona ya usó. */
 function generarWord(){
-  if(!validar()) return;
   var d = datosMemo();
   var filas = [];
   for(var i=0;i<d.filas.length;i++){
@@ -1887,26 +1789,26 @@ function generarWord(){
     empleados:d.empleados, cenas:d.cenas, totalTxt:fmt(d.total),
     letras:d.letras, adjuntos:(CFG.adjuntos||ADJ_DEF), filas:filas
   };
-  try{
-    var ini = usuarioActual
-      ? (usuarioActual.iniciales || inicialesDe(usuarioActual.completo || usuarioActual.nombre))
-      : '';
-    var bytes = armarDocx(PLANTILLA_B64, documentXmlC40(dd, CFG), ini);
-    var blob = new Blob([bytes],
-      {type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});
-    bajarBlob(blob, 'MEMORANDO_' + d.no.replace(/[^\w\-]/g,'_') + '.docx');
-    var nuevos = aprenderEmpleados();
-    guardarMemo(true);
-    if(nuevos) toast(nuevos + ' empleado(s) nuevo(s) agregado(s) al catálogo.','ok');
-    toast('Word descargado y memorando ' + d.no + ' registrado en el historial.','ok');
-  }catch(e){
-    console.error(e);
-    toast('No se pudo generar el Word: ' + e.message, 'err');
-  }
+  guardarMemo(true, function(pendiente, nuevos){
+    try{
+      var bytes = armarDocx(PLANTILLA_B64, documentXmlC40(dd, CFG), inicialesUsuario());
+      bajarBlob(new Blob([bytes],
+        {type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'}),
+        'MEMORANDO_' + d.no.replace(/[^\w\-]/g,'_') + '.docx');
+      toast(pendiente
+        ? 'Word descargado. Sin conexión: el memorando ' + d.no + ' quedó pendiente de subir.'
+        : 'Word descargado y memorando ' + d.no + ' registrado en el historial.'
+          + (nuevos ? ' ' + nuevos + ' empleado(s) nuevo(s) en el catálogo.' : ''), pendiente ? 'err' : 'ok');
+    }catch(e){
+      console.error(e);
+      toast('El memorando se registró, pero no se pudo generar el Word: ' + e.message, 'err');
+    }
+  });
 }
 function imprimir(){
   if(!validar()) return;
   var w = window.open('', '_blank');
+  if(!w){ toast('El navegador bloqueó la ventana de impresión. Permita las ventanas emergentes de esta página.','err'); return; }
   w.document.write('<html><head><meta charset="utf-8"><title>' + esc($('f-no').value) + '</title>'
     + '<style>body{font-family:"Times New Roman",serif;font-size:11pt;margin:18mm 16mm}'
     + 'table{border-collapse:collapse;width:100%}'
@@ -2024,47 +1926,101 @@ function descargar(txt, nombre, tipo){
 /* =========================================================
    HISTORIAL
    ========================================================= */
-function guardarMemo(automatico){
-  if(!validar()) return false;
-  var d = datosMemo();
-  var reemplazo = false;
-  for(var i=0;i<HISTORIAL.length;i++){
-    if(HISTORIAL[i].no === d.no){
-      if(!automatico && !confirm('Ya existe un memorando ' + d.no + '. ¿Reemplazarlo?')) return false;
-      HISTORIAL.splice(i,1);
-      reemplazo = true;
-      break;
+/* Los datos del memorando, tal como van a la hoja. */
+function soloDatos(m){
+  return {no:m.no, fecha:m.fecha, dep:m.dep, mesPago:m.mesPago, anioPago:m.anioPago, empleados:m.empleados,
+          cenas:m.cenas, valorCena:m.valorCena, total:m.total, usuario:m.usuario, detalle:m.detalle||[],
+          gerencia:gerenciaDe(m), observacion:m.observacion||'', para:m.para||'', cargo:m.cargo||'',
+          asunto:m.asunto||'', de:m.de||''};
+}
+function guardarHist(){ guardarLS(LS.hist, HISTORIAL); }
+function ordenarHist(){ HISTORIAL.sort(function(a,b){ return String(b.fecha).localeCompare(String(a.fecha)); }); }
+/* Deja el memorando como estaba antes de un cambio que no se pudo guardar. */
+function deshacer(reg, previo){
+  if(!previo){ HISTORIAL = HISTORIAL.filter(function(x){ return x !== reg; }); return; }
+  Object.keys(reg).forEach(function(k){ delete reg[k]; });
+  Object.assign(reg, previo);
+}
+/* Envía UN memorando. Mientras la hoja no lo confirme queda marcado como
+   pendiente, y si no hay conexión se sube en la próxima. Si otra persona ya
+   usó ese número, o lo cambió, se pregunta antes de reemplazar nada. */
+function enviarMemo(reg, previo, preguntar, cb, reemplazar){
+  var turno;
+  reg.pendiente = true; reg.motivo = ''; reg.ed = (reg.ed||0) + 1;
+  guardarHist();
+  enCola(function(){
+    turno = reg.ed;
+    return {accion:'guardarMemo', memo:soloDatos(reg), original:reg.hoja||null, reemplazar:reemplazar||''};
+  }, function(err, res){
+    if(!err){
+      reg.hoja = {no:res.memo.no, v:res.memo.v};
+      if(reg.ed === turno){                       // nadie lo volvió a tocar mientras viajaba
+        Object.assign(reg, soloDatos(res.memo));
+        reg.registrado = res.memo.registrado;
+        reg.pendiente = false;
+      }
+      guardarHist(); estadoSync(true, 'Guardado en Sheets'); renderHist();
+      cb(null); return;
     }
-  }
-  var reg = {
-    id: 'C40-' + Date.now(),
-    no: d.no, fecha: d.fecha, dep: d.dep,
+    if(sinRed(err)){
+      err.pendiente = true;
+      estadoSync(false, 'Pendiente de subir'); renderHist();
+      cb(err); return;
+    }
+    if(preguntar && err.actual){
+      var a = err.actual;
+      if(confirm(err.message + ':\n\n' + (a.dep || 'sin dependencia') + ' — L ' + fmt(a.total) + ' — '
+        + fechaCorta(a.fecha) + ' — ' + (a.usuario || 'sin nombre')
+        + '\n\n¿Reemplazarlo con lo que usted tiene en pantalla?')){
+        enviarMemo(reg, previo, true, cb, a.v); return;
+      }
+      err.message = 'No se guardó. ' + (err.codigo === 'existe'
+        ? 'Cambie el correlativo: el número ' + a.no + ' ya está usado.'
+        : 'Pulse Sincronizar para ver lo que cambió la otra persona.');
+    }
+    if(preguntar) deshacer(reg, previo); else reg.motivo = err.message;
+    guardarHist(); renderHist();
+    cb(err);
+  });
+}
+function guardarMemo(automatico, luego){
+  if(!validar()) return;
+  var d = datosMemo(), no = d.no.trim();
+  var reg = memoPorNumero(no), editando = !!reg && no === memoGuardado;
+  if(reg && (!editando || memoRetomado) && !confirm('Ya existe un memorando ' + no + ' (' + (reg.dep || 'sin dependencia')
+    + ', L ' + fmt(reg.total) + '). ¿Reemplazarlo?')) return;
+  var previo = reg ? copia(reg) : null;
+  if(!reg){ reg = {id:nuevoId()}; HISTORIAL.unshift(reg); }
+  Object.assign(reg, {
+    no: no, fecha: d.fecha, dep: d.dep.trim(),
     mesPago: d.mesPago, anioPago: d.anioPago,
     empleados: d.empleados, cenas: d.cenas, total: d.total,
     valorCena: d.valorCena, letras: d.letras,
-    gerencia: $('f-gerencia') ? $('f-gerencia').value : inferirGerencia(d.dep),
-    para: d.para, cargo: d.cargo, asunto: d.asunto,
-    usuario: usuarioActual ? (usuarioActual.completo || usuarioActual.nombre) : '',
-    registrado: new Date().toLocaleString('es-HN'),
-    detalle: d.filas
-  };
-  aprenderEmpleados();
-  HISTORIAL.unshift(reg);
-  guardarLS(LS.hist, HISTORIAL);
-  // El correlativo solo avanza la primera vez que se registra este memorando
-  if(!reemplazo){
-    CFG.correlativo = (parseInt($('f-corr').value,10) || 1) + 1;
-    guardarLS(LS.cfg, CFG);
-    $('c-corr').value = CFG.correlativo;
-  }
-  renderHist();
-  if(!automatico){
-    toast(reemplazo
-      ? ('Memorando ' + d.no + ' actualizado en el historial.')
-      : ('Memorando ' + d.no + ' guardado. Siguiente correlativo: ' + CFG.correlativo), 'ok');
-  }
-  if(CFG.url) enviarMemoSheets(reg);
-  return true;
+    gerencia: $('f-gerencia').value,
+    para: d.para, cargo: d.cargo, asunto: d.asunto, de: d.de,
+    // Al corregir un memorando sigue siendo de quien lo elaboró.
+    usuario: (editando && reg.usuario) || usuarioActual.completo,
+    detalle: copia(d.filas)
+  });
+  cargando(true, 'Guardando el memorando…');
+  enviarMemo(reg, previo, true, function(err){
+    cargando(false);
+    if(err && !err.pendiente){ toast(err.message, 'err'); return; }
+    var nuevos = aprenderEmpleados();
+    // El correlativo solo avanza la primera vez que se registra este memorando
+    if(!previo){
+      CFG.correlativo = (parseInt($('f-corr').value,10) || 1) + 1;
+      guardarLS(LS.cfg, CFG);
+      $('c-corr').value = CFG.correlativo;
+    }
+    memoGuardado = reg.no; memoRetomado = false;
+    avisarNumeroUsado(); guardarBorrador();
+    ordenarHist(); guardarHist(); renderHist(); renderInforme();
+    if(luego){ luego(!!err, nuevos); return; }
+    toast(err ? 'Sin conexión: el memorando ' + no + ' quedó guardado en esta computadora, pendiente de subir.'
+      : previo ? 'Memorando ' + no + ' actualizado en el historial.'
+      : 'Memorando ' + no + ' guardado. Siguiente correlativo: ' + CFG.correlativo, err ? 'err' : 'ok');
+  });
 }
 /* Números de memorando que aparecen más de una vez. */
 function numerosRepetidos(){
@@ -2119,7 +2075,7 @@ function renderHist(){
       + '<td style="text-align:right;font-weight:600;color:#1a7a44">L '+fmt(m.total)+'</td>'
       + '<td>'+esc(m.usuario||'')
       + (m.pendiente ? ' <span class="marca-dup" style="background:#fff4e0;color:#7a5800;'
-        + 'border-color:#f0d79a">sin subir</span>' : '') + '</td>'
+        + 'border-color:#f0d79a" title="' + esc(m.motivo||'') + '">sin subir</span>' + (m.motivo ? '<div class="aviso-campo">' + esc(m.motivo) + '</div>' : '') : '') + '</td>'
       + '<td><button class="sec" onclick="cargarMemo(\''+m.id+'\')">Cargar</button> '
       + '<button class="sec" onclick="editarMemo(\''+m.id+'\')">Editar</button> '
       + '<button class="bdel" onclick="borrarMemo(\''+m.id+'\')">&times;</button></td>'
@@ -2145,13 +2101,16 @@ function poblarAnios(){
   var s = $('h-anio'), act = s.value, vistos = {}, h = '<option value="">Todos los años</option>';
   for(var i=0;i<HISTORIAL.length;i++){
     var a = String(HISTORIAL[i].anioPago||'');
-    if(a && !vistos[a]){ vistos[a]=1; h += '<option>'+a+'</option>'; }
+    if(a && !vistos[a]){ vistos[a]=1; h += '<option>'+esc(a)+'</option>'; }
   }
   s.innerHTML = h; s.value = act;
 }
+function memoPorId(id){
+  for(var i=0;i<HISTORIAL.length;i++) if(HISTORIAL[i].id === id) return HISTORIAL[i];
+  return null;
+}
 function cargarMemo(id){
-  var m = null;
-  for(var i=0;i<HISTORIAL.length;i++) if(HISTORIAL[i].id === id) m = HISTORIAL[i];
+  var m = memoPorId(id);
   if(!m) return;
   $('f-no').value = m.no;
   var mm = String(m.no).split('-');
@@ -2160,54 +2119,47 @@ function cargarMemo(id){
   $('f-anio').value = (m.fecha||'').split('-')[0];
   $('f-para').value = m.para || 'Lic. Ana Lourdes Aguilar';
   $('f-cargo').value = m.cargo || 'Gerencia de Finanzas Corporativas';
+  $('f-de').value = m.de || 'Departamento de Bienestar Social';
   $('f-dep').value = m.dep;
   $('f-mespago').value = String(MESES.indexOf(m.mesPago)+1 || 1);
   $('f-aniopago').value = m.anioPago;
   $('f-valcena').value = m.valorCena || 180;
   $('f-asunto').value = m.asunto || 'PAGO DE CLÁUSULA N.º 40';
   $('f-gerencia').value = gerenciaDe(m);
-  memoGuardado = m.no;
-  FILAS = (m.detalle||[]).slice();
+  memoGuardado = m.no; memoRetomado = false;
+  FILAS = copia(m.detalle||[]);
   renderFilas();
   irTab('Nuevo');
-  toast('Memorando ' + m.no + ' cargado.','ok');
+  avisarNumeroUsado();
+  toast('Memorando ' + m.no + ' cargado.' + (FILAS.length ? '' : ' Se registró sin el detalle de empleados.'),'ok');
 }
 function borrarMemo(id){
-  var m = null, pos = -1;
-  for(var i=0;i<HISTORIAL.length;i++){
-    if(HISTORIAL[i].id === id){ m = HISTORIAL[i]; pos = i; break; }
-  }
+  var m = memoPorId(id);
   if(!m) return;
   if(!confirm('¿Eliminar el memorando ' + m.no + '?\n\n'
-    + 'También se borrará de la hoja de Google Sheets.')) return;
-
-  HISTORIAL.splice(pos, 1);
-  guardarLS(LS.hist, HISTORIAL);
-  renderHist();
-
-  if(!CFG.url){ toast('Memorando eliminado.','ok'); return; }
+    + (m.hoja ? 'También se borrará de la hoja de Google Sheets.' : 'Todavía no se había subido a la hoja.'))) return;
+  function quitar(){
+    HISTORIAL = HISTORIAL.filter(function(x){ return x !== m && x.id !== id; });
+    if(memoGuardado === m.no) memoGuardado = null;
+    guardarHist(); renderHist(); renderInforme();
+  }
+  if(!m.hoja){ quitar(); toast('Memorando eliminado.','ok'); return; }
   cargando(true, 'Eliminando de Google Sheets…');
-  apiPost({accion:'eliminar', tipo:CFG.hoja, clave:m.no}, function(ok){
+  enCola(function(){ return {accion:'borrarMemo', no:m.hoja.no, v:m.hoja.v}; }, function(err){
     cargando(false);
-    if(ok){
-      estadoSync(true, 'Eliminado de Sheets');
-      registrarBitacora('Elimino', m.no, 'L ' + fmt(m.total) + ' — ' + m.dep);
-      toast('Memorando ' + m.no + ' eliminado aquí y en la hoja.','ok');
-    } else {
-      estadoSync(false, 'No se pudo borrar en Sheets');
-      toast('Se borró en este equipo, pero no en la hoja: al sincronizar volverá '
-          + 'a aparecer. Revise la conexión y la versión del Apps Script.','err');
-    }
+    if(err){ toast('No se eliminó: ' + err.message,'err'); if(err.codigo === 'cambio') leerHoja(true); return; }
+    quitar();
+    estadoSync(true, 'Eliminado de Sheets');
+    toast('Memorando ' + m.no + ' eliminado aquí y en la hoja.','ok');
   });
 }
 /* Deja un solo nombre por persona en el historial: "Rosa", "Rosa García" y
-   "Rosa Garcia Alvarado" pasan a ser el nombre completo del acceso. */
+   "Rosa Garcia Alvarado" pasan a ser el nombre completo de esa persona. */
 function unificarNombres(){
   var cambios = [], i;
   for(i=0;i<HISTORIAL.length;i++){
-    var actual = String(HISTORIAL[i].usuario||'').trim();
-    var canon = nombreCanonico(actual);
-    if(canon && canon !== actual) cambios.push({m:HISTORIAL[i], de:actual, a:canon});
+    var m = HISTORIAL[i], actual = String(m.usuario||'').trim(), canon = nombreCanonico(actual);
+    if(m.hoja && !m.pendiente && canon && canon !== actual) cambios.push({m:m, de:actual, a:canon});
   }
   if(!cambios.length){ toast('Los nombres ya están unificados.','ok'); return; }
 
@@ -2222,345 +2174,142 @@ function unificarNombres(){
   if(!confirm('Se unificarán ' + cambios.length + ' memorandos:' + txt
     + '\n\n¿Continuar?')) return;
 
-  for(i=0;i<cambios.length;i++) cambios[i].m.usuario = cambios[i].a;
-  guardarLS(LS.hist, HISTORIAL);
-  renderHist();
-  if($('i-tb')){ poblarUsuariosInforme(); renderInforme(); }
-
-  if(!CFG.url){ toast(cambios.length + ' memorandos unificados.','ok'); return; }
-  var filas = [['NO_MEMORANDO','FECHA','DEPENDENCIA','MES_PAGO','ANIO_PAGO','EMPLEADOS',
-                'CENAS','VALOR_CENA','TOTAL','USUARIO','REGISTRADO','DETALLE_JSON']];
-  for(i=0;i<HISTORIAL.length;i++){
-    var m = HISTORIAL[i];
-    filas.push([m.no, m.fecha, m.dep, m.mesPago, m.anioPago, m.empleados, m.cenas,
-                m.valorCena, m.total, m.usuario||'', m.registrado||'',
-                JSON.stringify(m.detalle||[])]);
-  }
   cargando(true, 'Actualizando la hoja…');
-  apiPost({accion:'reescribir', tipo:CFG.hoja, filas:filas}, function(ok){
+  enCola(function(){
+    return {accion:'unificarNombres', cambios:cambios.map(function(c){ return {no:c.m.hoja.no, v:c.m.hoja.v, usuario:c.a}; })};
+  }, function(err, res){
     cargando(false);
-    estadoSync(ok, ok ? 'Hoja actualizada' : 'No se pudo actualizar la hoja');
-    toast(ok ? (cambios.length + ' memorandos unificados aquí y en la hoja.')
-             : 'Se unificó aquí, pero no se pudo actualizar la hoja.', ok ? 'ok' : 'err');
+    if(err){ toast('No se unificó: ' + err.message,'err'); return; }
+    toast(res.cambiados + ' memorandos unificados.','ok');
+    leerHoja(true);
   });
 }
 
-/* Quita del historial los memorandos repetidos (mismo número), conservando
-   el registro más reciente, y deja la hoja igual que el historial. */
+/* Quita los memorandos repetidos (mismo número), conservando el último
+   registrado. Los demás quedan guardados en la hoja Papelera40. */
 function quitarDuplicados(){
-  var vistos = {}, limpio = [], quitados = 0;
-  for(var i=0;i<HISTORIAL.length;i++){
-    var no = String(HISTORIAL[i].no||'').trim();
-    if(!no){ limpio.push(HISTORIAL[i]); continue; }
-    if(vistos[no]){ quitados++; continue; }
-    vistos[no] = 1;
-    limpio.push(HISTORIAL[i]);
-  }
-  if(!quitados){ toast('No hay memorandos repetidos.','ok'); return; }
-  if(!confirm('Se encontraron ' + quitados + ' memorandos repetidos.\n\n'
-    + 'Se conservará el registro más reciente de cada número y la hoja de '
-    + 'Google Sheets quedará igual que este historial. ¿Continuar?')) return;
-
-  HISTORIAL = limpio;
-  guardarLS(LS.hist, HISTORIAL);
-  renderHist();
-  if(!CFG.url){ toast(quitados + ' repetidos eliminados.','ok'); return; }
-
-  var filas = [['NO_MEMORANDO','FECHA','DEPENDENCIA','MES_PAGO','ANIO_PAGO','EMPLEADOS',
-                'CENAS','VALOR_CENA','TOTAL','USUARIO','REGISTRADO','DETALLE_JSON']];
-  for(var k=0;k<HISTORIAL.length;k++){
-    var m = HISTORIAL[k];
-    filas.push([m.no, m.fecha, m.dep, m.mesPago, m.anioPago, m.empleados, m.cenas,
-                m.valorCena, m.total, m.usuario||'', m.registrado||'',
-                JSON.stringify(m.detalle||[])]);
-  }
+  var ultimo = {}, sobran = [];
+  HISTORIAL.forEach(function(m){
+    if(!m.hoja || m.pendiente) return;
+    var k = String(m.no).trim().toUpperCase(), y = ultimo[k];
+    if(!y){ ultimo[k] = m; return; }
+    if(m.orden > y.orden){ ultimo[k] = m; sobran.push(y); } else sobran.push(m);
+  });
+  if(!sobran.length){ toast('No hay memorandos repetidos.','ok'); return; }
+  if(!confirm('Se encontraron ' + sobran.length + ' memorandos repetidos.\n\n'
+    + 'Se conservará el registro más reciente de cada número. Los demás pasan a la hoja '
+    + 'Papelera40. ¿Continuar?')) return;
   cargando(true, 'Actualizando la hoja…');
-  apiPost({accion:'reescribir', tipo:CFG.hoja, filas:filas}, function(ok){
-    cargando(false);
-    estadoSync(ok, ok ? 'Hoja actualizada' : 'No se pudo actualizar la hoja');
-    toast(ok ? (quitados + ' repetidos eliminados aquí y en la hoja.')
-             : 'Se limpió aquí, pero no se pudo actualizar la hoja.', ok ? 'ok' : 'err');
+  var hechos = 0, falla = null, faltan = sobran.length;
+  sobran.forEach(function(m){
+    enCola(function(){ return {accion:'borrarMemo', no:m.hoja.no, v:m.hoja.v}; }, function(err){
+      if(err) falla = err; else hechos++;
+      if(--faltan) return;
+      cargando(false);
+      toast(falla ? 'Se quitaron ' + hechos + ' de ' + sobran.length + ': ' + falla.message : hechos + ' repetidos eliminados.', falla ? 'err' : 'ok');
+      leerHoja(true);
+    });
   });
 }
 function exportarHistorial(){
   var f = ['NO,FECHA,DEPENDENCIA,MES PAGO,ANIO,EMPLEADOS,CENAS,VALOR CENA,TOTAL,USUARIO'];
   for(var i=0;i<HISTORIAL.length;i++){
     var m = HISTORIAL[i];
-    f.push([m.no, m.fecha, '"'+m.dep+'"', m.mesPago, m.anioPago,
-            m.empleados, m.cenas, m.valorCena, m.total, '"'+(m.usuario||'')+'"'].join(','));
+    f.push([m.no, m.fecha, m.dep, m.mesPago, m.anioPago,
+            m.empleados, m.cenas, m.valorCena, m.total, m.usuario].map(celdaCSV).join(','));
   }
   descargar(f.join('\n'), 'Historial_Clausula40.csv', 'text/csv;charset=utf-8');
 }
 
 /* =========================================================
-   GOOGLE SHEETS (JSONP lectura + POST escritura)
+   GOOGLE SHEETS
    ========================================================= */
-var jsonpN = 0;
-var ULTIMO_ERROR = '';
-var ULTIMA_RESPUESTA = '';
-/* Lectura: primero por fetch, que sí devuelve el motivo real del fallo.
-   Si el navegador lo bloquea, se recurre al método JSONP de siempre. */
-function apiGet(tipo, cb){
-  if(!CFG.url){ cb(null); return; }
-  if(typeof fetch !== 'function'){ apiGetJsonp(tipo, cb); return; }
-  var url = CFG.url + '?accion=leer&tipo=' + encodeURIComponent(tipo);
-  var contestado = false;
-  var reserva = setTimeout(function(){
-    if(contestado) return;
-    contestado = true;
-    ULTIMO_ERROR = 'La hoja no respondió en 25 segundos.';
-    cb(null);
-  }, 25000);
-  fetch(url, {redirect:'follow'})
-    .then(function(r){ ULTIMO_ERROR = 'HTTP ' + r.status; return r.text(); })
-    .then(function(texto){
-      if(contestado) return;
-      ULTIMA_RESPUESTA = String(texto||'').slice(0, 400);
-      var j = null;
-      try{ j = JSON.parse(texto); }catch(e){ j = null; }
-      if(j && j.filas){
-        contestado = true; clearTimeout(reserva); ULTIMO_ERROR = '';
-        cb(j);
-        return;
-      }
-      // La hoja contestó, pero no con datos: no vale la pena reintentar,
-      // el motivo ya se conoce.
-      contestado = true; clearTimeout(reserva);
-      if(j && j.error){
-        ULTIMO_ERROR = 'El script respondió: ' + j.error;
-      } else if(/<html|<!DOCTYPE/i.test(ULTIMA_RESPUESTA)){
-        ULTIMO_ERROR = 'La hoja devolvió una página web en vez de datos: la '
-          + 'implementación no es pública o la URL no es la de /exec.';
-      } else {
-        ULTIMO_ERROR = 'La respuesta no tiene el formato esperado.';
-      }
-      cb(null);
-    })
-    .catch(function(e){
-      if(contestado) return;
-      ULTIMO_ERROR = 'No se pudo contactar la hoja: ' + (e && e.message ? e.message : e);
-      clearTimeout(reserva);
-      apiGetJsonp(tipo, function(d){ if(!contestado){ contestado = true; cb(d); } });
-    });
-}
-function apiGetJsonp(tipo, cb){
-  if(!CFG.url){ cb(null); return; }
-  var fn = 'c40cb_' + (++jsonpN) + '_' + Date.now();
-  var s = document.createElement('script');
-  var t = setTimeout(function(){
-    limpiar();
-    if(!ULTIMO_ERROR) ULTIMO_ERROR = 'La hoja no respondió a tiempo.';
-    cb(null);
-  }, 12000);
-  function limpiar(){
-    clearTimeout(t);
-    try{ delete window[fn]; }catch(e){ window[fn] = undefined; }
-    if(s.parentNode) s.parentNode.removeChild(s);
-  }
-  window[fn] = function(data){ limpiar(); cb(data); };
-  s.onerror = function(){
-    limpiar();
-    if(!ULTIMO_ERROR) ULTIMO_ERROR = 'El navegador no pudo cargar la respuesta de la hoja.';
-    cb(null);
-  };
-  s.src = CFG.url + '?accion=leer&tipo=' + encodeURIComponent(tipo) + '&callback=' + fn;
-  document.body.appendChild(s);
-}
-function apiPost(payload, cb){
-  if(!CFG.url || typeof fetch !== 'function'){ cb(false); return; }
-  try{
-  fetch(CFG.url, {
-    method:'POST', redirect:'follow',
-    headers:{'Content-Type':'text/plain;charset=utf-8'},
-    body: JSON.stringify(payload)
-  }).then(function(r){ return r.json(); })
-    .then(function(j){ cb(j && j.ok !== false); })
-    .catch(function(e){ console.warn('POST', e); cb(false); });
-  }catch(e){ console.warn('POST', e); cb(false); }
-}
-/* Comprueba una por una las tres hojas y explica qué falla. */
+/* Comprueba la conexión y cuenta lo que hay en cada hoja. */
 function diagnostico(){
-  if(!CFG.url){ toast('Primero configure la URL del Apps Script.','err'); return; }
-  var hojas = [CFG.hoja, CFG.hojaEmp, CFG.hojaUsr];
-  var resultados = [];
   $('diag-cuerpo').innerHTML = '<div class="hint">Consultando…</div>';
   abrir('m-diag');
-
-  function siguiente(i){
-    if(i >= hojas.length){ pintarDiagnostico(resultados); return; }
-    ULTIMO_ERROR = ''; ULTIMA_RESPUESTA = '';
-    apiGet(hojas[i], function(datos){
-      resultados.push({
-        hoja: hojas[i],
-        ok: !!(datos && datos.filas),
-        filas: datos && datos.filas ? datos.filas.length : 0,
-        error: ULTIMO_ERROR,
-        crudo: ULTIMA_RESPUESTA
-      });
-      siguiente(i+1);
-    });
-  }
-  siguiente(0);
-}
-function pintarDiagnostico(res){
-  var h = '<div class="hint" style="word-break:break-all;margin-bottom:12px">'
-        + '<b>URL:</b> ' + esc(CFG.url) + '</div>';
-  h += '<div class="tabla-wrap"><table><thead><tr><th>Hoja</th><th>Resultado</th>'
-     + '<th>Filas</th></tr></thead><tbody>';
-  var fallos = [];
-  for(var i=0;i<res.length;i++){
-    var r = res[i];
-    if(!r.ok) fallos.push(r);
-    h += '<tr><td><b>' + esc(r.hoja) + '</b></td>'
-      + '<td>' + (r.ok
-          ? '<span style="color:#1a7a44;font-weight:600">Responde bien</span>'
-          : '<span style="color:#cc2233;font-weight:600">Falla</span>') + '</td>'
-      + '<td>' + (r.ok ? r.filas : '—') + '</td></tr>';
-  }
-  h += '</tbody></table></div>';
-
-  if(!fallos.length){
-    h += '<div class="warn" style="margin-top:14px;border-color:#9ccdb2;background:#f2fbf6;color:#14603a">'
-       + 'La conexión funciona. Si aun así no ve datos, revise que las hojas tengan '
-       + 'contenido y que los nombres coincidan con los de Configuración.</div>';
-  } else {
-    h += '<div class="warn" style="margin-top:14px;border-color:#e8a0a0;background:#fdf0f0;color:#8a1f2a">'
-       + '<b>Motivo informado:</b><br>' + esc(fallos[0].error || 'sin detalle') + '</div>';
-    if(fallos[0].crudo){
-      h += '<div class="hint"><b>Respuesta recibida:</b><br>'
-         + '<code style="display:block;white-space:pre-wrap;word-break:break-all;'
-         + 'background:#f4f7fb;padding:8px;border-radius:6px;margin-top:5px">'
-         + esc(fallos[0].crudo) + '</code></div>';
-    }
-    h += '<div class="warn" style="margin-top:12px">'
-       + '<b>Qué revisar, en este orden:</b><br>'
-       + '1. Abra la URL de arriba en una pestaña. Si pide iniciar sesión, la '
-       + 'implementación no está pública: <i>Administrar implementaciones → editar → '
-       + 'Quién tiene acceso: Cualquier usuario</i>.<br>'
-       + '2. Si dice <i>Script function not found: doGet</i>, el código no se guardó '
-       + 'o no se publicó una <b>Nueva versión</b>.<br>'
-       + '3. Si la URL termina en <code>/dev</code> en vez de <code>/exec</code>, solo '
-       + 'funciona para usted estando con sesión iniciada.<br>'
-       + '4. Verifique que los nombres de hoja de Configuración existan en el archivo.'
-       + '</div>';
-  }
-  $('diag-cuerpo').innerHTML = h;
+  enCola(function(){ return {accion:'todo'}; }, function(err, r){
+    var filas = err ? [] : [['Clausula40',r.memos.length],['Empleados40',r.empleados.length],['Usuarios40',r.personas.length],
+      ['Config40',Object.keys(r.config).length],['Informes40',r.informes.length],['Cierres40',r.cierres.length]];
+    $('diag-cuerpo').innerHTML = err
+      ? '<div class="warn" style="border-color:#e8a0a0;background:#fdf0f0;color:#8a1f2a"><b>Motivo informado:</b><br>'
+        + esc(err.message) + '</div><div class="hint">' + (sinRed(err)
+          ? 'Revise el internet y vuelva a intentar. Lo que guarde mientras tanto queda pendiente y se sube después.'
+          : 'Avise a quien administra la hoja y el Apps Script.') + '</div>'
+      : '<div class="tabla-wrap"><table><thead><tr><th>Hoja</th><th>Resultado</th><th>Registros</th></tr></thead><tbody>'
+        + filas.map(function(f){ return '<tr><td><b>' + f[0] + '</b></td><td><span style="color:#1a7a44;font-weight:600">Responde bien</span></td><td>'
+          + f[1] + '</td></tr>'; }).join('') + '</tbody></table></div>'
+        + '<div class="warn" style="margin-top:14px;border-color:#9ccdb2;background:#f2fbf6;color:#14603a">La conexión funciona.</div>';
+  });
 }
 function estadoSync(ok, txt){
   $('dot-sync').className = 'dot' + (ok === true ? ' ok' : ok === false ? ' err' : '');
   $('txt-sync').textContent = txt;
 }
+/* Primero sube lo pendiente y después lee todo de la hoja. */
 function sincronizar(silencioso){
-  if(!CFG.url){
-    estadoSync(null, 'Solo local (sin URL configurada)');
-    if(!silencioso) toast('Configure primero la URL del Apps Script.','err');
-    return;
-  }
-  estadoSync(null, 'Sincronizando…');
+  estadoSync(null, 'Sincronizando…'); estadoEmp(null, 'Consultando la hoja…'); estadoUsr(null, 'Consultando la hoja…');
   if(!silencioso) cargando(true, 'Conectando con Google Sheets…');
-  subirPendientes(function(){ leerMemosSheets(silencioso); });
-  cargarEmpleadosSheets(null, silencioso);
-  cargarUsuariosSheets(null, silencioso);
-  cargarConfigSheets(null, silencioso);
-  cargarInformesSheets(null, silencioso);
-  cargarCierresSheets(null, silencioso);
+  if(EMP_PEND.length) enviarEmpleados([]);
+  subirPendientes(false, function(){ leerHoja(silencioso); });
 }
-function leerMemosSheets(silencioso){
-  apiGet(CFG.hoja, function(datos){
-    if(datos && datos.filas){
-      fusionarMemos(datos.filas);
-      renderHist();
-      estadoSync(true, 'Sincronizado ' + new Date().toLocaleTimeString('es-HN'));
-      if(!silencioso) toast('Sincronización correcta.','ok');
-    } else {
-      estadoSync(false, 'Sin conexión con Sheets');
-      if(!silencioso) toast(ULTIMO_ERROR || 'No se pudo leer la hoja. Verifique la URL /exec.','err');
-    }
+function leerHoja(silencioso){
+  enCola(function(){ return {accion:'todo'}; }, function(err, r){
     cargando(false);
-  });
-}
-function fusionarMemos(filas){
-  // La hoja es la referencia: el historial queda igual al de la hoja, más lo
-  // que este equipo aún no haya podido subir. Así el conteo coincide en
-  // todas las computadoras.
-  var porNumero = {}, i, vistos = {}, nuevo = [];
-  for(i=0;i<HISTORIAL.length;i++){
-    var k = String(HISTORIAL[i].no||'').trim();
-    if(k && !porNumero[k]) porNumero[k] = HISTORIAL[i];
-  }
-  var inicio = 0;
-  if(filas.length && String(filas[0][0]||'').trim().toUpperCase() === 'NO_MEMORANDO') inicio = 1;
-  for(var j=inicio;j<filas.length;j++){
-    var f = filas[j];
-    if(!f || !f[0]) continue;
-    var no = String(f[0]).trim();
-    if(vistos[no]) continue;
-    vistos[no] = true;
-    var det = [];
-    try{ det = JSON.parse(f[11] || '[]'); }catch(e){ det = []; }
-    var datos = {
-      no: no,
-      fecha: String(f[1]||'').slice(0,10),
-      dep: f[2]||'',
-      mesPago: f[3]||'',
-      anioPago: String(f[4]||''),
-      empleados: num(f[5]),
-      cenas: num(f[6]),
-      valorCena: num(f[7]),
-      total: num(f[8]),
-      usuario: f[9]||'',
-      registrado: f[10]||'',
-      detalle: det,
-      gerencia: String(f[12]==null?'':f[12]).trim() || inferirGerencia(f[2]||''),
-      observacion: String(f[13]==null?'':f[13]).trim()
-    };
-    datos.letras = numeroALetras(datos.total);
-    var actual = porNumero[no];
-    if(actual){
-      for(var campo in datos) if(datos.hasOwnProperty(campo)) actual[campo] = datos[campo];
-      actual.pendiente = false;
-      nuevo.push(actual);
-    } else {
-      datos.id = 'SH-' + no;
-      datos.para = ''; datos.cargo = ''; datos.asunto = 'PAGO DE CLÁUSULA N.º 40';
-      datos.pendiente = false;
-      nuevo.push(datos);
+    if(err){
+      [estadoSync, estadoEmp, estadoUsr].forEach(function(f){ f(false, textoSync(err)); });
+      if(!silencioso) toast(err.message,'err');
+      return;
     }
-  }
-  // Lo que este equipo no ha subido todavía no se pierde.
-  for(i=0;i<HISTORIAL.length;i++){
-    var n2 = String(HISTORIAL[i].no||'').trim();
-    if(HISTORIAL[i].pendiente && !vistos[n2]) nuevo.push(HISTORIAL[i]);
-  }
-  HISTORIAL = nuevo;
-  HISTORIAL.sort(function(a,b){ return String(b.fecha).localeCompare(String(a.fecha)); });
-  guardarLS(LS.hist, HISTORIAL);
-}
-function enviarMemoSheets(reg, comoFilaNueva){
-  apiPost({
-    accion: comoFilaNueva ? 'agregar' : 'guardar', tipo:CFG.hoja,
-    cols:[reg.no, reg.fecha, reg.dep, reg.mesPago, reg.anioPago, reg.empleados,
-          reg.cenas, reg.valorCena, reg.total, reg.usuario, reg.registrado,
-          JSON.stringify(reg.detalle), reg.gerencia || inferirGerencia(reg.dep),
-          reg.observacion || '']
-  }, function(ok){
-    // Si la hoja no lo aceptó queda marcado para reintentar: así ningún
-    // equipo se queda con memorandos que los demás no ven.
-    reg.pendiente = !ok;
-    guardarLS(LS.hist, HISTORIAL);
-    estadoSync(ok, ok ? 'Guardado en Sheets' : 'Pendiente de subir');
-    if(ok) registrarBitacora('Agrego', reg.no, 'L ' + fmt(reg.total) + ' — ' + reg.dep);
-    else renderHist();
+    fusionarMemos(r.memos);
+    EMPLEADOS = r.empleados;
+    EMP_PEND.forEach(anotarEnCatalogo);
+    guardarLS(LS.emp, EMPLEADOS);
+    USUARIOS = r.personas; guardarLS(LS.personas, USUARIOS); identificar();
+    CIERRES = r.cierres; guardarLS(LS.cierres, CIERRES);
+    INFORMES = r.informes.reverse();
+    adoptarConfig(r.config);
+    var hora = new Date().toLocaleTimeString('es-HN');
+    estadoSync(true, 'Sincronizado ' + hora);
+    estadoEmp(true, EMPLEADOS.length + ' empleados desde la hoja · ' + hora);
+    estadoUsr(true, r.personas.length + ' personas desde la hoja · ' + hora);
+    _depsFirma = null;
+    aplicarPermisos(); pintarUsuarios(); renderEmp(); poblarDatalists(); renderHist();
+    avisarNumeroUsado(); avisarCierre(); poblarUsuariosInforme(); renderInforme(); renderInformesGenerados(); renderCierres();
+    if(!silencioso) toast('Sincronización correcta.','ok');
   });
+}
+/* La hoja es la referencia: el historial queda igual al de la hoja, más lo que
+   este equipo aún no haya podido subir. */
+function fusionarMemos(lista){
+  var antes = {}, pend = [], enEspera = {};
+  HISTORIAL.forEach(function(m){
+    if(m.pendiente){ pend.push(m); if(m.hoja) enEspera[m.hoja.no.toUpperCase()] = 1; }
+    else antes[String(m.no).trim().toUpperCase()] = m;
+  });
+  var nuevo = [];
+  lista.forEach(function(m, i){
+    var k = m.no.toUpperCase(), a = antes[k];
+    if(enEspera[k]) return;                       // aquí hay un cambio sin subir de ese memorando
+    delete antes[k];
+    m.id = a ? a.id : nuevoId();
+    m.orden = i;
+    m.hoja = {no:m.no, v:m.v}; delete m.v;
+    m.pendiente = false;
+    m.letras = numeroALetras(m.total);
+    m.gerencia = m.gerencia || inferirGerencia(m.dep);
+    ['para','cargo','asunto','de'].forEach(function(c){ if(!m[c] && a && a[c]) m[c] = a[c]; });
+    nuevo.push(m);
+  });
+  HISTORIAL = nuevo.concat(pend);
+  ordenarHist(); guardarHist();
 }
 function subirPendientesAhora(){
-  if(!CFG.url){ toast('Configure primero la URL del Apps Script.','err'); return; }
   var p = memosPendientes().length;
   if(!p){ toast('No hay memorandos pendientes.','ok'); return; }
   cargando(true, 'Subiendo ' + p + ' memorando(s)…');
-  subirPendientes(function(subidos){
+  subirPendientes(true, function(subidos){
     cargando(false);
-    renderHist();
     toast(subidos + ' de ' + p + ' subido(s) a la hoja.', subidos === p ? 'ok' : 'err');
     if(subidos) sincronizar(true);
   });
@@ -2570,206 +2319,38 @@ function memosPendientes(){
   for(var i=0;i<HISTORIAL.length;i++) if(HISTORIAL[i].pendiente) p.push(HISTORIAL[i]);
   return p;
 }
-/* Reintenta subir lo que quedó pendiente y luego adopta la hoja. */
-function subirPendientes(cb){
-  var p = memosPendientes();
-  if(!CFG.url || !p.length){ if(cb) cb(0); return; }
-  var faltan = p.length, subidos = 0;
-  for(var i=0;i<p.length;i++){
-    (function(reg){
-      apiPost({
-        accion:'guardar', tipo:CFG.hoja,
-        cols:[reg.no, reg.fecha, reg.dep, reg.mesPago, reg.anioPago, reg.empleados,
-              reg.cenas, reg.valorCena, reg.total, reg.usuario, reg.registrado,
-              JSON.stringify(reg.detalle), reg.gerencia || inferirGerencia(reg.dep),
-              reg.observacion || '']
-      }, function(ok){
-        if(ok){ reg.pendiente = false; subidos++; }
-        if(--faltan === 0){
-          guardarLS(LS.hist, HISTORIAL);
-          if(cb) cb(subidos);
-        }
-      });
-    })(p[i]);
-  }
+/* Sube lo que quedó pendiente, de uno en uno. Sin conexión no insiste. */
+function subirPendientes(preguntar, cb){
+  var p = memosPendientes(), subidos = 0;
+  (function siguiente(){
+    var m = p.shift();
+    if(!m){ cb(subidos); return; }
+    enviarMemo(m, copia(m), preguntar, function(err){
+      if(err && err.pendiente){ cb(subidos); return; }
+      if(!err) subidos++;
+      siguiente();
+    });
+  })();
 }
 function estadoUsr(ok, txt){
   if(!$('dot-usr')) return;
   $('dot-usr').className = 'dot' + (ok === true ? ' ok' : ok === false ? ' err' : '');
   $('txt-usr').textContent = txt;
 }
-/* Trae los accesos desde la hoja Usuarios40. La hoja manda: así todo el
-   equipo usa la misma lista y un usuario desactivado lo queda en todas
-   las computadoras. */
-function cargarUsuariosSheets(cb, silencioso){
-  if(!silencioso && !esAdmin()){
-    toast('Solo un administrador puede gestionar los accesos.','err');
-    if(cb) cb(false); return;
-  }
-  if(!CFG.url){
-    estadoUsr(null, 'Solo local (sin URL configurada)');
-    if(!silencioso) toast('Configure primero la URL del Apps Script.','err');
-    if(cb) cb(false);
-    return;
-  }
-  estadoUsr(null, 'Consultando la hoja…');
-  apiGet(CFG.hojaUsr, function(datos){
-    if(!datos || !datos.filas){
-      estadoUsr(false, 'Sin conexión con la hoja de usuarios');
-      if(!silencioso) toast(ULTIMO_ERROR || ('No se pudo leer la hoja ' + CFG.hojaUsr + '.'),'err');
-      if(cb) cb(false);
-      return;
-    }
-    var f = datos.filas, ini = 0, lista = [], i;
-    if(f.length && String(f[0][0]||'').trim().toUpperCase() === 'USUARIO') ini = 1;
-    for(i=ini;i<f.length;i++){
-      var r = f[i];
-      var id = String(r && r[0]!=null ? r[0] : '').trim().toLowerCase();
-      if(!id) continue;
-      var act = String(r[5]==null?'':r[5]).trim().toUpperCase();
-      lista.push({
-        id:        id,
-        nombre:    String(r[1]==null?'':r[1]).trim() || id,
-        completo:  String(r[2]==null?'':r[2]).trim() || String(r[1]==null?'':r[1]).trim(),
-        iniciales: String(r[3]==null?'':r[3]).trim(),
-        rol:       String(r[4]==null?'':r[4]).trim().toLowerCase() === 'admin' ? 'admin' : 'usuario',
-        activo:    !(act === 'NO' || act === 'FALSE' || act === '0' || act === 'INACTIVO'),
-        pass:      String(r[6]==null?'':r[6])
-      });
-    }
-    var hayAdmin = false;
-    for(i=0;i<lista.length;i++) if(lista[i].rol === 'admin' && lista[i].activo) hayAdmin = true;
-
-    if(lista.length && hayAdmin){
-      USUARIOS = lista;
-      guardarLS(LS.usuarios, USUARIOS);
-      if(usuarioActual){
-        var yo = buscarUsuario(usuarioActual.id);
-        if(yo) usuarioActual = yo;
-      }
-      pintarUsuarios(); pintarLogin();
-      estadoUsr(true, lista.length + ' usuarios desde la hoja · '
-        + new Date().toLocaleTimeString('es-HN'));
-      if(!silencioso) toast(lista.length + ' usuarios cargados desde Google Sheets.','ok');
-    } else if(!lista.length){
-      // Hoja vacía: se sube la lista local para inicializarla.
-      enviarUsuariosSheets();
-      estadoUsr(true, 'Hoja vacía: se subieron los usuarios de este equipo');
-      if(!silencioso) toast('La hoja estaba vacía. Se subieron los usuarios de este equipo.','ok');
-    } else {
-      estadoUsr(false, 'La hoja no tiene ningún admin activo: se conservan los locales');
-      if(!silencioso) toast('La hoja no tiene ningún admin activo. No se aplicó el cambio.','err');
-    }
-    if(cb) cb(true);
-  });
-}
-function enviarUsuariosSheets(){
-  if(!CFG.url) return;
-  var filas = [['USUARIO','NOMBRE','NOMBRE_COMPLETO','INICIALES','ROL','ACTIVO','CLAVE_ACCESO']];
-  for(var i=0;i<USUARIOS.length;i++){
-    var u = USUARIOS[i];
-    filas.push([u.id, u.nombre, u.completo || u.nombre,
-                u.iniciales || inicialesDe(u.completo || u.nombre),
-                u.rol, (u.activo === false ? 'NO' : 'SI'), u.pass]);
-  }
-  apiPost({accion:'reescribir', tipo:CFG.hojaUsr, filas:filas}, function(ok){
-    estadoUsr(ok, ok ? 'Accesos guardados en la hoja' : 'No se pudo escribir en la hoja');
-  });
-}
-function subirUsuariosSheets(){
-  if(!esAdmin()){ toast('Solo un administrador puede gestionar los accesos.','err'); return; }
-  if(!CFG.url){ toast('Configure primero la URL del Apps Script.','err'); return; }
-  if(!confirm('Se reemplazará el contenido de la hoja ' + CFG.hojaUsr + ' con los '
-    + USUARIOS.length + ' accesos de este equipo. ¿Continuar?')) return;
-  enviarUsuariosSheets();
-  toast('Accesos subidos a Google Sheets.','ok');
-}
 function estadoEmp(ok, txt){
   if(!$('dot-emp')) return;
   $('dot-emp').className = 'dot' + (ok === true ? ' ok' : ok === false ? ' err' : '');
   $('txt-emp').textContent = txt;
 }
-/* Trae el catálogo desde la hoja Empleados40. La hoja manda: lo que esté
-   ahí reemplaza la copia local de este navegador. */
-function cargarEmpleadosSheets(cb, silencioso){
-  if(!CFG.url){
-    estadoEmp(null, 'Solo local (sin URL configurada)');
-    if(!silencioso) toast('Configure primero la URL del Apps Script.','err');
-    if(cb) cb(false);
-    return;
-  }
-  estadoEmp(null, 'Consultando la hoja…');
-  apiGet(CFG.hojaEmp, function(datos){
-    if(!datos || !datos.filas){
-      estadoEmp(false, 'Sin conexión con la hoja de empleados');
-      if(!silencioso) toast(ULTIMO_ERROR || ('No se pudo leer la hoja ' + CFG.hojaEmp + '.'),'err');
-      if(cb) cb(false);
-      return;
-    }
-    var f = datos.filas, ini = 0, lista = [], i;
-    if(f.length && String(f[0][0]||'').trim().toUpperCase() === 'CLAVE') ini = 1;
-    for(i=ini;i<f.length;i++){
-      var r = f[i];
-      if(!r || !String(r[0]==null?'':r[0]).trim()) continue;
-      lista.push({
-        clave:       String(r[0]).trim(),
-        nombre:      String(r[1]==null?'':r[1]).toUpperCase().trim(),
-        identidad:   String(r[2]==null?'':r[2]).trim(),
-        estatus:     normalizarEstatus(r[3]) || 'PERMANENTE',
-        dependencia: String(r[4]==null?'':r[4]).toUpperCase().trim(),
-        ga:          String(r[5]==null?'':r[5]).trim(),
-        ue:          String(r[6]==null?'':r[6]).trim(),
-        ua:          String(r[7]==null?'':r[7]).trim()
-      });
-    }
-    if(lista.length){
-      EMPLEADOS = lista;
-      guardarLS(LS.emp, EMPLEADOS);
-      renderEmp(); poblarDatalists();
-      estadoEmp(true, lista.length + ' empleados desde la hoja · '
-        + new Date().toLocaleTimeString('es-HN'));
-      if(!silencioso) toast(lista.length + ' empleados cargados desde Google Sheets.','ok');
-    } else {
-      // La hoja está vacía: se sube el catálogo local para inicializarla.
-      enviarEmpleadosSheets();
-      estadoEmp(true, 'Hoja vacía: se subió el catálogo local (' + EMPLEADOS.length + ')');
-      if(!silencioso) toast('La hoja estaba vacía. Se subió el catálogo de este equipo.','ok');
-    }
-    if(cb) cb(true);
-  });
-}
 function subirEmpleadosSheets(){
-  if(!CFG.url){ toast('Configure primero la URL del Apps Script.','err'); return; }
-  if(!confirm('Se reemplazará el contenido de la hoja ' + CFG.hojaEmp + ' con los '
-    + EMPLEADOS.length + ' empleados de este equipo. ¿Continuar?')) return;
-  enviarEmpleadosSheets();
-  estadoEmp(true, 'Catálogo enviado a la hoja (' + EMPLEADOS.length + ')');
-  toast('Catálogo subido a Google Sheets.','ok');
-}
-function enviarEmpleadosSheets(){
-  var cols = [['CLAVE','NOMBRE','IDENTIDAD','ESTATUS','DEPENDENCIA','GA','UE','UA']];
-  for(var i=0;i<EMPLEADOS.length;i++){
-    var e = EMPLEADOS[i];
-    cols.push([e.clave,e.nombre,e.identidad,e.estatus,e.dependencia,e.ga,e.ue,e.ua]);
-  }
-  apiPost({accion:'reescribir', tipo:CFG.hojaEmp, filas:cols}, function(){});
-}
-function registrarBitacora(accion, no, detalle){
-  apiPost({accion:'agregar', tipo:'bitacora',
-    cols:[new Date().toLocaleString('es-HN'),
-          usuarioActual ? usuarioActual.nombre : 'Desconocido',
-          accion, 'Clausula40', String(no), detalle||'']}, function(){});
+  if(!EMP_PEND.length){ toast('El catálogo ya está al día en la hoja.','ok'); return; }
+  enviarEmpleados([], function(err){ if(!err) toast('Catálogo subido a Google Sheets.','ok'); });
 }
 
 /* =========================================================
    CONFIGURACIÓN
    ========================================================= */
 function pintarConfig(){
-  $('c-url').value      = CFG.url || '';
-  $('c-hoja').value     = CFG.hoja;
-  $('c-hojaemp').value  = CFG.hojaEmp;
-  $('c-hojausr').value  = CFG.hojaUsr;
-  if($('u-hoja')) $('u-hoja').textContent = CFG.hojaUsr;
   $('c-jefe').value     = CFG.jefe;
   $('c-jefecargo').value= CFG.jefeCargo;
   $('c-vb').value       = CFG.vb;
@@ -2777,158 +2358,93 @@ function pintarConfig(){
   $('c-corr').value     = CFG.correlativo;
   $('c-adj').value      = (CFG.adjuntos||ADJ_DEF).join('\n');
 }
+/* El correlativo es de esta computadora. Lo demás es igual para todo el
+   equipo y lo cambia un administrador. */
 function guardarConfig(){
-  CFG.url       = $('c-url').value.trim();
-  CFG.hoja      = $('c-hoja').value.trim() || 'Clausula40';
-  CFG.hojaEmp   = $('c-hojaemp').value.trim() || 'Empleados40';
-  CFG.hojaUsr   = $('c-hojausr').value.trim() || 'Usuarios40';
-  CFG.jefe      = $('c-jefe').value.trim();
-  CFG.jefeCargo = $('c-jefecargo').value.trim();
-  CFG.vb        = $('c-vb').value.trim();
-  CFG.vbCargo   = $('c-vbcargo').value.trim();
   CFG.correlativo = parseInt($('c-corr').value,10) || 1;
-  CFG.adjuntos  = $('c-adj').value.split('\n').filter(function(s){ return s.trim(); });
+  if(esAdmin()){
+    CFG.jefe      = $('c-jefe').value.trim();
+    CFG.jefeCargo = $('c-jefecargo').value.trim();
+    CFG.vb        = $('c-vb').value.trim();
+    CFG.vbCargo   = $('c-vbcargo').value.trim();
+    CFG.adjuntos  = $('c-adj').value.split('\n').filter(function(s){ return s.trim(); });
+  }
   guardarLS(LS.cfg, CFG);
-  $('f-corr').value = CFG.correlativo;
-  armarNo();
-  toast('Configuración guardada.','ok');
+  if(!memoGuardado){ $('f-corr').value = CFG.correlativo; armarNo(); }
+  if(!esAdmin()){ toast('Correlativo guardado en esta computadora.','ok'); return; }
+  enviarConfigSheets(['jefe','jefeCargo','vb','vbCargo','adjuntos'], function(err){
+    toast(err ? 'Se guardó solo en esta computadora: ' + err.message : 'Configuración guardada para todo el equipo.', err ? 'err' : 'ok');
+  });
 }
 function pintarUsuarios(){
-  var admin = esAdmin();
   aplicarPermisos();
-  // Los accesos solo se muestran a un administrador.
-  if(!admin){ $('u-tb').innerHTML = ''; return; }
-  $('u-aviso').textContent = '';
+  if(!esAdmin()){ $('u-tb').innerHTML = ''; return; }
   var h = '';
   for(var i=0;i<USUARIOS.length;i++){
     var u = USUARIOS[i];
-    var yo = usuarioActual && u.id === usuarioActual.id;
     h += '<tr>'
-      + '<td><b>' + esc(u.id) + '</b>' + (yo ? ' <span class="badge">usted</span>' : '') + '</td>'
+      + '<td><b>' + esc(u.id) + '</b>' + (u.id === usuarioActual.id ? ' <span class="badge">usted</span>' : '') + '</td>'
       + '<td>' + esc(u.nombre) + '</td>'
       + '<td>' + esc(u.completo || u.nombre) + '</td>'
       + '<td>' + esc(u.iniciales || inicialesDe(u.completo || u.nombre)) + '</td>'
-      + '<td>' + esc(u.rol) + '</td>'
-      + '<td>' + (u.activo === false
-          ? '<span style="color:#cc2233;font-weight:600">Inactivo</span>'
-          : '<span style="color:#1a7a44;font-weight:600">Activo</span>') + '</td>'
-      + '<td>' + (admin
-          ? '<button class="sec" onclick="editarUsuario(' + i + ')">Editar</button> '
-            + '<button class="bdel" onclick="borrarUsuario(' + i + ')">&times;</button>'
-          : '') + '</td>'
+      + '<td><button class="sec" onclick="editarUsuario(' + i + ')">Editar</button></td>'
       + '</tr>';
   }
   $('u-tb').innerHTML = h;
 }
 function nuevoUsuario(){
-  if(!esAdmin()){ toast('Solo un admin puede crear usuarios.','err'); return; }
-  $('us-tit').textContent = 'Nuevo usuario';
-  $('us-idx').value = '';
-  $('us-id').value = ''; $('us-id').removeAttribute('readonly');
-  $('us-nom').value = ''; $('us-completo').value = ''; $('us-rol').value = 'usuario';
-  $('us-act').value = '1'; $('us-pass').value = ''; $('us-ini').value = '';
-  $('us-passhint').textContent = 'Mínimo 4 caracteres. Obligatoria para un usuario nuevo.';
+  if(!esAdmin()) return;
+  $('us-tit').textContent = 'Agregar nombre e iniciales';
+  $('us-id').value = ''; $('us-id').readOnly = false;
+  $('us-nom').value = ''; $('us-completo').value = ''; $('us-ini').value = '';
   abrir('m-user');
 }
 function editarUsuario(i){
-  if(!esAdmin()){ toast('Solo un admin puede editar usuarios.','err'); return; }
+  if(!esAdmin()) return;
   var u = USUARIOS[i];
-  $('us-tit').textContent = 'Editar usuario';
-  $('us-idx').value = i;
-  $('us-id').value = u.id; $('us-id').setAttribute('readonly','readonly');
+  $('us-tit').textContent = 'Nombre e iniciales';
+  $('us-id').value = u.id; $('us-id').readOnly = true;
   $('us-nom').value = u.nombre;
   $('us-completo').value = u.completo || u.nombre;
-  $('us-rol').value = u.rol;
-  $('us-act').value = (u.activo === false) ? '0' : '1';
   $('us-ini').value = u.iniciales || inicialesDe(u.completo || u.nombre);
-  $('us-pass').value = '';
-  $('us-passhint').textContent = 'Deje el campo vacío para conservar la contraseña actual.';
   abrir('m-user');
 }
 function guardarUsuario(){
-  var i    = $('us-idx').value;
   var id   = $('us-id').value.trim().toLowerCase().replace(/\s+/g,'');
   var nom  = $('us-nom').value.trim();
   var comp = $('us-completo').value.trim() || nom;
-  var rol  = $('us-rol').value;
-  var act  = $('us-act').value === '1';
-  var pass = $('us-pass').value;
   var ini  = $('us-ini').value.trim().toUpperCase() || inicialesDe(comp);
-
   if(!id || !nom){ toast('Usuario y primer nombre son obligatorios.','err'); return; }
-  if(i === '' && pass.length < 4){ toast('La contraseña debe tener al menos 4 caracteres.','err'); return; }
-  if(pass && pass.length < 4){ toast('La contraseña debe tener al menos 4 caracteres.','err'); return; }
-
-  if(i === ''){
-    if(buscarUsuario(id)){ toast('Ya existe un usuario con ese nombre de acceso.','err'); return; }
-    USUARIOS.push({id:id, nombre:nom, completo:comp, pass:pass, rol:rol,
-                   activo:act, iniciales:ini});
-  } else {
-    var k = parseInt(i,10), u = USUARIOS[k];
-    if((u.rol === 'admin' && rol !== 'admin' || !act) && !hayOtroAdmin(u.id) && u.rol === 'admin'){
-      toast('Debe quedar al menos un admin activo.','err'); return;
-    }
-    u.nombre = nom; u.completo = comp; u.rol = rol; u.activo = act; u.iniciales = ini;
-    if(pass) u.pass = pass;
-    if(usuarioActual && usuarioActual.id === u.id) usuarioActual = u;
-  }
-  guardarLS(LS.usuarios, USUARIOS);
-  enviarUsuariosSheets();
-  cerrar('m-user'); pintarUsuarios(); pintarLogin();
-  if(usuarioActual){
-    $('hd-nom').textContent = usuarioActual.nombre;
-    $('hd-av').textContent  = usuarioActual.nombre.charAt(0).toUpperCase();
-  }
-  toast('Acceso guardado.','ok');
-}
-function borrarUsuario(i){
-  if(!esAdmin()){ toast('Solo un admin puede eliminar usuarios.','err'); return; }
-  var u = USUARIOS[i];
-  if(usuarioActual && u.id === usuarioActual.id){
-    toast('No puede eliminar el usuario con el que está trabajando.','err'); return;
-  }
-  if(u.rol === 'admin' && !hayOtroAdmin(u.id)){
-    toast('Debe quedar al menos un admin activo.','err'); return;
-  }
-  if(!confirm('¿Eliminar el acceso de ' + u.nombre + '?')) return;
-  USUARIOS.splice(i,1);
-  guardarLS(LS.usuarios, USUARIOS);
-  enviarUsuariosSheets();
-  pintarUsuarios(); pintarLogin();
-}
-function cambiarMiClave(){
-  if(!usuarioActual) return;
-  var a = prompt('Contraseña actual:');
-  if(a === null) return;
-  if(a !== usuarioActual.pass){ toast('La contraseña actual no coincide.','err'); return; }
-  var n = prompt('Nueva contraseña (mínimo 4 caracteres):');
-  if(n === null) return;
-  if(!n || n.length < 4){ toast('La contraseña debe tener al menos 4 caracteres.','err'); return; }
-  usuarioActual.pass = n;
-  guardarLS(LS.usuarios, USUARIOS);
-  enviarUsuariosSheets();
-  toast('Contraseña actualizada.','ok');
+  if(!$('us-id').readOnly && buscarUsuario(id)){ toast('Ese usuario ya está en la lista.','err'); return; }
+  enCola(function(){ return {accion:'guardarPersona', id:id, nombre:nom, completo:comp, iniciales:ini}; }, function(err, r){
+    if(err){ toast('No se guardó: ' + err.message,'err'); return; }
+    USUARIOS = r.personas; guardarLS(LS.personas, USUARIOS); identificar();
+    cerrar('m-user'); pintarUsuarios(); poblarUsuariosInforme();
+    toast('Nombre e iniciales guardados.','ok');
+  });
 }
 function respaldar(){
-  var d = {cfg:CFG, empleados:EMPLEADOS, historial:HISTORIAL,
-           usuarios:USUARIOS, fecha:new Date().toISOString()};
+  var d = {cfg:CFG, empleados:EMPLEADOS, historial:HISTORIAL, fecha:new Date().toISOString()};
   descargar(JSON.stringify(d,null,2), 'Respaldo_Clausula40_'+hoyISO()+'.json', 'application/json');
 }
+/* La hoja manda: del respaldo solo se recupera lo que ahí falte. */
 function restaurar(ev){
   var f = ev.target.files[0];
   if(!f) return;
   var r = new FileReader();
   r.onload = function(){
-    try{
-      var d = JSON.parse(r.result);
-      if(d.cfg)       { CFG = d.cfg; guardarLS(LS.cfg, CFG); }
-      if(d.empleados) { EMPLEADOS = d.empleados; guardarLS(LS.emp, EMPLEADOS); }
-      if(d.historial) { HISTORIAL = d.historial; guardarLS(LS.hist, HISTORIAL); }
-      if(d.usuarios && d.usuarios.length){ USUARIOS = d.usuarios; guardarLS(LS.usuarios, USUARIOS); }
-      pintarConfig(); renderEmp(); renderHist(); poblarDatalists();
-      pintarUsuarios(); pintarLogin();
-      toast('Respaldo restaurado.','ok');
-    }catch(e){ toast('Archivo de respaldo inválido.','err'); }
+    var d;
+    try{ d = JSON.parse(r.result); }catch(e){ d = null; }
+    if(!d || (!Array.isArray(d.historial) && !Array.isArray(d.empleados))){ toast('Archivo de respaldo inválido.','err'); return; }
+    var memos = (d.historial||[]).filter(function(m){ return m && m.no && m.fecha && !memoPorNumero(m.no); });
+    var emps  = (d.empleados||[]).filter(function(e){ return e && e.clave && e.nombre && !empleadoPorClave(e.clave); });
+    if(!memos.length && !emps.length){ toast('Todo lo del respaldo ya está en la hoja.','ok'); return; }
+    if(!confirm('En la hoja faltan ' + memos.length + ' memorando(s) y ' + emps.length + ' empleado(s) que sí están en el respaldo.\n\n'
+      + 'Lo que ya existe no se cambia. Si alguno se eliminó a propósito, volverá a aparecer.\n\n¿Agregarlos?')) return;
+    memos.forEach(function(m){ m = copia(m); m.id = nuevoId(); m.pendiente = true; delete m.hoja; HISTORIAL.push(m); });
+    ordenarHist(); guardarHist(); renderHist();
+    if(emps.length) enviarEmpleados(emps.map(function(e){ return copia(e); }));
+    if(memos.length) subirPendientesAhora();
   };
   r.readAsText(f);
   ev.target.value = '';
@@ -5100,6 +4616,7 @@ function pintarCamposInforme(){
   $('i-paracargo').value = CFG.infParaCargo || 'Jefe del Depto. De Bienestar Social.';
   $('i-firmas').value    = (CFG.infFirmas || ['Adriana Salinas','Rosa García','Daniela Cruz']).join('\n');
 }
+var relojInforme = null;
 function guardarConfigInforme(){
   CFG.area   = $('i-area').value;
   CFG.infDir = $('i-dir').value;
@@ -5109,7 +4626,9 @@ function guardarConfigInforme(){
   CFG.infParaCargo = $('i-paracargo').value;
   CFG.infFirmas    = String($('i-firmas').value||'').split('\n');
   guardarLS(LS.cfg, CFG);
-  enviarConfigSheets();   // los mismos ajustes para todo el equipo
+  // Los mismos ajustes para todo el equipo. Se envía al terminar de escribir.
+  clearTimeout(relojInforme);
+  relojInforme = setTimeout(function(){ enviarConfigSheets(['area','infDir','infDep','infPara','infParaCargo','infFirmas']); }, 1500);
 }
 /* Los memorandos del período elegido. */
 function memosInforme(){
@@ -5163,16 +4682,19 @@ function renderInforme(){
   $('i-k-benef').textContent = benef;
   $('i-k-monto').textContent = 'L ' + fmt(monto);
 }
-function setObservacion(id, texto){
-  for(var i=0;i<HISTORIAL.length;i++){
-    if(HISTORIAL[i].id === id){
-      HISTORIAL[i].observacion = texto;
-      guardarLS(LS.hist, HISTORIAL);
-      if(CFG.url) enviarMemoSheets(HISTORIAL[i]);   // para que la vean los demás
-      return;
-    }
-  }
+/* Cambia un dato del memorando desde la tabla del informe. */
+function cambiarDato(id, campo, valor){
+  var m = memoPorId(id);
+  if(!m || m[campo] === valor) return;
+  var previo = copia(m);
+  m[campo] = valor;
+  enviarMemo(m, previo, true, function(err){
+    if(!err) return;
+    toast(err.pendiente ? 'Sin conexión: el cambio queda pendiente de subir.' : err.message, 'err');
+    renderInforme();
+  });
 }
+function setObservacion(id, texto){ cambiarDato(id, 'observacion', texto.trim()); }
 function fechaCorta(iso){
   var p = String(iso||'').split('-');
   return p.length === 3 ? (p[2] + '/' + p[1] + '/' + p[0]) : (iso||'');
@@ -5314,6 +4836,7 @@ function imprimirInforme(){
   var quien = $('i-usuario').value === '__todos'
     ? 'TODO EL EQUIPO' : String($('i-usuario').value).toUpperCase();
   var w = window.open('', '_blank');
+  if(!w){ toast('El navegador bloqueó la ventana de impresión. Permita las ventanas emergentes de esta página.','err'); return; }
   w.document.write('<html><head><meta charset="utf-8"><title>' + esc(tituloInforme()) + '</title>'
     + '<style>body{font-family:Arial,sans-serif;font-size:11pt;margin:15mm}'
     + 'table{border-collapse:collapse;width:100%;margin-top:10px}'
@@ -5350,17 +4873,7 @@ function inferirGerencia(dep){
   return 'Holding';
 }
 function gerenciaDe(m){ return m.gerencia || inferirGerencia(m.dep); }
-function setGerencia(id, valor){
-  for(var i=0;i<HISTORIAL.length;i++){
-    if(HISTORIAL[i].id === id){
-      HISTORIAL[i].gerencia = valor;
-      guardarLS(LS.hist, HISTORIAL);
-      if(CFG.url) enviarMemoSheets(HISTORIAL[i]);
-      break;
-    }
-  }
-  renderInforme();
-}
+function setGerencia(id, valor){ cambiarDato(id, 'gerencia', valor); }
 function opcionesGerencia(actual){
   var h = '';
   for(var i=0;i<GERENCIAS.length;i++) h += op(GERENCIAS[i], actual);
@@ -5653,13 +5166,13 @@ function guardarAnterior(){
   if(editando){ actualizarMemo(editando, no, total); return; }
 
   var previo = memoPorNumero(no);
-  if(previo && !confirm('El memorando ' + no + ' ya existe en el historial:\n\n'
-      + (previo.dep || 'sin dependencia') + ' — L ' + fmt(previo.total)
-      + ' — ' + fechaCorta(previo.fecha) + '\n\n'
-      + '¿Registrarlo de todas formas? Quedará marcado como repetido.')) return;
-
-  var reg = {
-    id: 'C40-' + Date.now(),
+  if(previo){
+    toast('El memorando ' + no + ' ya existe: ' + (previo.dep || 'sin dependencia') + ', L ' + fmt(previo.total)
+      + '. Use Editar en el historial.','err');
+    return;
+  }
+  guardarAnteriores([{
+    id: nuevoId(),
     no: no,
     fecha: $('an-fecha').value,
     dep: $('an-dep').value.trim().toUpperCase(),
@@ -5671,33 +5184,22 @@ function guardarAnterior(){
     valorCena: num($('an-valor').value),
     total: total,
     letras: numeroALetras(total),
-    para: CFG.infPara || 'Lic. Ana Lourdes Aguilar',
+    para: 'Lic. Ana Lourdes Aguilar',
     cargo: 'Gerencia de Finanzas Corporativas',
     asunto: 'PAGO DE CLÁUSULA N.º 40',
     usuario: $('an-usuario').value,
-    observacion: $('an-obs').value,
-    registrado: new Date().toLocaleString('es-HN'),
-    importado: true,
-    pendiente: !CFG.url,
+    observacion: $('an-obs').value.trim(),
     detalle: []
-  };
-  guardarAnteriores([reg], !!previo);
+  }]);
   cerrar('m-ant');
 }
 /* Aplica los cambios a un memorando ya guardado. */
 function actualizarMemo(id, no, total){
-  var m = null, i;
-  for(i=0;i<HISTORIAL.length;i++) if(HISTORIAL[i].id === id) m = HISTORIAL[i];
+  var m = memoPorId(id);
   if(!m) return;
-  for(i=0;i<HISTORIAL.length;i++){
-    if(HISTORIAL[i].id !== id && String(HISTORIAL[i].no).trim() === no){
-      toast('Ya existe otro memorando con el número ' + no + '.','err');
-      return;
-    }
-  }
-  var anterior = m.no;
-  var conDetalle = m.detalle && m.detalle.length;
-
+  var otro = HISTORIAL.some(function(x){ return x !== m && String(x.no).trim().toUpperCase() === no.toUpperCase(); });
+  if(otro && no !== m.no){ toast('Ya existe otro memorando con el número ' + no + '.','err'); return; }
+  var previo = copia(m);
   m.no        = no;
   m.fecha     = $('an-fecha').value;
   m.dep       = $('an-dep').value.trim().toUpperCase();
@@ -5705,68 +5207,48 @@ function actualizarMemo(id, no, total){
   m.mesPago   = MESES[parseInt($('an-mespago').value,10)-1] || '';
   m.anioPago  = $('an-aniopago').value;
   m.usuario   = $('an-usuario').value;
-  m.observacion = $('an-obs').value;
-  if(!conDetalle){
+  m.observacion = $('an-obs').value.trim();
+  if(!(m.detalle && m.detalle.length)){
     m.empleados = num($('an-emp').value);
     m.cenas     = num($('an-cenas').value);
     m.valorCena = num($('an-valor').value);
     m.total     = total;
     m.letras    = numeroALetras(total);
   }
-  m.registrado = new Date().toLocaleString('es-HN');
-
-  HISTORIAL.sort(function(a,b){ return String(b.fecha).localeCompare(String(a.fecha)); });
-  guardarLS(LS.hist, HISTORIAL);
-  renderHist();
-  if($('i-tb')) renderInforme();
-  cerrar('m-ant');
-
-  if(CFG.url){
-    // Si cambió el número, se borra la fila vieja antes de escribir la nueva.
-    if(anterior !== no){
-      apiPost({accion:'eliminar', tipo:CFG.hoja, clave:anterior}, function(){
-        enviarMemoSheets(m);
-      });
-    } else {
-      enviarMemoSheets(m);
-    }
-    registrarBitacora('Edito', no, 'L ' + fmt(m.total) + ' — ' + m.dep);
-  }
-  toast('Memorando ' + no + ' actualizado.','ok');
+  cargando(true, 'Guardando los cambios…');
+  enviarMemo(m, previo, true, function(err){
+    cargando(false);
+    if(err && !err.pendiente){ toast(err.message,'err'); renderInforme(); return; }
+    if(memoGuardado === previo.no) memoGuardado = null;    // lo que está en el formulario es la versión anterior
+    ordenarHist(); guardarHist(); renderHist(); renderInforme();
+    cerrar('m-ant');
+    toast(err ? 'Sin conexión: el cambio queda pendiente de subir.' : 'Memorando ' + no + ' actualizado.', err ? 'err' : 'ok');
+  });
 }
 
 /* Guarda una tanda de memorandos anteriores, sin repetir números. */
 function memoPorNumero(no){
-  for(var k=0;k<HISTORIAL.length;k++){
-    if(String(HISTORIAL[k].no).trim() === String(no).trim()) return HISTORIAL[k];
-  }
+  var k = String(no).trim().toUpperCase();
+  for(var i=0;i<HISTORIAL.length;i++) if(String(HISTORIAL[i].no).trim().toUpperCase() === k) return HISTORIAL[i];
   return null;
 }
 var pendienteNuevos = [], pendienteRepetidos = [];
-/* Separa lo nuevo de lo repetido y, si hay repetidos, pregunta qué hacer. */
-function guardarAnteriores(lista, yaConfirmado){
+/* Separa lo nuevo de lo repetido y, si hay repetidos, los muestra. */
+function guardarAnteriores(lista){
   pendienteNuevos = [];
   pendienteRepetidos = [];
   var vistos = {}, i;
   for(i=0;i<lista.length;i++){
-    var no = String(lista[i].no).trim();
+    var no = String(lista[i].no).trim().toUpperCase();
     var choca = memoPorNumero(no) || vistos[no];
-    if(choca){
-      pendienteRepetidos.push({reg:lista[i], previo: memoPorNumero(no) || vistos[no]});
-    } else {
-      pendienteNuevos.push(lista[i]);
-      vistos[no] = lista[i];
-    }
+    if(choca) pendienteRepetidos.push({reg:lista[i], previo:choca});
+    else { pendienteNuevos.push(lista[i]); vistos[no] = lista[i]; }
   }
-  if(!pendienteRepetidos.length){ resolverRepetidos(false, true); return; }
-  // Si ya se preguntó antes (alta manual), se registra sin volver a preguntar.
-  if(yaConfirmado){ resolverRepetidos(true, true); return; }
-  mostrarRepetidos();
+  if(pendienteRepetidos.length) mostrarRepetidos(); else resolverRepetidos();
 }
 function mostrarRepetidos(){
   $('dup-texto').innerHTML = '<b>' + pendienteRepetidos.length + ' memorando(s) ya existe(n) '
-    + 'con ese número.</b><br>' + pendienteNuevos.length + ' de la lista son nuevos y se '
-    + 'registrarán en cualquier caso.';
+    + 'con ese número.</b><br>' + pendienteNuevos.length + ' de la lista son nuevos.';
   var h = '';
   for(var i=0;i<pendienteRepetidos.length;i++){
     var r = pendienteRepetidos[i], p = r.previo, n = r.reg;
@@ -5779,29 +5261,25 @@ function mostrarRepetidos(){
   $('dup-tb').innerHTML = h;
   abrir('m-dup');
 }
-function resolverRepetidos(incluirRepetidos, silencioso){
-  var aGuardar = pendienteNuevos.slice(), i;
-  if(incluirRepetidos){
-    for(i=0;i<pendienteRepetidos.length;i++) aGuardar.push(pendienteRepetidos[i].reg);
-  }
-  var forzados = incluirRepetidos ? pendienteRepetidos.length : 0;
-  for(i=0;i<aGuardar.length;i++){
-    HISTORIAL.unshift(aGuardar[i]);
-    // Los repetidos se agregan como fila aparte para no pisar al anterior.
-    if(CFG.url) enviarMemoSheets(aGuardar[i], i >= pendienteNuevos.length);
-  }
-  HISTORIAL.sort(function(a,b){ return String(b.fecha).localeCompare(String(a.fecha)); });
-  guardarLS(LS.hist, HISTORIAL);
-  renderHist();
-  if($('i-tb')) renderInforme();
-  cerrar('m-dup');
-
-  var msg = pendienteNuevos.length + ' memorando(s) registrado(s).';
-  if(forzados) msg += ' ' + forzados + ' con número repetido, marcado(s) en el historial.';
-  else if(pendienteRepetidos.length && !silencioso)
-    msg += ' ' + pendienteRepetidos.length + ' repetido(s) no se registró(aron).';
-  toast(msg, aGuardar.length ? 'ok' : 'err');
+/* Registra los nuevos. Un número repetido no se registra nunca dos veces. */
+function resolverRepetidos(){
+  var lista = pendienteNuevos, omitidos = pendienteRepetidos.length;
   pendienteNuevos = []; pendienteRepetidos = [];
+  cerrar('m-dup');
+  if(!lista.length){ toast('No había memorandos nuevos: todos ya existen.','err'); return; }
+  function fuera(){ HISTORIAL = HISTORIAL.filter(function(m){ return lista.indexOf(m) < 0; }); }
+  lista.forEach(function(m){ m.pendiente = true; HISTORIAL.push(m); });
+  ordenarHist(); guardarHist(); renderHist();
+  cargando(true, 'Registrando ' + lista.length + ' memorando(s)…');
+  enCola(function(){ return {accion:'importarMemos', memos:lista.map(soloDatos)}; }, function(err, r){
+    cargando(false);
+    if(err && sinRed(err)){ estadoSync(false, 'Pendiente de subir'); toast('Sin conexión: ' + lista.length + ' memorando(s) quedan pendientes de subir.','err'); return; }
+    fuera(); guardarHist(); renderHist();
+    if(err){ toast('No se registraron: ' + err.message,'err'); return; }
+    omitidos += r.repetidos.length;
+    toast(r.guardados + ' memorando(s) registrado(s).' + (omitidos ? ' ' + omitidos + ' repetido(s) no se registró(aron).' : ''), r.guardados ? 'ok' : 'err');
+    leerHoja(true);
+  });
 }
 
 /* -------- Importar en lote desde Excel -------- */
@@ -5858,7 +5336,7 @@ function procesarPegadoMemos(){
   var lineas = ($('pg-txt').value||'').split(/\r?\n/), mapa = null, i, lista = [];
   for(i=0;i<lineas.length;i++){
     if(!lineas[i].trim()) continue;
-    var celdas = partirLinea(lineas[i].trim()), m = {}, hallados = 0;
+    var celdas = partirLinea(lineas[i]), m = {}, hallados = 0;
     for(var c=0;c<celdas.length;c++){
       var campo = campoMemo(celdas[c]);
       if(campo && m[campo] === undefined){ m[campo] = c; hallados++; }
@@ -5872,8 +5350,8 @@ function procesarPegadoMemos(){
     return;
   }
   for(i=0;i<lineas.length;i++){
-    var l = lineas[i].trim();
-    if(!l) continue;
+    var l = lineas[i];
+    if(!l.trim()) continue;
     var f = partirLinea(l);
     function v(k){ return mapa[k] !== undefined ? String(f[mapa[k]]==null?'':f[mapa[k]]).trim() : ''; }
     var no = v('no');
@@ -5887,7 +5365,7 @@ function procesarPegadoMemos(){
     var ger = v('gerencia');
     if(GERENCIAS.indexOf(ger) < 0) ger = inferirGerencia(dep);
     lista.push({
-      id: 'C40-' + Date.now() + '-' + i,
+      id: nuevoId(),
       no: no, fecha: fecha, dep: dep, gerencia: ger,
       mesPago: mesDesde(v('mes')) || MESES[parseInt(fecha.split('-')[1],10)-1],
       anioPago: v('anio') || fecha.split('-')[0],
@@ -5896,14 +5374,11 @@ function procesarPegadoMemos(){
       valorCena: num(v('valor')) || 180,
       total: total,
       letras: numeroALetras(total),
-      para: CFG.infPara || 'Lic. Ana Lourdes Aguilar',
+      para: 'Lic. Ana Lourdes Aguilar',
       cargo: 'Gerencia de Finanzas Corporativas',
       asunto: v('asunto') || 'PAGO DE CLÁUSULA N.º 40',
       usuario: v('usuario') || (usuarioActual ? (usuarioActual.completo||usuarioActual.nombre) : ''),
       observacion: v('obs'),
-      registrado: new Date().toLocaleString('es-HN'),
-      importado: true,
-      pendiente: !CFG.url,
       detalle: []
     });
   }
@@ -5918,36 +5393,19 @@ function procesarPegadoMemos(){
    Para que el encabezado, el área, el destinatario y los
    firmantes sean iguales para todo el equipo.
    ========================================================= */
-var CAMPOS_INFORME = ['area','infDir','infDep','infPara','infParaCargo','infFirmas'];
-function cargarConfigSheets(cb, silencioso){
-  if(!CFG.url){ if(cb) cb(false); return; }
-  apiGet(CFG.hojaCfg, function(datos){
-    if(!datos || !datos.filas){ if(cb) cb(false); return; }
-    var f = datos.filas, ini = 0, aplicados = 0;
-    if(f.length && String(f[0][0]||'').trim().toUpperCase() === 'CLAVE') ini = 1;
-    for(var i=ini;i<f.length;i++){
-      var clave = String(f[i][0]==null?'':f[i][0]).trim();
-      if(CAMPOS_INFORME.indexOf(clave) < 0) continue;
-      var valor = String(f[i][1]==null?'':f[i][1]);
-      CFG[clave] = (clave === 'infFirmas') ? valor.split('|') : valor;
-      aplicados++;
-    }
-    if(aplicados){
-      guardarLS(LS.cfg, CFG);
-      if($('i-area')) pintarCamposInforme();
-    }
-    if(cb) cb(true);
-  });
+var LISTAS_CFG = ['infFirmas','adjuntos'];
+function adoptarConfig(c){
+  Object.keys(c).forEach(function(k){ CFG[k] = LISTAS_CFG.indexOf(k) < 0 ? c[k] : c[k].split('|'); });
+  guardarLS(LS.cfg, CFG);
+  pintarConfig(); pintarCamposInforme();
 }
-function enviarConfigSheets(){
-  if(!CFG.url || !esAdmin()) return;
-  var filas = [['CLAVE','VALOR']];
-  for(var i=0;i<CAMPOS_INFORME.length;i++){
-    var c = CAMPOS_INFORME[i], v = CFG[c];
-    if(v == null) continue;
-    filas.push([c, (c === 'infFirmas') ? (v.join ? v.join('|') : String(v)) : String(v)]);
-  }
-  apiPost({accion:'reescribir', tipo:CFG.hojaCfg, filas:filas}, function(){});
+function enviarConfigSheets(cuales, cb){
+  if(!esAdmin()) return;
+  enCola(function(){
+    var v = {};
+    cuales.forEach(function(k){ if(CFG[k] != null) v[k] = LISTAS_CFG.indexOf(k) < 0 ? String(CFG[k]) : CFG[k].join('|'); });
+    return {accion:'guardarConfig', valores:v};
+  }, function(err){ if(cb) cb(err); });
 }
 
 /* =========================================================
@@ -5962,40 +5420,12 @@ function registrarInforme(formato, lista, monto, benef){
     tramites: lista.length,
     benef: benef,
     monto: monto,
-    formato: formato,
-    generadoPor: usuarioActual ? (usuarioActual.completo || usuarioActual.nombre) : '',
-    generadoEl: new Date().toLocaleString('es-HN')
+    formato: formato
   };
-  INFORMES.unshift(reg);
-  renderInformesGenerados();
-  if(!CFG.url) return;
-  apiPost({accion:'agregar', tipo:CFG.hojaInf,
-    cols:[reg.mes, reg.anio, reg.de, reg.tramites, reg.benef, reg.monto,
-          reg.formato, reg.generadoPor, reg.generadoEl]}, function(){});
-}
-function cargarInformesSheets(cb, silencioso){
-  if(!CFG.url){ if(cb) cb(false); return; }
-  apiGet(CFG.hojaInf, function(datos){
-    if(!datos || !datos.filas){
-      if(!silencioso) toast(ULTIMO_ERROR || 'No se pudo leer la hoja de informes.','err');
-      if(cb) cb(false); return;
-    }
-    var f = datos.filas, ini = 0;
-    if(f.length && String(f[0][0]||'').trim().toUpperCase() === 'MES') ini = 1;
-    INFORMES = [];
-    for(var i=ini;i<f.length;i++){
-      var r = f[i];
-      if(!r || !String(r[0]==null?'':r[0]).trim()) continue;
-      INFORMES.push({
-        mes: String(r[0]).trim(), anio: String(r[1]==null?'':r[1]).trim(),
-        de: String(r[2]==null?'':r[2]), tramites: num(r[3]), benef: num(r[4]),
-        monto: num(r[5]), formato: String(r[6]==null?'':r[6]),
-        generadoPor: String(r[7]==null?'':r[7]), generadoEl: String(r[8]==null?'':r[8])
-      });
-    }
-    INFORMES.reverse();
+  enCola(function(){ return {accion:'registrarInforme', informe:reg}; }, function(err, r){
+    if(err){ toast('El informe se descargó, pero no quedó en la lista de informes: ' + err.message,'err'); return; }
+    INFORMES = r.informes.reverse();
     renderInformesGenerados();
-    if(cb) cb(true);
   });
 }
 function renderInformesGenerados(){
@@ -6048,7 +5478,6 @@ function verInforme(i){
    quien intente elaborar un memorando con fecha de ese mes.
    ========================================================= */
 var CIERRES = [];
-var cierresVersion = 0;   // evita que una lectura en camino pise un cambio recién hecho
 function claveCierre(anio, mes){ return String(anio) + '-' + String(mes); }
 function mesCerrado(anio, mes){
   var k = claveCierre(anio, mes);
@@ -6060,43 +5489,9 @@ function cierreDeFecha(iso){
   if(p.length !== 3) return null;
   return mesCerrado(p[0], parseInt(p[1],10));
 }
-function cargarCierresSheets(cb, silencioso){
-  if(!CFG.url){ if(cb) cb(false); return; }
-  var version = cierresVersion;
-  apiGet(CFG.hojaCie, function(datos){
-    if(version !== cierresVersion){ if(cb) cb(true); return; }
-    if(!datos || !datos.filas){
-      if(!silencioso) toast(ULTIMO_ERROR || 'No se pudo leer la hoja de cierres.','err');
-      if(cb) cb(false); return;
-    }
-    var f = datos.filas, ini = 0;
-    if(f.length && String(f[0][0]||'').trim().toUpperCase() === 'ANIO') ini = 1;
-    CIERRES = [];
-    for(var i=ini;i<f.length;i++){
-      var r = f[i];
-      if(!r || !String(r[0]==null?'':r[0]).trim()) continue;
-      CIERRES.push({
-        anio: String(r[0]).trim(), mes: parseInt(r[1],10),
-        mesNombre: String(r[2]==null?'':r[2]).trim(),
-        por: String(r[3]==null?'':r[3]), fecha: String(r[4]==null?'':r[4]),
-        nota: String(r[5]==null?'':r[5])
-      });
-    }
-    guardarLS(LS.cierres, CIERRES);
-    renderCierres();
-    renderHist();
-    avisarCierre();
-    if(cb) cb(true);
-  });
-}
-function enviarCierresSheets(){
-  if(!CFG.url) return;
-  var filas = [['ANIO','MES','MES_NOMBRE','CERRADO_POR','FECHA','NOTA']];
-  for(var i=0;i<CIERRES.length;i++){
-    var c = CIERRES[i];
-    filas.push([c.anio, c.mes, c.mesNombre, c.por, c.fecha, c.nota]);
-  }
-  apiPost({accion:'reescribir', tipo:CFG.hojaCie, filas:filas}, function(){});
+function adoptarCierres(r){
+  CIERRES = r.cierres; guardarLS(LS.cierres, CIERRES);
+  renderCierres(); renderInforme(); renderHist(); avisarCierre();
 }
 function cerrarMes(){
   if(!esAdmin()){ toast('Solo un administrador puede cerrar el mes.','err'); return; }
@@ -6111,31 +5506,22 @@ function cerrarMes(){
     + 'A partir de ahora, quien elabore un memorando con fecha de ese mes '
     + 'recibirá un aviso. Puede reabrirlo cuando quiera.')) return;
   var nota = prompt('Nota del cierre (opcional):', '') || '';
-  cierresVersion++;
-  CIERRES.push({
-    anio: anio, mes: mes, mesNombre: nombre,
-    por: usuarioActual ? (usuarioActual.completo || usuarioActual.nombre) : '',
-    fecha: new Date().toLocaleString('es-HN'),
-    nota: nota
+  enCola(function(){ return {accion:'cerrarMes', anio:anio, mes:mes, nota:nota}; }, function(err, r){
+    if(err){ toast('No se cerró el mes: ' + err.message,'err'); return; }
+    adoptarCierres(r);
+    toast(nombre + ' ' + anio + ' quedó cerrado. Sus memorandos se ocultan del historial.','ok');
   });
-  guardarLS(LS.cierres, CIERRES);
-  enviarCierresSheets();
-  registrarBitacora('Cerro mes', nombre + ' ' + anio, nota);
-  renderCierres(); renderInforme(); renderHist(); avisarCierre();
-  toast(nombre + ' ' + anio + ' quedó cerrado. Sus memorandos se ocultan del historial.','ok');
 }
 function reabrirMes(i){
   if(!esAdmin()){ toast('Solo un administrador puede reabrir el mes.','err'); return; }
   var c = CIERRES[i];
   if(!c) return;
   if(!confirm('¿Reabrir ' + c.mesNombre + ' ' + c.anio + '? Dejará de avisar.')) return;
-  cierresVersion++;
-  CIERRES.splice(i,1);
-  guardarLS(LS.cierres, CIERRES);
-  enviarCierresSheets();
-  registrarBitacora('Reabrio mes', c.mesNombre + ' ' + c.anio, '');
-  renderCierres(); renderInforme(); renderHist(); avisarCierre();
-  toast(c.mesNombre + ' ' + c.anio + ' quedó abierto de nuevo.','ok');
+  enCola(function(){ return {accion:'reabrirMes', anio:c.anio, mes:c.mes}; }, function(err, r){
+    if(err){ toast('No se reabrió el mes: ' + err.message,'err'); return; }
+    adoptarCierres(r);
+    toast(c.mesNombre + ' ' + c.anio + ' quedó abierto de nuevo.','ok');
+  });
 }
 function renderCierres(){
   if(!$('c-tb')) return;
@@ -6190,17 +5576,7 @@ function permiteMesCerrado(){
    ========================================================= */
 (function(){
   cargarTodo();
-  pintarLogin();
-  var u = leerLS(LS.user, null);
-  if(u){
-    for(var i=0;i<USUARIOS.length;i++) if(USUARIOS[i].id === u.id) usuarioActual = USUARIOS[i];
-  }
-  if(usuarioActual) iniciarApp();
-  else autoEntrarPortal();
-  // Los accesos viven en la hoja: se traen al abrir para que la lista de
-  // ingreso esté al día aunque nadie haya entrado todavía.
-  if(CFG.url) cargarUsuariosSheets(null, true);
-  $('lg-pass').addEventListener('keydown', function(e){ if(e.key === 'Enter') entrar(); });
+  if(identificar()) iniciarApp();
 })();
 </script>
 <!-- RESPALDO-MENSUAL-DBS -->
@@ -6264,9 +5640,9 @@ function permiteMesCerrado(){
       var us = [];
       for(i = 0; i < USUARIOS.length; i++)
         us.push({id:USUARIOS[i].id, nombre:USUARIOS[i].nombre,
-                 completo:USUARIOS[i].completo, rol:USUARIOS[i].rol, activo:USUARIOS[i].activo});
-      h.push(obj('Usuarios', us, ['id','nombre','completo','rol','activo'],
-        {id:'Usuario', nombre:'Nombre', completo:'Nombre completo', rol:'Rol', activo:'Activo'}, true));
+                 completo:USUARIOS[i].completo, iniciales:USUARIOS[i].iniciales});
+      h.push(obj('Usuarios', us, ['id','nombre','completo','iniciales'],
+        {id:'Usuario', nombre:'Nombre', completo:'Nombre completo', iniciales:'Iniciales'}, true));
       return h;
     }
   };
