@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <!-- PORTAL-DBS-GUARD -->
-<script src="guard.js"></script>
+<script src="guard.js?v=8"></script>
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -163,41 +163,28 @@ tbody tr.reservada:hover{background:#fbead0!important;}
 .anio-banner.todos{background:#fdf3d8;color:#a06a00;border-left:4px solid #f0a500}
 .anio-banner button{font-family:'Barlow Condensed',sans-serif;font-size:13px;font-weight:700;padding:4px 12px;border:none;border-radius:6px;cursor:pointer;background:#003366;color:#fff}
 .cerrado-tag{font-size:11px;color:#8899aa;font-weight:600;white-space:nowrap}
+.modal{max-height:94vh;overflow-y:auto}
+.res-badge.mal{background:#cc2233;color:#fff}
+.u-nota{font-size:13px;color:#586b7e;line-height:1.5;margin-bottom:14px}
 </style>
+<link rel="stylesheet" href="dbs-tema.css?v=1">
 </head>
 <body>
 
-<div id="login-screen">
-  <div class="login-card">
-    <div class="login-logo">
-      <div class="l-box">ENEE</div>
-      <div class="l-txt"><h2>Bienestar Social</h2><p>Direccion de Desarrollo Humano</p></div>
-    </div>
-    <h3>Iniciar Sesion</h3>
-    <div class="lc"><label>Usuario</label>
-      <select id="l-usuario">
-        <option value="">Seleccione su nombre</option>
-      </select>
-    </div>
-    <div class="lc" id="lc-pass" style="display:none"><label>Contrasena</label>
-      <input type="password" id="l-pass" placeholder="Ingrese su contrasena">
-    </div>
-    <button class="btn-login" id="btn-ingresar">Ingresar</button>
-    <div class="login-error" id="login-error"></div>
-  </div>
-</div>
+<!-- Se entra con el usuario del portal. Esto solo muestra el motivo si no se puede abrir. -->
+<div id="login-screen"><div class="login-error" id="login-error"></div></div>
 
 <div id="app">
   <header>
     <div class="h-logo">ENEE</div>
     <div class="h-title">
       <h1>Control de Documentos DBS</h1>
-      <p>Departamento de Bienestar Social | Direccion de Desarrollo Humano</p>
+      <p>Departamento de Bienestar Social | Dirección de Desarrollo Humano</p>
     </div>
     <div class="user-pill">
       <div class="uinfo"><strong id="hdr-nombre"></strong><small id="hdr-rol"></small></div>
       <div class="avatar" id="hdr-avatar">G</div>
-      <button class="btn-hdr btn-usu" id="btn-usuarios" style="display:none" onclick="abrirUsuarios()">Usuarios</button>
+      <button class="btn-hdr btn-usu" id="btn-usuarios" style="display:none" onclick="abrirUsuarios()">Accesos</button>
       <button class="btn-hdr" id="btn-actividad" style="display:none;background:#1a7a44;color:#fff;border:none;" onclick="abrirActividad()">Actividad</button>
       <button class="btn-hdr btn-sal" onclick="intentarSalir()">Cerrar</button>
     </div>
@@ -208,15 +195,15 @@ tbody tr.reservada:hover{background:#fbead0!important;}
   <div class="toolbar">
     <div><span class="tlabel">Buscar</span><input type="text" id="buscar" placeholder="N, destinatario, asunto..."></div>
     <div><span class="tlabel">Responsable</span><select id="filtro-resp"><option value="">Todos</option></select></div>
-    <div><span class="tlabel">Clausula</span>
+    <div><span class="tlabel">Cláusula</span>
       <select id="filtro-clausula">
         <option value="">Todas</option>
-        <option value="40">Clausula 40</option>
-        <option value="55">Clausula 55</option>
-        <option value="57">Clausula 57</option>
-        <option value="66">Clausula 66</option>
-        <option value="75">Clausula 75</option>
-        <option value="77">Clausula 77</option>
+        <option value="40">Cláusula 40</option>
+        <option value="55">Cláusula 55</option>
+        <option value="57">Cláusula 57</option>
+        <option value="66">Cláusula 66</option>
+        <option value="75">Cláusula 75</option>
+        <option value="77">Cláusula 77</option>
       </select>
     </div>
     <div><span class="tlabel">Año</span>
@@ -251,7 +238,7 @@ tbody tr.reservada:hover{background:#fbead0!important;}
     <div class="conf-body" id="cf-msg"></div>
     <div class="conf-btns">
       <button class="btn" id="cf-no" style="background:#dde3ed;color:#003366">No, regresar</button>
-      <button class="btn btn-danger" id="cf-si">Si, continuar</button>
+      <button class="btn btn-danger" id="cf-si">Sí, continuar</button>
     </div>
   </div>
 </div>
@@ -260,7 +247,7 @@ tbody tr.reservada:hover{background:#fbead0!important;}
   <div class="modal">
     <div class="modal-hdr"><span class="mi" id="m-icon"></span><h2 id="m-titulo"></h2></div>
     <div class="campo-row">
-      <div class="campo"><label>N (automatico)</label><input type="text" id="m-no" class="no-field" readonly></div>
+      <div class="campo"><label>N (automático)</label><input type="text" id="m-no" class="no-field" readonly></div>
       <div class="campo"><label>Fecha</label>
         <div style="position:relative;">
           <input type="text" id="m-fecha" placeholder="dd/mm/aa" maxlength="8" style="padding-right:38px;letter-spacing:1px;font-weight:600;width:100%;">
@@ -275,7 +262,7 @@ tbody tr.reservada:hover{background:#fbead0!important;}
     <div id="campos-std">
       <div class="campo"><label>A quien se remite</label><input type="text" id="m-remite" placeholder="Destinatario"></div>
       <div class="campo"><label>Realizado por</label><input type="text" id="m-resp"></div>
-      <div class="campo"><label>Asunto</label><textarea id="m-asunto" placeholder="Descripcion del asunto"></textarea></div>
+      <div class="campo"><label>Asunto</label><textarea id="m-asunto" placeholder="Descripción del asunto"></textarea></div>
       <div class="campo" id="campo-fact" style="display:none;">
         <label>Fecha de Actividad</label>
         <div style="position:relative;">
@@ -295,13 +282,13 @@ tbody tr.reservada:hover{background:#fbead0!important;}
         <div class="campo"><label>Centro de Trabajo</label><input type="text" id="m-cir-centro" placeholder="Centro de trabajo"></div>
         <div class="campo"><label>Hospital</label><input type="text" id="m-cir-hospital" placeholder="Hospital"></div>
       </div>
-      <div class="campo"><label>Monto Cotizacion</label>
+      <div class="campo"><label>Monto Cotización</label>
         <div style="position:relative;">
           <span style="position:absolute;left:10px;top:50%;transform:translateY(-50%);font-weight:700;color:#003366;font-size:14px;">L.</span>
           <input type="text" id="m-cir-monto" placeholder="0.00" style="padding-left:30px;">
         </div>
       </div>
-      <div class="campo"><label>Diagnostico</label><textarea id="m-cir-diag" placeholder="Descripcion del diagnostico"></textarea></div>
+      <div class="campo"><label>Diagnóstico</label><textarea id="m-cir-diag" placeholder="Descripción del diagnostico"></textarea></div>
     </div>
 
     <div class="modal-btns">
@@ -311,29 +298,16 @@ tbody tr.reservada:hover{background:#fbead0!important;}
   </div>
 </div>
 
-<!-- MODAL USUARIOS -->
+<!-- MODAL ACCESOS -->
 <div class="modal-overlay" id="modal-usu">
   <div class="modal" style="width:720px;max-width:98vw;">
-    <div class="modal-hdr"><span class="mi">&#128101;</span><h2>Gestion de Usuarios</h2></div>
+    <div class="modal-hdr"><span class="mi">&#128101;</span><h2>Accesos por usuario</h2></div>
+    <p class="u-nota">Aqu&iacute; se decide qu&eacute; pesta&ntilde;as ve cada persona. Los usuarios, las contrase&ntilde;as y los roles se administran en el Portal, bot&oacute;n <b>Usuarios</b>.</p>
     <div class="u-wrap">
       <table class="u-table">
-        <thead><tr><th></th><th>Nombre</th><th>ID</th><th>Contrasena</th><th>Rol</th><th>Acciones</th></tr></thead>
+        <thead><tr><th></th><th>Nombre</th><th>Usuario</th><th>Rol</th><th>Pesta&ntilde;as</th><th>Acciones</th></tr></thead>
         <tbody id="u-body"></tbody>
       </table>
-    </div>
-    <div class="u-form">
-      <h4>Agregar usuario</h4>
-      <div class="u-grid">
-        <div class="campo"><label>Nombre</label><input type="text" id="u-nombre" placeholder="Maria Lopez"></div>
-        <div class="campo"><label>ID</label><input type="text" id="u-id" placeholder="maria"></div>
-        <div class="campo"><label>Contrasena</label><input type="text" id="u-pass" placeholder="maria2026"></div>
-        <div class="campo"><label>Rol</label>
-          <select id="u-rol"><option value="usuario">Usuario</option><option value="admin">Administrador</option></select>
-        </div>
-      </div>
-      <div style="margin-top:12px;text-align:right;">
-        <button class="btn btn-verde" onclick="agregarUsuario()">Agregar</button>
-      </div>
     </div>
     <div class="modal-btns"><button class="btn btn-primary" onclick="cerrarUsuarios()">Cerrar</button></div>
   </div>
@@ -343,11 +317,11 @@ tbody tr.reservada:hover{background:#fbead0!important;}
 <div class="modal-overlay" id="modal-permisos">
   <div class="modal" style="width:460px;">
     <div class="modal-hdr"><span class="mi">&#128274;</span><h2>Permisos de acceso</h2></div>
-    <p style="font-size:13px;color:#8899aa;margin-bottom:16px;">Selecciona las pestanas que puede ver <strong id="perm-nombre"></strong>:</p>
+    <p style="font-size:13px;color:#8899aa;margin-bottom:16px;">Selecciona las pestañas que puede ver <strong id="perm-nombre"></strong>:</p>
     <div id="perm-checks" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px;"></div>
     <div class="modal-btns">
       <button class="btn btn-danger" onclick="cerrarPermisos()">Cancelar</button>
-      <button class="btn btn-verde" onclick="guardarPermisos()">Guardar permisos</button>
+      <button class="btn btn-verde" id="btn-permisos" onclick="guardarPermisos()">Guardar permisos</button>
     </div>
   </div>
 </div>
@@ -363,22 +337,22 @@ tbody tr.reservada:hover{background:#fbead0!important;}
       <div><span class="tlabel">Año</span>
         <select id="act-anio" style="font-family:'Barlow',sans-serif;font-size:13px;padding:7px 11px;border:1.5px solid #dde3ed;border-radius:6px;background:#f0f3f8;outline:none;width:120px;"><option value="">Todos</option></select>
       </div>
-      <div><span class="tlabel">Seccion</span>
+      <div><span class="tlabel">Sección</span>
         <select id="act-tipo" style="font-family:'Barlow',sans-serif;font-size:13px;padding:7px 11px;border:1.5px solid #dde3ed;border-radius:6px;background:#f0f3f8;outline:none;width:180px;"><option value="">Todas</option></select>
       </div>
     </div>
     <div id="act-cards" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:6px;margin-bottom:12px;max-height:180px;overflow-y:auto;"></div>
     <div style="display:flex;gap:4px;margin-bottom:8px;">
       <button id="act-tab-resumen" onclick="actTab('resumen')" style="font-family:Barlow Condensed,sans-serif;font-size:13px;font-weight:700;padding:6px 16px;border:none;border-radius:6px;background:#003366;color:#fff;cursor:pointer;">Resumen</button>
-      <button id="act-tab-bitacora" onclick="actTab('bitacora')" style="font-family:Barlow Condensed,sans-serif;font-size:13px;font-weight:700;padding:6px 16px;border:none;border-radius:6px;background:#dde3ed;color:#8899aa;cursor:pointer;">Ultimas Modificaciones</button>
+      <button id="act-tab-bitacora" onclick="actTab('bitacora')" style="font-family:Barlow Condensed,sans-serif;font-size:13px;font-weight:700;padding:6px 16px;border:none;border-radius:6px;background:#dde3ed;color:#8899aa;cursor:pointer;">Últimas modificaciones</button>
     </div>
     <div id="act-resumen-tabla" style="max-height:300px;overflow-y:auto;border:1px solid #dde3ed;border-radius:8px;">
       <table style="width:100%;border-collapse:collapse;font-size:13px;">
         <thead><tr style="background:#003366;color:#fff;position:sticky;top:0;">
           <th style="padding:9px 12px;text-align:left;font-family:Barlow Condensed,sans-serif;font-size:12px;text-transform:uppercase;">Usuario</th>
-          <th style="padding:9px 12px;text-align:left;font-family:Barlow Condensed,sans-serif;font-size:12px;text-transform:uppercase;">Seccion</th>
+          <th style="padding:9px 12px;text-align:left;font-family:Barlow Condensed,sans-serif;font-size:12px;text-transform:uppercase;">Sección</th>
           <th style="padding:9px 12px;text-align:center;font-family:Barlow Condensed,sans-serif;font-size:12px;text-transform:uppercase;">Total</th>
-          <th style="padding:9px 12px;text-align:left;font-family:Barlow Condensed,sans-serif;font-size:12px;text-transform:uppercase;">Ultimo registro</th>
+          <th style="padding:9px 12px;text-align:left;font-family:Barlow Condensed,sans-serif;font-size:12px;text-transform:uppercase;">Último registro</th>
         </tr></thead>
         <tbody id="act-tbody"></tbody>
       </table>
@@ -388,8 +362,8 @@ tbody tr.reservada:hover{background:#fbead0!important;}
         <thead><tr style="background:#003366;color:#fff;position:sticky;top:0;">
           <th style="padding:9px 12px;text-align:left;font-family:Barlow Condensed,sans-serif;font-size:12px;text-transform:uppercase;">Fecha</th>
           <th style="padding:9px 12px;text-align:left;font-family:Barlow Condensed,sans-serif;font-size:12px;text-transform:uppercase;">Usuario</th>
-          <th style="padding:9px 12px;text-align:left;font-family:Barlow Condensed,sans-serif;font-size:12px;text-transform:uppercase;">Accion</th>
-          <th style="padding:9px 12px;text-align:left;font-family:Barlow Condensed,sans-serif;font-size:12px;text-transform:uppercase;">Seccion</th>
+          <th style="padding:9px 12px;text-align:left;font-family:Barlow Condensed,sans-serif;font-size:12px;text-transform:uppercase;">Acción</th>
+          <th style="padding:9px 12px;text-align:left;font-family:Barlow Condensed,sans-serif;font-size:12px;text-transform:uppercase;">Sección</th>
           <th style="padding:9px 12px;text-align:left;font-family:Barlow Condensed,sans-serif;font-size:12px;text-transform:uppercase;">Detalle</th>
         </tr></thead>
         <tbody id="bit-tbody"></tbody>
@@ -414,24 +388,17 @@ var SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbw9yAVYsKcuOfBxJK2ozIX
 var TIPOS = [
   {id:'Memorando', label:'Memorando', icon:'&#x1F4CB;', color:'#003366'},
   {id:'Oficio', label:'Oficio', icon:'&#x1F4C4;', color:'#1a6b3a'},
-  {id:'Instruccion', label:'Hoja de Instruccion', icon:'&#x1F4DD;', color:'#7a3a00'},
+  {id:'Instruccion', label:'Hoja de Instrucción', icon:'&#x1F4DD;', color:'#7a3a00'},
   {id:'Dictamenes', label:'Dictamen', icon:'&#x2696;', color:'#5a0080'},
   {id:'Circulares', label:'Circular', icon:'&#x1F514;', color:'#006680'},
-  {id:'Cirugia', label:'Autorizacion Cirugia', icon:'&#x1F3E5;', color:'#990022'}
+  {id:'Cirugia', label:'Autorización Cirugía', icon:'&#x1F3E5;', color:'#990022'}
 ];
 
 var TODOS_TIPOS = ['Memorando','Oficio','Instruccion','Dictamenes','Circulares','Cirugia'];
 
-var USUARIOS = [
-  {id:'sara', nombre:'Sara', pass:'sara2026', rol:'usuario', tabs:TODOS_TIPOS.slice()},
-  {id:'gustavo', nombre:'Gustavo D.', pass:'gustavo2026', rol:'admin', tabs:TODOS_TIPOS.slice()},
-  {id:'wendy', nombre:'Wendy', pass:'wendy2026', rol:'usuario', tabs:TODOS_TIPOS.slice()},
-  {id:'oponce', nombre:'O. Ponce', pass:'oponce2026', rol:'usuario', tabs:TODOS_TIPOS.slice()},
-  {id:'rosa', nombre:'Rosa', pass:'rosa2026', rol:'usuario', tabs:TODOS_TIPOS.slice()},
-  {id:'adriana', nombre:'Adriana', pass:'adriana2026', rol:'usuario', tabs:TODOS_TIPOS.slice()},
-  {id:'carmen', nombre:'Carmen Caceres', pass:'carmen2026', rol:'usuario', tabs:TODOS_TIPOS.slice()},
-  {id:'admin', nombre:'Administrador', pass:'admin2026', rol:'admin', tabs:TODOS_TIPOS.slice(), protegido:true}
-];
+/* Que pestanas ve cada usuario. Quien es y que rol tiene lo dice el portal;
+   de la hoja "Usuarios" de esta app solo se usa la columna de pestanas. */
+var ACCESOS = {};
 
 var DB = {};
 for(var ti=0; ti<TIPOS.length; ti++){ DB[TIPOS[ti].id] = []; }
@@ -447,6 +414,8 @@ var sortAsc = true;
 var reloadTimer = null;
 var guardandoAhora = false;
 var cargandoAhora = false;
+var datosListos = false;   // ya se leyo la hoja al menos una vez
+var escrituras = 0;        // una lectura pedida antes de un guardado no debe pisarlo
 
 /* ===== NUMERACION =====
    Ya no se apartan numeros. El correlativo lo asigna el servidor
@@ -497,26 +466,37 @@ function toast(msg, tipo){ var t=document.getElementById('toast'); t.textContent
 function syncStatus(e,txt){ document.getElementById('sync-dot').className='sync-dot s-'+e; document.getElementById('sync-txt').textContent=txt; }
 function getTipo(id){ for(var i=0;i<TIPOS.length;i++){if(TIPOS[i].id===id)return TIPOS[i];}return TIPOS[0]; }
 
-function rebuildLoginSelect(){
-  var sel = document.getElementById('l-usuario');
-  var prev = sel.value;
-  sel.innerHTML = '<option value="">Seleccione su nombre</option>';
-  for(var i=0;i<USUARIOS.length;i++){
-    var u=USUARIOS[i];
-    var o=document.createElement('option');
-    o.value=u.id; o.textContent=u.nombre+(u.rol==='admin'?' (Admin)':'');
-    sel.appendChild(o);
-  }
-  if(prev) sel.value=prev;
+var esc = Portal.esc;
+
+/* Orden real de las fechas dd/mm/aa (como texto, 02/12 quedaba antes que 15/01). */
+function claveFecha(v){
+  var m=String(v||'').match(/^(\d{1,2})\/(\d{1,2})\/(\d{2}|\d{4})$/);
+  return m ? (m[3].length===2?'20'+m[3]:m[3])+('0'+m[2]).slice(-2)+('0'+m[1]).slice(-2) : '';
 }
+function fechaValida(v){
+  var k=claveFecha(v); if(!k) return false;
+  var d=new Date(+k.slice(0,4),+k.slice(4,6)-1,+k.slice(6));
+  return d.getMonth()===+k.slice(4,6)-1 && d.getDate()===+k.slice(6);
+}
+/* "L. 1,500.00" se leia como .1500 (el punto de "L."): quedaba en 0.15 */
+function aNumero(v){
+  var s=String(v==null?'':v).replace(/^[^0-9]*/,'').replace(/[^0-9.,]/g,'');
+  if(/^\d{1,3}(\.\d{3})+,\d{1,2}$/.test(s) || /^\d{1,3}(\.\d{3}){2,}$/.test(s) || /^\d+,\d{1,2}$/.test(s)) s=s.replace(/\./g,'').replace(',','.');
+  else s=s.replace(/,/g,'');
+  return parseFloat(s);
+}
+/* Google rechaza direcciones de mas de unos 8,000 caracteres: un texto asi
+   nunca se podia guardar y la cola lo reintentaba para siempre. */
+var LARGO_MAX = 7500;
+function cabe(body){ return encodeURIComponent(JSON.stringify(body)).length<=LARGO_MAX; }
 
 function apiGet(tipo,cb){
   var cbName='_gs_'+tipo.replace(/[^a-z]/gi,'')+'_'+nombreCallback();
   var s=document.createElement('script');
   var done=false;
-  var t=setTimeout(function(){if(!done){done=true;cb(new Error('Timeout'));}delete window[cbName];if(s.parentNode)s.parentNode.removeChild(s);},15000);
-  window[cbName]=function(data){if(!done){done=true;clearTimeout(t);cb(null,data);}delete window[cbName];if(s.parentNode)s.parentNode.removeChild(s);};
-  s.onerror=function(){if(!done){done=true;clearTimeout(t);cb(new Error('Error'));}delete window[cbName];};
+  var t=setTimeout(function(){if(!done){done=true;cb(new Error('Timeout'));}window[cbName]=nada;if(s.parentNode)s.parentNode.removeChild(s);},15000);
+  window[cbName]=function(data){if(!done){done=true;clearTimeout(t);cb(null,data);}window[cbName]=nada;if(s.parentNode)s.parentNode.removeChild(s);};
+  s.onerror=function(){if(!done){done=true;clearTimeout(t);cb(new Error('Error'));}window[cbName]=nada;};
   s.src=SCRIPT_URL+'?accion=leer&tipo='+tipo+'&callback='+cbName+'&_='+Date.now();
   document.head.appendChild(s);
 }
@@ -528,6 +508,7 @@ function apiGet(tipo,cb){
    el callback de la primera NUNCA se ejecutaba. La cola se quedaba con
    colaEnviando=true y ya no volvia a enviar nada: "solo sale
    reintentando". */
+function nada(){}   // una respuesta que llega tarde no debe dar error
 var _cbSeq = 0;
 function nombreCallback(){
   _cbSeq++;
@@ -538,98 +519,51 @@ function apiPost(body,cb){
   var cbName='_gsp_'+nombreCallback();
   var s=document.createElement('script');
   var done=false;
-  var t=setTimeout(function(){if(!done){done=true;cb(new Error('Timeout'));}delete window[cbName];if(s.parentNode)s.parentNode.removeChild(s);},15000);
-  window[cbName]=function(data){if(!done){done=true;clearTimeout(t);cb(null,data);}delete window[cbName];if(s.parentNode)s.parentNode.removeChild(s);};
-  s.onerror=function(){if(!done){done=true;clearTimeout(t);cb(new Error('Error'));}delete window[cbName];};
+  var t=setTimeout(function(){if(!done){done=true;cb(new Error('Timeout'));}window[cbName]=nada;if(s.parentNode)s.parentNode.removeChild(s);},15000);
+  window[cbName]=function(data){if(!done){done=true;clearTimeout(t);cb(null,data);}window[cbName]=nada;if(s.parentNode)s.parentNode.removeChild(s);};
+  s.onerror=function(){if(!done){done=true;clearTimeout(t);cb(new Error('Error'));}window[cbName]=nada;};
   s.src=SCRIPT_URL+'?data='+encodeURIComponent(JSON.stringify(body))+'&callback='+cbName+'&_='+Date.now();
   document.head.appendChild(s);
 }
 
-function cargarUsuarios(cb){
+/* Lee la hoja "Usuarios" y entrega sus filas tal como estan. */
+function leerAccesos(cb){
   apiGet('Usuarios', function(err, rows){
-    if(err){ if(cb) cb(); return; }
-    if(!Array.isArray(rows) || rows.length === 0){
-      guardarUsuariosEnSheets();
-      rebuildLoginSelect();
-      if(cb) cb();
+    if(err || !Array.isArray(rows)){ cb(err||new Error('Respuesta no valida')); return; }
+    rows = rows.filter(function(r){ return r && String(r[0]||'').trim() && String(r[0]).toLowerCase()!=='id'; });
+    ACCESOS = {};
+    rows.forEach(function(r){
+      var t=String(r[5]||'').split('|').filter(function(p){ return TODOS_TIPOS.indexOf(p)!==-1; });
+      ACCESOS[String(r[0]).trim().toLowerCase()] = t.length ? t : TODOS_TIPOS.slice();
+    });
+    cb(null, rows);
+  });
+}
+function accesosDe(id){ return ACCESOS[String(id).toLowerCase()] || TODOS_TIPOS.slice(); }
+
+/* Entra con el usuario, el nombre y el rol del portal. */
+var ACC_KEY = 'dbs_cdd_accesos';
+function entrar(){
+  var yo = Portal.identidad(); if(!yo) return;       // sin sesion, guard.js regresa al portal
+  if(yo.rol==='admin'){ completarLogin({id:yo.id, nombre:yo.nombre, rol:yo.rol, tabs:TODOS_TIPOS.slice()}); return; }
+  leerAccesos(function(err){
+    var tabs=null;
+    if(!err){ tabs=accesosDe(yo.id); try{ localStorage.setItem(ACC_KEY, yo.id+'='+tabs.join('|')); }catch(e){} }
+    else {                                           // sin conexion: lo ultimo que se supo de esta persona
+      var g=''; try{ g=localStorage.getItem(ACC_KEY)||''; }catch(e){}
+      if(g.indexOf(yo.id+'=')===0) tabs=g.slice(yo.id.length+1).split('|');
+    }
+    if(!tabs){
+      var e1=document.getElementById('login-error');
+      e1.textContent='No se pudo leer tu acceso. Revisa tu internet y vuelve a intentarlo.'; e1.style.display='block';
+      setTimeout(entrar,8000);
       return;
     }
-    var lista = [];
-    for(var i=0; i<rows.length; i++){
-      var r=rows[i];
-      if(!r[0]||String(r[0]).trim()==='') continue;
-      if(String(r[0]).toLowerCase()==='id') continue;
-      var tabsStr = String(r[5]||'');
-      var tabsArr = tabsStr ? tabsStr.split('|') : TODOS_TIPOS.slice();
-      if(!tabsArr || tabsArr.length===0 || (tabsArr.length===1 && tabsArr[0]==='')) {
-        tabsArr = TODOS_TIPOS.slice();
-      }
-      lista.push({
-        id: String(r[0]),
-        nombre: String(r[1]||''),
-        pass: String(r[2]||''),
-        rol: String(r[3]||'usuario'),
-        protegido: r[4]==='true'||r[4]===true,
-        tabs: tabsArr,
-        _extra: [r[6]||'', r[7]||'']   /* PORTAL-DBS-EXTRA: permisos y claves del portal */
-      });
-    }
-    USUARIOS = lista.length > 0 ? lista : USUARIOS;
-    rebuildLoginSelect();
-    if(cb) cb();
+    completarLogin({id:yo.id, nombre:yo.nombre, rol:yo.rol, tabs:tabs});
   });
 }
-
-function guardarUsuariosEnSheets(){
-  var filas = [];
-  for(var i=0; i<USUARIOS.length; i++){
-    var u=USUARIOS[i];
-    var tabsStr=(u.tabs||TODOS_TIPOS).join('|');
-    var ex = u._extra || ['',''];   /* PORTAL-DBS-EXTRA */
-    filas.push([u.id, u.nombre, u.pass, u.rol, u.protegido?'true':'false', tabsStr, ex[0], ex[1]]);
-  }
-  apiPost({accion:'reescribir', tipo:'Usuarios', filas:filas}, function(err,res){
-    if(!err&&res&&res.ok) syncStatus('ok','Sincronizado');
-    else syncStatus('err','Error guardando usuarios');
-  });
-}
-
-document.getElementById('l-usuario').innerHTML = '<option value="">Cargando usuarios...</option>';
-document.getElementById('btn-ingresar').disabled = true;
-cargarUsuarios(function(){
-  rebuildLoginSelect();
-  document.getElementById('btn-ingresar').disabled = false;
-});
-
-document.getElementById('btn-ingresar').addEventListener('click', function(){ doLogin(); });
-document.getElementById('l-pass').addEventListener('keydown', function(e){ if(e.key==='Enter') doLogin(); });
-
-function doLogin(){
-  var uid = document.getElementById('l-usuario').value;
-  var pass = document.getElementById('l-pass').value;
-  var err = document.getElementById('login-error');
-  if(!uid){ err.textContent='Seleccione un usuario.'; err.style.display='block'; return; }
-  document.getElementById('btn-ingresar').disabled=true;
-  err.style.display='none';
-  function buscarUsuario(){
-    for(var i=0;i<USUARIOS.length;i++){
-      if(USUARIOS[i].id===uid) return USUARIOS[i];   /* PORTAL-DBS: sin contrasena */
-    }
-    return null;
-  }
-  // Validar primero contra la lista ya cargada (instantaneo).
-  // Solo consultar Sheets de nuevo si la validacion falla (por si cambiaron la clave).
-  var u=buscarUsuario();
-  if(u){ completarLogin(u); return; }
-  cargarUsuarios(function(){
-    var u2=buscarUsuario();
-    document.getElementById('btn-ingresar').disabled=false;
-    if(!u2){ err.textContent='Ese usuario ya no existe. Avisa al administrador.'; err.style.display='block'; return; }
-    completarLogin(u2);
-  });
-  function completarLogin(u){
-    document.getElementById('btn-ingresar').disabled=false;
-    err.style.display='none';
+function completarLogin(u){
+    document.getElementById('login-error').style.display='none';
     usuarioActual=u;
     document.getElementById('hdr-nombre').textContent=u.nombre;
     document.getElementById('hdr-rol').textContent=u.rol==='admin'?'Administrador':'Usuario';
@@ -646,22 +580,21 @@ function doLogin(){
     verificarBackend();     // ¿el Apps Script ya es el nuevo?
     iniciarCola();          // reanuda lo que quedo pendiente de enviar
     clearInterval(reloadTimer);
-    reloadTimer=setInterval(function(){ if(!guardandoAhora && !cargandoAhora){ try{cargarDatos(true);}catch(e){} } },30000);
+    reloadTimer=setInterval(function(){ if(document.visibilityState!=='hidden' && !guardandoAhora && !cargandoAhora){ try{cargarDatos(true);}catch(e){} } },30000);
     // Reservas: se refrescan mas seguido para ver rapido lo que toman los demas
     clearInterval(resPollTimer);   // ya no se sondean reservas: no existen
-  }
 }
 
 function intentarSalir(){
   if(confirmarAbierto()) return;
   var nota = COLA.length
-    ? 'Quedan '+COLA.length+' registro(s) sin enviar. No se pierden: se reenvian al volver a entrar.'
-    : 'Tu sesion del portal se queda abierta: puedes volver a entrar sin escribir la clave.';
+    ? 'Quedan '+COLA.length+' registro(s) sin enviar. No se pierden: se reenvían al volver a entrar.'
+    : 'Tu sesión del portal se queda abierta: puedes volver a entrar sin escribir la clave.';
   confirmar({
     icono:'&#128682;', titulo:'Cerrar este modulo',
-    mensaje:'Vas a cerrar Control de Documentos'+(usuarioActual?', <b>'+usuarioActual.nombre+'</b>':'')+'.',
+    mensaje:'Vas a cerrar Control de Documentos'+(usuarioActual?', <b>'+esc(usuarioActual.nombre)+'</b>':'')+'.',
     nota:nota, notaSuave:!COLA.length,
-    textoSi:'Si, cerrar', textoNo:'No, quedarme',
+    textoSi:'Sí, cerrar', textoNo:'No, quedarme',
     claseSi: COLA.length ? 'btn-danger' : 'btn-primary'
   }, doLogout);
 }
@@ -681,7 +614,7 @@ function salirAlPortal(){
      a proposito, para no tener que escribir la clave cada vez que se pasa de
      un modulo a otro. Se cierra esta pestana y el usuario queda en la del
      portal, ya conectado, viendo el panel de modulos.
-     El navegador solo deja cerrar las pestanas que abrio el portal; si no
+     El navegador solo deja cerrar las pestañas que abrio el portal; si no
      puede, medio segundo despues volvemos al portal en esta misma pestana.
      Para cerrar la sesion de verdad esta el boton SALIR del portal. */
   try{ if(window.opener && !window.opener.closed) window.opener.focus(); }catch(e){}
@@ -694,13 +627,11 @@ function salirAlPortal(){
    devuelve de inmediato en vez de quedar apartado hasta que venza. */
 // Ya no hay numeros que devolver. Lo pendiente queda guardado en el
 // equipo y se reenvia solo la proxima vez que se abra el sistema.
-function avisarSalidaBrusca(){ colaGuardar(); }
-window.addEventListener('pagehide', avisarSalidaBrusca);
 
 // Al volver a la pestaña, refrescar de una vez en lugar de esperar el ciclo
 document.addEventListener('visibilitychange', function(){
   if(document.visibilityState==='visible' && usuarioActual){
-    try{ procesarCola(true); }catch(e){}
+    try{ procesarCola(true); if(!guardandoAhora) cargarDatos(true); }catch(e){}
   }
 });
 
@@ -745,7 +676,7 @@ function actualizarCabeceras(){
   var esHoja=(tipoActual==='Instruccion'), esCirug=(tipoActual==='Cirugia');
   var r='<tr>';
   if(esCirug){
-    r+='<th onclick="ord(\'no\')">N</th><th onclick="ord(\'remite\')">A Quien</th><th onclick="ord(\'clave\')">Clave</th><th onclick="ord(\'centro\')">Centro de Trabajo</th><th onclick="ord(\'fecha\')">Fecha</th><th onclick="ord(\'hospital\')">Hospital</th><th onclick="ord(\'monto\')">Monto Cotizacion</th><th onclick="ord(\'diagnostico\')">Diagnostico</th><th>Acciones</th>';
+    r+='<th onclick="ord(\'no\')">N</th><th onclick="ord(\'remite\')">A Quien</th><th onclick="ord(\'clave\')">Clave</th><th onclick="ord(\'centro\')">Centro de Trabajo</th><th onclick="ord(\'fecha\')">Fecha</th><th onclick="ord(\'hospital\')">Hospital</th><th onclick="ord(\'monto\')">Monto Cotización</th><th onclick="ord(\'diagnostico\')">Diagnóstico</th><th>Acciones</th>';
   } else {
     r+='<th onclick="ord(\'no\')">N</th><th onclick="ord(\'remite\')">A quien se remite</th><th onclick="ord(\'resp\')">Realizado por</th><th onclick="ord(\'fecha\')">Fecha</th><th onclick="ord(\'asunto\')">Asunto</th>';
     if(esHoja) r+='<th onclick="ord(\'fact\')">Fecha Actividad</th>';
@@ -769,12 +700,13 @@ function cambiarTab(tipo, sinRecarga){
 // Recarga un solo tipo de documento (mucho mas rapido que cargarDatos)
 function cargarTipo(tipo, cb){
   syncStatus('load','Sincronizando...');
+  var antes=escrituras;
   apiGet(tipo,function(err,rows){
-    if(!err&&Array.isArray(rows)&&!guardandoAhora){
+    if(!err&&Array.isArray(rows)&&!guardandoAhora&&antes===escrituras){
       DB[tipo]=filtrarFilas(rows, tipo);
       syncStatus('ok','Sincronizado');
     } else if(err){
-      syncStatus('err','Sin conexion');
+      syncStatus('err','Sin conexión');
     } else {
       syncStatus('ok','Sincronizado');
     }
@@ -799,6 +731,8 @@ function limpiarFecha(v){
   return s;
 }
 
+function soloAnio(v){ var m=String(v||'').match(/\d{4}/); return m?m[0]:''; }
+
 function filaAObj(f){
   return {
     no:          Number(f[0])||0,
@@ -812,7 +746,7 @@ function filaAObj(f){
     hospital:    '',
     monto:       String(f[6]||''),
     diagnostico: String(f[7]||''),
-    anio:        String(f[11]||f[8]||''),
+    anio:        soloAnio(f[11]||f[8]),
     nueva:       false
   };
 }
@@ -827,7 +761,7 @@ function filaAObjCirug(f){
     hospital:    String(f[5]||''),
     monto:       String(f[6]||''),
     diagnostico: String(f[7]||''),
-    anio:        String(f[8]||''),
+    anio:        soloAnio(f[8]),
     resp:'', asunto:'', fact:'', nueva:false
   };
 }
@@ -837,9 +771,9 @@ function apiGetTodo(cb){
   var cbName='_gst_'+nombreCallback();
   var s=document.createElement('script');
   var done=false;
-  var t=setTimeout(function(){if(!done){done=true;cb(new Error('Timeout'));}delete window[cbName];if(s.parentNode)s.parentNode.removeChild(s);},20000);
-  window[cbName]=function(data){if(!done){done=true;clearTimeout(t);cb(null,data);}delete window[cbName];if(s.parentNode)s.parentNode.removeChild(s);};
-  s.onerror=function(){if(!done){done=true;clearTimeout(t);cb(new Error('Error'));}delete window[cbName];};
+  var t=setTimeout(function(){if(!done){done=true;cb(new Error('Timeout'));}window[cbName]=nada;if(s.parentNode)s.parentNode.removeChild(s);},20000);
+  window[cbName]=function(data){if(!done){done=true;clearTimeout(t);cb(null,data);}window[cbName]=nada;if(s.parentNode)s.parentNode.removeChild(s);};
+  s.onerror=function(){if(!done){done=true;clearTimeout(t);cb(new Error('Error'));}window[cbName]=nada;};
   s.src=SCRIPT_URL+'?accion=leerTodo&callback='+cbName+'&_='+Date.now();
   document.head.appendChild(s);
 }
@@ -853,53 +787,61 @@ function filtrarFilas(rows, tipo){
   }).map(tipo==='Cirugia'?filaAObjCirug:filaAObj);
 }
 
-function cargarDatos(silencioso){
-  if(cargandoAhora){ return; } // evitar recargas solapadas
+function cargarDatos(silencioso, cb){
+  if(cargandoAhora){ if(cb) cb(new Error('Ya se esta actualizando')); return; } // evitar recargas solapadas
+  var antes=escrituras;
   cargandoAhora = true;
   if(!silencioso) showLoad('Cargando datos...');
   syncStatus('load','Sincronizando...');
   // Intentar leerTodo (1 sola peticion para los 6 tipos)
   apiGetTodo(function(err, data){
     if(!err && data && !data.error && typeof data==='object' && !Array.isArray(data)){
-      if(!guardandoAhora){
+      if(!guardandoAhora && antes===escrituras){
         for(var i=0;i<TIPOS.length;i++){
           var tid=TIPOS[i].id;
           if(Array.isArray(data[tid])) DB[tid]=filtrarFilas(data[tid], tid);
         }
       }
-      cargandoAhora = false;
+      cargandoAhora = false; datosListos = true;
       syncStatus('ok','Sincronizado');
       actualizarTabs(); poblarResp(); render();
       if(!silencioso) hideLoad();
+      if(cb) cb(null);
     } else {
       // Respaldo: metodo anterior de 6 peticiones (por si el Apps Script
       // desplegado aun no tiene la accion leerTodo)
-      cargarDatosIndividual(silencioso);
+      cargarDatosIndividual(silencioso, cb);
     }
   });
 }
 
-function cargarDatosIndividual(silencioso){
-  var pending=TIPOS.length, errs=0;
+function cargarDatosIndividual(silencioso, cb){
+  var pending=TIPOS.length, errs=0, antes=escrituras;
   for(var i=0;i<TIPOS.length;i++){
     (function(t){
       apiGet(t.id,function(err,rows){
-        if(!err&&Array.isArray(rows)&&!guardandoAhora){
-          DB[t.id]=filtrarFilas(rows, t.id);
-        } else if(err) errs++;
+        if(err||!Array.isArray(rows)) errs++;
+        else if(!guardandoAhora&&antes===escrituras) DB[t.id]=filtrarFilas(rows, t.id);
         pending--;
         if(pending===0){
-          cargandoAhora = false;
-          syncStatus(errs===0?'ok':'err',errs===0?'Sincronizado':'Sin conexion');
+          cargandoAhora = false; if(errs===0) datosListos = true;
+          syncStatus(errs===0?'ok':'err',errs===0?'Sincronizado':'Sin conexión');
           actualizarTabs(); poblarResp(); render();
           if(!silencioso) hideLoad();
+          if(cb) cb(errs?new Error('Sin conexión'):null);
         }
       });
     })(TIPOS[i]);
   }
 }
 
-function recargar(){ cargarDatos(false); toast('Datos actualizados'); }
+function recargar(){
+  cargarDatos(false, function(err){
+    if(!err) toast('Datos actualizados');
+    else if(cargandoAhora) toast('Ya se está actualizando','warn');
+    else toast('No se pudo actualizar. Revisa tu internet.','error');
+  });
+}
 
 /* ============================================================
    CONFIRMACION PARA ACCIONES DESTRUCTIVAS
@@ -911,11 +853,11 @@ function confirmar(op, cb){
   var ov = document.getElementById('modal-confirmar');
   document.getElementById('cf-ico').innerHTML  = op.icono   || '&#9888;';
   document.getElementById('cf-titulo').textContent = op.titulo || 'Confirmar';
-  var html = op.mensaje || 'Esta seguro?';
+  var html = op.mensaje || '¿Seguro?';
   if(op.nota) html += '<div class="conf-nota'+(op.notaSuave?' aviso':'')+'">'+op.nota+'</div>';
   document.getElementById('cf-msg').innerHTML = html;
   var si = document.getElementById('cf-si');
-  si.textContent = op.textoSi || 'Si, continuar';
+  si.textContent = op.textoSi || 'Sí, continuar';
   si.className = 'btn ' + (op.claseSi || 'btn-danger');
   document.getElementById('cf-no').textContent = op.textoNo || 'No, regresar';
   _cfCallback = cb;
@@ -935,9 +877,9 @@ function confirmarAbierto(){
 
 function pintarReservas(){
   var el=document.getElementById('res-info'); if(!el) return;
-  var n=COLA.length;
+  var n=COLA.length, mal=COLA.filter(function(c){ return c.rechazado; }).length;
   if(!n){ el.innerHTML=''; return; }
-  el.innerHTML='<span class="res-info">&#8987; '+n+' pendiente'+(n>1?'s':'')+' de enviar</span>';
+  el.innerHTML='<span class="res-info">&#8987; '+n+' pendiente'+(n>1?'s':'')+' de enviar'+(mal?' ('+mal+' con problema)':'')+'</span>';
 }
 
 // El usuario decide botar un registro que no se pudo enviar
@@ -947,16 +889,16 @@ function descartarPendiente(opId){
   if(!it) return;
   confirmar({
     icono:'&#128465;', titulo:'Descartar pendiente',
-    mensaje:'Vas a descartar el registro para <b>'+(it.remite||'(sin destinatario)')+'</b>, que todavia no se ha enviado.',
-    nota:'Se pierde lo que se escribio y no queda ningun numero usado. Si ya se habia escrito en la hoja, seguira ahi.',
-    textoSi:'Si, descartar', textoNo:'No, dejarlo'
+    mensaje:'Vas a descartar el registro para <b>'+esc(it.remite||'(sin destinatario)')+'</b>, que todavía no se ha enviado.',
+    nota:'Se pierde lo que se escribió y no queda ningún número usado. Si ya se había escrito en la hoja, seguira ahi.',
+    textoSi:'Sí, descartar', textoNo:'No, dejarlo'
   }, function(){ quitarDeCola(opId); render(); pintarReservas(); toast('Pendiente descartado'); });
 }
 
 function formatMonto(v){
   if(!v) return '';
-  var n = parseFloat(String(v).replace(/[^0-9.]/g,''));
-  if(isNaN(n)) return 'L. '+v;
+  var n = aNumero(v);
+  if(isNaN(n)) return 'L. '+esc(v);
   return 'L '+n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
 }
 
@@ -970,8 +912,9 @@ function poblarResp(){
   var sel=document.getElementById('filtro-resp');
   var prev=sel.value;
   sel.innerHTML='<option value="">Todos</option>';
-  for(var j=0;j<resps.length;j++) sel.innerHTML+='<option value="'+resps[j]+'">'+resps[j]+'</option>';
+  for(var j=0;j<resps.length;j++) sel.innerHTML+='<option value="'+esc(resps[j])+'">'+esc(resps[j])+'</option>';
   sel.value=prev;
+  if(sel.selectedIndex<0) sel.value='';      // ese responsable ya no esta en la lista
   poblarAnios();
 }
 
@@ -998,11 +941,43 @@ function getBadge(asunto){
   var m=(asunto||'').match(/cl[aá]usula\s+(\d+)/i);
   if(!m) return '';
   var n=m[1], cls=['40','55','57','66','75','77'].indexOf(n)!==-1?' c'+n:'';
-  return '<span class="badge'+cls+'">Clausula '+n+'</span>';
+  return '<span class="badge'+cls+'">Cláusula '+n+'</span>';
+}
+
+/* Lo que se ve en pantalla: busqueda, filtros y orden. Lo usan la tabla y el CSV. */
+function filtrar(){
+  var q=document.getElementById('buscar').value.trim().toLowerCase();
+  var resp=document.getElementById('filtro-resp').value;
+  var claus=document.getElementById('filtro-clausula').value;
+  var anioFil=document.getElementById('filtro-anio').value;
+  var datos=DB[tipoActual]||[], filtrados=[];
+  for(var i=0;i<datos.length;i++){
+    var d=datos[i];
+    var txt=[d.no,d.remite,d.resp,d.fecha,d.asunto,d.diagnostico,d.clave,d.centro,d.hospital,d.fact].join(' ').toLowerCase();
+    if(
+      (!q||txt.indexOf(q)!==-1) &&
+      (!resp||d.resp.trim()===resp) &&
+      (!claus||(d.asunto||'').match(new RegExp('cl[aá]usula\\s+'+claus+'(?!\\d)','i'))) &&
+      (!anioFil||anioDe(d)===anioFil)
+    ) filtrados.push(d);
+  }
+  if(sortCol){
+    filtrados.sort(function(a,b){
+      var va=a[sortCol],vb=b[sortCol],r;
+      if(sortCol==='no') r=va-vb;
+      else if(sortCol==='monto') r=(aNumero(va)||0)-(aNumero(vb)||0);
+      else if(sortCol==='fecha'||sortCol==='fact') r=claveFecha(va).localeCompare(claveFecha(vb));
+      else r=String(va||'').localeCompare(String(vb||''),'es');
+      return sortAsc?r:-r;
+    });
+  } else {
+    filtrados.reverse();
+  }
+  return filtrados;
 }
 
 function render(){
-  var q=document.getElementById('buscar').value.toLowerCase();
+  var q=document.getElementById('buscar').value.trim();
   var resp=document.getElementById('filtro-resp').value;
   var claus=document.getElementById('filtro-clausula').value;
   var anioFil=document.getElementById('filtro-anio').value;
@@ -1016,36 +991,15 @@ function render(){
     if(_cta[kz]>1) DUP[kz]=true;
   }
   var esHoja=(tipoActual==='Instruccion'), esCirug=(tipoActual==='Cirugia');
-  var filtrados=[];
-  for(var i=0;i<datos.length;i++){
-    var d=datos[i];
-    var txt=(d.no+' '+d.remite+' '+d.resp+' '+d.fecha+' '+(d.asunto||'')+(d.diagnostico||'')+(d.clave||'')+(d.hospital||'')).toLowerCase();
-    var dAnio = anioDe(d);
-    if(
-      (!q||txt.indexOf(q)!==-1) &&
-      (!resp||d.resp.trim()===resp) &&
-      (!claus||(d.asunto||'').match(new RegExp('cl[aá]usula\\s+'+claus,'i'))) &&
-      (!anioFil||dAnio===anioFil)
-    ) filtrados.push(d);
-  }
-  if(sortCol){
-    filtrados.sort(function(a,b){
-      var va=a[sortCol],vb=b[sortCol];
-      if(sortCol==='no') return sortAsc?va-vb:vb-va;
-      return sortAsc?String(va||'').localeCompare(String(vb||''),'es'):String(vb||'').localeCompare(String(va||''),'es');
-    });
-  } else {
-    filtrados.reverse();
-  }
+  var filtrados=filtrar();
   var tbody=document.getElementById('t-body');
   tbody.innerHTML='';
   var cols=esCirug?9:(esHoja?7:6);
   if(!filtrados.length){
-    tbody.innerHTML='<tr class="empty-row"><td colspan="'+cols+'">Sin registros en esta seccion.</td></tr>';
+    tbody.innerHTML='<tr class="empty-row"><td colspan="'+cols+'">'+(!datosListos?(cargandoAhora?'Cargando...':'No se pudieron cargar los datos. Revisa tu internet y pulsa Actualizar.'):(datos.length?'Ningún registro coincide con los filtros.':'Sin registros en esta sección.'))+'</td></tr>';
   } else {
     for(var j=0;j<filtrados.length;j++){
       var d=filtrados[j];
-      var ri=datos.indexOf(d);
       var tr=document.createElement('tr');
       if(d.nueva) tr.classList.add('nueva');
       var _aD=anioDe(d), _cerr=(_aD!==anioActual2), _puede=(!_cerr||esAdminActual());
@@ -1055,10 +1009,10 @@ function render(){
       if(_dup) tr.classList.add('duplicada');
       var html='<td class="num">'+d.no+(_dup?' <span class="dup-badge" title="Hay mas de un registro con este numero">REPETIDO</span>':'')+'</td>';
       if(esCirug){
-        html+='<td>'+(d.remite||'')+'</td><td>'+(d.clave||'')+'</td><td>'+(d.centro||'')+'</td><td class="fecha">'+(d.fecha||'')+'</td><td>'+(d.hospital||'')+'</td><td style="text-align:right;font-weight:600">'+(d.monto?formatMonto(d.monto):'')+'</td><td class="asunto">'+(d.diagnostico||'')+'</td>';
+        html+='<td>'+esc(d.remite||'')+'</td><td>'+esc(d.clave||'')+'</td><td>'+esc(d.centro||'')+'</td><td class="fecha">'+esc(d.fecha||'')+'</td><td>'+esc(d.hospital||'')+'</td><td style="text-align:right;font-weight:600">'+(d.monto?formatMonto(d.monto):'')+'</td><td class="asunto">'+esc(d.diagnostico||'')+'</td>';
       } else {
-        html+='<td style="font-weight:500">'+(d.remite||'')+'</td><td class="realizado">'+(d.resp||'')+'</td><td class="fecha">'+(d.fecha||'')+'</td><td class="asunto">'+(d.asunto||'')+getBadge(d.asunto||'')+'</td>';
-        if(esHoja) html+='<td class="fecha">'+(d.fact||'')+'</td>';
+        html+='<td style="font-weight:500">'+esc(d.remite||'')+'</td><td class="realizado">'+esc(d.resp||'')+'</td><td class="fecha">'+esc(d.fecha||'')+'</td><td class="asunto">'+esc(d.asunto||'')+getBadge(d.asunto||'')+'</td>';
+        if(esHoja) html+='<td class="fecha">'+esc(d.fact||'')+'</td>';
       }
       html+='<td style="white-space:nowrap">'+btnE+btnD+'</td>';
       tr.innerHTML=html;
@@ -1076,17 +1030,20 @@ function render(){
       var espera = it.proximo && it.proximo>Date.now()
         ? Math.ceil((it.proximo-Date.now())/1000)+' s' : '';
       var medio;
-      if(!enLinea()){
-        medio='<span class="res-badge">PENDIENTE</span> &nbsp;Sin conexion — <b>'+
-              (it.remite||'(sin destinatario)')+'</b> se enviara solo al volver la señal';
+      if(it.rechazado){
+        medio='<span class="res-badge mal">NO GUARDADO</span> &nbsp;<b>'+esc(it.remite||'(sin destinatario)')+'</b> — el servidor respondió: '+esc(it.rechazado);
+      } else if(!enLinea()){
+        medio='<span class="res-badge">PENDIENTE</span> &nbsp;Sin conexión — <b>'+
+              esc(it.remite||'(sin destinatario)')+'</b> se enviará solo al volver la señal';
       } else if(it.intentos>0){
-        medio='<span class="res-badge">PENDIENTE</span> &nbsp;<b>'+(it.remite||'(sin destinatario)')+
+        medio='<span class="res-badge">PENDIENTE</span> &nbsp;<b>'+esc(it.remite||'(sin destinatario)')+
               '</b> — reintentando'+(espera?' en '+espera:'')+' (intento '+it.intentos+')';
       } else {
         medio='<span class="res-badge">PENDIENTE</span> &nbsp;Enviando <b>'+
-              (it.remite||'(sin destinatario)')+'</b>... el N se asigna al confirmar';
+              esc(it.remite||'(sin destinatario)')+'</b>... el N se asigna al confirmar';
       }
-      var acc='<button class="btn btn-danger btn-sm" onclick="descartarPendiente(\''+it.opId+'\')">Descartar</button>';
+      var acc=(it.rechazado?'<button class="btn btn-primary btn-sm" style="margin-right:4px" onclick="reintentarPendiente(\''+esc(it.opId)+'\')">Reintentar</button>':'')+
+              '<button class="btn btn-danger btn-sm" onclick="descartarPendiente(\''+esc(it.opId)+'\')">Descartar</button>';
       trR.innerHTML='<td class="num">—</td><td colspan="'+(cols-2)+'">'+medio+'</td><td style="white-space:nowrap">'+acc+'</td>';
       tbody.insertBefore(trR, tbody.firstChild);
     }
@@ -1158,9 +1115,9 @@ function abrirModal(idx){
       campoNo.value='No disponible';
       btnG.disabled=true;
       chip.className='res-chip warn show';
-      chip.innerHTML='&#9888; <b>Falta publicar la version '+VERSION_MINIMA+' del Apps Script</b>'+(BACKEND_VER?' (el servidor responde la '+BACKEND_VER+')':'')+'. '+
-                     'Hasta entonces no se pueden crear registros: el servidor los guardaria sin numero. '+
-                     'Editar y borrar si funcionan.';
+      chip.innerHTML='&#9888; <b>Falta publicar la versión '+VERSION_MINIMA+' del Apps Script</b>'+(BACKEND_VER?' (el servidor responde la '+BACKEND_VER+')':'')+'. '+
+                     'Hasta entonces no se pueden crear registros: el servidor los guardaría sin número. '+
+                     'Editar y borrar sí funcionan.';
       document.getElementById('modal-doc').classList.add('show');
       modalSnapshot = fotoModal();
       // Re-comprobar: si el Apps Script ya se actualizo, el aviso se quita solo
@@ -1174,53 +1131,16 @@ function abrirModal(idx){
     campoNo.className = 'no-field';
     btnG.disabled = false;               // se puede escribir de una vez
     chip.className = 'res-chip ok show';
-    chip.innerHTML = '&#128221; El numero se asigna al guardar (sera aprox. el <b>N ' + aprox +
-                     '</b>). Nadie mas puede quedarse con el tuyo.';
-    syncStatus('ok', enLinea() ? 'Listo' : 'Sin conexion — se enviara al volver');
+    chip.innerHTML = '&#128221; El número se asigna al guardar (será aprox. el <b>N ' + aprox +
+                     '</b>). Nadie más puede quedarse con el tuyo.';
+    syncStatus('ok', enLinea() ? 'Listo' : 'Sin conexión — se enviará al volver');
   }
   document.getElementById('modal-doc').classList.add('show');
   modalSnapshot = fotoModal();
 }
 
-function abrirModalDirecto(m){
-  var datos=DB[tipoActual]||[];
-  editIdx=datos.indexOf(m);
-  var t=getTipo(tipoActual);
-  document.getElementById('m-icon').innerHTML=t.icon;
-  document.getElementById('m-titulo').textContent='Editar '+t.label;
-  var esCirug=(tipoActual==='Cirugia'), esHoja=(tipoActual==='Instruccion');
-  document.getElementById('campos-std').style.display=esCirug?'none':'';
-  document.getElementById('campos-cirug').style.display=esCirug?'':'none';
-  document.getElementById('campo-fact').style.display=esHoja?'':'none';
-  var _hoy=(function(){
-    var d=new Date();
-    return String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+String(d.getFullYear()).slice(2);
-  })();
-  if(esCirug){
-    document.getElementById('m-fecha').value=m.fecha||_hoy;
-    document.getElementById('m-cir-remite').value=m.remite||'';
-    document.getElementById('m-cir-clave').value=m.clave||'';
-    document.getElementById('m-cir-centro').value=m.centro||'';
-    document.getElementById('m-cir-hospital').value=m.hospital||'';
-    document.getElementById('m-cir-monto').value=m.monto||'';
-    document.getElementById('m-cir-diag').value=m.diagnostico||'';
-  } else {
-    document.getElementById('m-remite').value=m.remite||'';
-    document.getElementById('m-resp').value=m.resp||'';
-    document.getElementById('m-fecha').value=m.fecha||_hoy;
-    document.getElementById('m-asunto').value=m.asunto||'';
-    document.getElementById('m-fact').value=m.fact||'';
-  }
-  // Guardar número original en variable global protegida
-  editNo = m.no; editAnio = anioDe(m);
-  document.getElementById('m-no').value=m.no;
-  document.getElementById('m-no').className='no-field';
-  document.getElementById('m-res-estado').className='res-chip';
-  document.getElementById('btn-guardar').disabled=false;
-  syncStatus('ok','Listo');
-  document.getElementById('modal-doc').classList.add('show');
-  modalSnapshot = fotoModal();
-}
+function abrirModalDirecto(m){ abrirModal((DB[tipoActual]||[]).indexOf(m)); }
+
 var CAMPOS_MODAL = ['m-fecha','m-remite','m-resp','m-asunto','m-fact','m-cir-remite','m-cir-clave',
                     'm-cir-centro','m-cir-hospital','m-cir-monto','m-cir-diag'];
 var modalSnapshot = '';
@@ -1244,16 +1164,16 @@ function intentarCerrarModal(){
   var msg, nota, suave=false;
   if(esNuevo){
     msg = 'Vas a cancelar este nuevo registro.';
-    nota = 'Se pierde lo que escribiste. No queda ningun numero usado: el N se asigna al guardar.';
+    nota = 'Se pierde lo que escribiste. No queda ningún número usado: el N se asigna al guardar.';
   } else {
     msg = 'Vas a salir sin guardar los cambios del <b>N '+editNo+'</b>.';
-    nota = 'Los cambios que hiciste no se guardaran.';
+    nota = 'Los cambios que hiciste no se guardarán.';
     suave = true;
   }
   confirmar({
     icono:'&#9888;', titulo:'Cancelar sin guardar',
     mensaje:msg, nota:nota, notaSuave:suave,
-    textoSi:'Si, cancelar', textoNo:'No, seguir aqui'
+    textoSi:'Sí, cancelar', textoNo:'No, seguir aqui'
   }, cerrarModal);
 }
 
@@ -1264,17 +1184,26 @@ function cerrarModal(){
   document.getElementById('m-no').className='no-field';
   editIdx=null; editNo=null; editAnio=null;
 }
-function editar(idx){ abrirModal(idx); }
+function buscarReg(tipo,no,anio){
+  return (DB[tipo]||[]).filter(function(d){ return d.no===no && (!anio || anioDe(d)===String(anio)); });
+}
+function avisoRepetido(l){
+  return 'El N '+l[0].no+' está repetido '+l.length+' veces. El sistema solo puede trabajar con el primero de la hoja, que es el que se muestra aquí. '+
+         'Para corregir los otros, cámbiales el número en la hoja de Google.';
+}
 function editarPorNo(no,anio){
-  var datos=DB[tipoActual]||[];
-  var idx=datos.findIndex(function(d){return d.no===no && (!anio || anioDe(d)===String(anio));});
-  if(idx!==-1) abrirModalDirecto(datos[idx]);
-  else alert('No se encontró registro N '+no);
+  var l=buscarReg(tipoActual,no,anio);
+  if(!l.length){ toast('No se encontró el registro N '+no+'. Pulsa Actualizar.','warn'); return; }
+  if(l.length===1){ abrirModalDirecto(l[0]); return; }
+  confirmar({
+    icono:'&#9888;', titulo:'Número repetido',
+    mensaje:'Vas a editar el <b>N '+no+'</b> dirigido a <b>'+esc(l[0].remite||'(sin destinatario)')+'</b>.',
+    nota:avisoRepetido(l), notaSuave:true, textoSi:'Editar este', textoNo:'No, regresar', claseSi:'btn-primary'
+  }, function(){ abrirModalDirecto(l[0]); });
 }
 function eliminarPorNo(no,anio){
-  var datos=DB[tipoActual]||[];
-  var idx=datos.findIndex(function(d){return d.no===no && (!anio || anioDe(d)===String(anio));});
-  if(idx!==-1) eliminar(idx);
+  var l=buscarReg(tipoActual,no,anio);
+  if(l.length) eliminar(l);
 }
 
 /* ============================================================
@@ -1326,21 +1255,35 @@ function verificarBackend(cb){
     BACKEND_OK  = !!(res && res.ok && BACKEND_VER >= VERSION_MINIMA);
     if(!BACKEND_OK){
       syncStatus('err','Falta publicar el Apps Script');
-      toast('El servidor responde con la version '+(BACKEND_VER||'anterior')+
-            '. Falta publicar la version '+VERSION_MINIMA+' del Apps Script.','error');
+      toast('El servidor responde con la versión '+(BACKEND_VER||'anterior')+
+            '. Falta publicar la versión '+VERSION_MINIMA+' del Apps Script.','error');
     }
     render();
     if(cb) cb(BACKEND_OK);
   });
 }
 
+/* Puede haber dos ventanas abiertas: la cola se relee del equipo antes de cada
+   cambio, para que una no borre lo que la otra dejo pendiente. */
+var colaSinDisco = false;
 function colaCargar(){
+  if(colaSinDisco) return;
   try{ var v=JSON.parse(localStorage.getItem(COLA_KEY)||'[]'); COLA=Array.isArray(v)?v:[]; }
-  catch(e){ COLA=[]; }
+  catch(e){}
 }
 function colaGuardar(){
-  try{ localStorage.setItem(COLA_KEY, JSON.stringify(COLA)); }catch(e){}
+  try{ localStorage.setItem(COLA_KEY, JSON.stringify(COLA)); colaSinDisco=false; }catch(e){ colaSinDisco=true; }
 }
+function colaCambiar(opId, d){
+  colaCargar();
+  for(var i=0;i<COLA.length;i++) if(COLA[i].opId===opId) for(var k in d) COLA[i][k]=d[k];
+  colaGuardar();
+}
+function reintentarPendiente(opId){
+  colaCambiar(opId,{rechazado:'',rechazos:0,proximo:0});
+  render(); procesarCola(true);
+}
+window.addEventListener('storage', function(e){ if(e.key===COLA_KEY && usuarioActual){ colaCargar(); render(); } });
 
 // Numero de referencia que se muestra al abrir la ventana.
 // Es solo informativo: el definitivo lo pone el servidor.
@@ -1348,7 +1291,7 @@ function numeroAproximado(tipo){
   var anio=String(new Date().getFullYear());
   var lista=DB[tipo]||[], mx=0;
   for(var i=0;i<lista.length;i++){
-    if(String(lista[i].anio||anio)!==anio) continue;
+    if(anioDe(lista[i])!==anio) continue;
     if(Number(lista[i].no)>mx) mx=Number(lista[i].no);
   }
   for(var j=0;j<COLA.length;j++) if(COLA[j].tipo===tipo) mx++;   // los que ya estan en cola
@@ -1367,6 +1310,7 @@ function encolarNuevo(p){
   p.intentos= 0;
   p.desde   = Date.now();
   p.proximo = 0;
+  colaCargar();
   COLA.push(p);
   colaGuardar();
   render(); pintarReservas();
@@ -1374,6 +1318,7 @@ function encolarNuevo(p){
 }
 
 function quitarDeCola(opId){
+  colaCargar();
   for(var i=COLA.length-1;i>=0;i--) if(COLA[i].opId===opId) COLA.splice(i,1);
   colaGuardar();
 }
@@ -1397,16 +1342,17 @@ function vigilarCola(){
 function procesarCola(inmediato){
   vigilarCola();
   if(colaEnviando) return;
-  if(!COLA.length){ if(!guardandoAhora) syncStatus('ok','Sincronizado'); return; }
+  colaCargar();
+  if(!COLA.length) return;
 
   var it = null;
-  for(var i=0;i<COLA.length;i++){ if(!COLA[i].proximo || COLA[i].proximo<=Date.now()){ it=COLA[i]; break; } }
-  if(!it) return;
+  for(var i=0;i<COLA.length;i++){ if(!COLA[i].rechazado && (!COLA[i].proximo || COLA[i].proximo<=Date.now())){ it=COLA[i]; break; } }
+  if(!it){ if(COLA.some(function(c){ return c.rechazado; })) syncStatus('err','Hay registros sin guardar'); return; }
 
   if(!enLinea() && !inmediato && it.intentos>0){
     // navigator.onLine se equivoca a menudo (VPN, wifi captivo). Se respeta
     // como pista, pero igual se reintenta cuando toca el turno del elemento.
-    syncStatus('err','Sin conexion — '+COLA.length+' pendiente'+(COLA.length>1?'s':''));
+    syncStatus('err','Sin conexión — '+COLA.length+' pendiente'+(COLA.length>1?'s':''));
     if(it.proximo > Date.now()) return;
   }
   if(BACKEND_OK===false){
@@ -1432,6 +1378,7 @@ function procesarCola(inmediato){
     colaEnviando = false;
 
     if(!err && res && res.ok && res.no){
+      escrituras++;
       quitarDeCola(it.opId);
       DB[it.tipo] = DB[it.tipo] || [];
       DB[it.tipo].push({no:Number(res.no), remite:it.remite, resp:it.resp, fecha:it.fecha,
@@ -1440,10 +1387,10 @@ function procesarCola(inmediato){
                         anio:it.anio, nueva:true});
       actualizarTabs(); poblarResp(); render();
       hideLoad();
-      toast(res.duplicado ? 'Ya estaba guardado como N '+res.no+' — no se duplico'
+      toast(res.duplicado ? 'Ya estaba guardado como N '+res.no+' — no se duplicó'
                           : 'Registro N '+res.no+' guardado');
-      registrarBitacora('Agrego', getTipo(it.tipo).label, res.no, 'Nuevo registro');
-      if(COLA.length){ procesarCola(true); }
+      registrarBitacora('Agrego', getTipo(it.tipo).label, res.no, 'Nuevo registro', it.usuario);
+      if(COLA.some(function(c){ return !c.rechazado; })){ procesarCola(true); }
       else {
         syncStatus('ok','Sincronizado');
         setTimeout(function(){ guardandoAhora=false; cargarTipo(it.tipo); }, 1200);
@@ -1455,32 +1402,31 @@ function procesarCola(inmediato){
       // Contesto bien pero no asigno numero: es el script viejo.
       // Se detiene la cola en vez de reintentar y seguir ensuciando la hoja.
       BACKEND_OK=false;
-      it.intentos++; it.proximo = Date.now()+60000; colaGuardar();
+      colaCambiar(it.opId,{intentos:(it.intentos||0)+1, proximo:Date.now()+60000});
       hideLoad(); guardandoAhora=false; render();
       syncStatus('err','Falta actualizar el Apps Script');
-      toast('El servidor no asigno numero: falta publicar la nueva version del Apps Script.','error');
+      toast('El servidor no asignó número: falta publicar la nueva versión del Apps Script.','error');
       return;
     }
 
     if(!err && res && res.ok===false){
-      // El servidor contesto y rechazo el registro: no tiene caso reintentar
-      quitarDeCola(it.opId);
+      // El servidor contesto que no. Puede ser pasajero (otra persona guardando):
+      // se prueba tres veces y despues queda a la vista. Nunca se borra lo escrito.
+      var motivo=String(res.error||'motivo desconocido'), veces=(it.rechazos||0)+1;
+      colaCambiar(it.opId, veces<3 ? {rechazos:veces, proximo:Date.now()+veces*4000} : {rechazos:veces, rechazado:motivo});
       hideLoad(); guardandoAhora=false; render();
-      syncStatus('err','Rechazado por el servidor');
-      toast('El servidor rechazo el registro: '+(res.error||'motivo desconocido'),'error');
+      syncStatus('err','El servidor no guardó el registro');
+      if(veces>=3) toast('El servidor no guardó el registro: '+motivo+'. Queda en la lista para reintentar.','error');
       return;
     }
 
     // Sin respuesta: NO se descarta ni se reintenta a ciegas.
     // Se vuelve a enviar con el MISMO opId, asi que si la fila ya
     // se escribio el servidor devuelve ese mismo numero.
-    it.intentos++;
-    var esperas=[3000,6000,12000,25000,45000,60000];
-    it.proximo = Date.now() + esperas[Math.min(it.intentos-1, esperas.length-1)];
-    it.ultimoError = String((err&&err.message)||'sin respuesta');
-    colaGuardar();
+    var esperas=[3000,6000,12000,25000,45000,60000], van=(it.intentos||0)+1;
+    colaCambiar(it.opId,{intentos:van, proximo:Date.now()+esperas[Math.min(van-1, esperas.length-1)], ultimoError:String((err&&err.message)||'sin respuesta')});
     hideLoad(); guardandoAhora=false; render();
-    syncStatus('err', (enLinea()?'Reintentando':'Sin conexion')+' — '+COLA.length+' pendiente'+(COLA.length>1?'s':''));
+    syncStatus('err', (enLinea()?'Reintentando':'Sin conexión')+' — '+COLA.length+' pendiente'+(COLA.length>1?'s':''));
   });
 }
 
@@ -1492,8 +1438,8 @@ function iniciarCola(){
   if(COLA.length) procesarCola(true);
 }
 
-window.addEventListener('online',  function(){ toast('Conexion restablecida'); procesarCola(true); });
-window.addEventListener('offline', function(){ syncStatus('err','Sin conexion'); render(); });
+window.addEventListener('online',  function(){ toast('Conexión restablecida'); procesarCola(true); });
+window.addEventListener('offline', function(){ syncStatus('err','Sin conexión'); render(); });
 
 function guardar(){
   // Capturar el modo ANTES de cerrar el modal (cerrarModal resetea editNo/editIdx)
@@ -1529,10 +1475,15 @@ function guardar(){
     if(!remite||!resp){toast('Complete destinatario y responsable','warn');return;}
   }
   if(esEdicion && !noVal){toast('Error en el N de registro','error');return;}
-  // El numero apartado se usa tal cual: no se recalcula ni se cede
-  cerrarModal();
-  var datos=DB[tipoActual];
+  var tipoG=tipoActual, viejo=esEdicion?(buscarReg(tipoG,noEdicion,anioEdicion)[0]||null):null;
+  // Una fecha antigua mal escrita no impide corregir lo demas
+  if(fecha && !fechaValida(fecha) && !(viejo && viejo.fecha===fecha)){toast('La fecha no es válida. Escríbela como dd/mm/aa','warn');return;}
+  if(fact && !fechaValida(fact) && !(viejo && viejo.fact===fact)){toast('La fecha de actividad no es válida. Escríbela como dd/mm/aa','warn');return;}
+  if(!cabe([tipoG,remite,resp,fecha,asunto,fact,clave,centro,hospital,monto,diagnostico,esCirug?[remite,clave,centro,hospital,monto,diagnostico]:'',new Array(500).join('x')])){
+    toast('El texto es demasiado largo para guardarse. Acórtalo un poco.','warn');return;
+  }
   if(!esEdicion){
+    cerrarModal();
     // Lo nuevo siempre es del año actual: si se estaba viendo un año cerrado, volver al actual
     if(anioVista!=='' && anioVista!==anioActual) fijarAnio(anioActual);
     // No se escribe directo: el registro entra en la cola de envio.
@@ -1544,59 +1495,68 @@ function guardar(){
     });
   } else {
     // Buscar el registro por su numero original (indice calculado en este momento)
-    var idxLocal = -1;
-    for(var k=0;k<datos.length;k++){ if(datos[k].no===noEdicion && (!anioEdicion || anioDe(datos[k])===anioEdicion)){ idxLocal=k; break; } }
-    var orig = idxLocal!==-1 ? datos[idxLocal] : null;
-    var anioEdit = orig ? anioDe(orig) : (anioEdicion || anioActual);
-    guardandoAhora = true;
+    var anioEdit = viejo ? anioDe(viejo) : (anioEdicion || anioActual);
+    var btnG=document.getElementById('btn-guardar');
+    guardandoAhora = true; btnG.disabled=true;
     showLoad('Actualizando...');
     var esCirugEdit=(tipoActual==='Cirugia');
     var editData={accion:'editar',tipo:tipoActual,no_original:noEdicion,no:noEdicion,remite:remite,resp:resp,fecha:fecha,asunto:asunto,fact:fact,clave:clave,centro:centro,hospital:hospital,monto:monto,diagnostico:diagnostico,anio:anioEdit};
     if(esCirugEdit) editData.cols=[noVal,remite,clave,centro,fecha,hospital,monto,diagnostico];
     apiPost(editData,function(err,res){
-      guardandoAhora = false;
+      guardandoAhora = false; btnG.disabled=false;
       if(!err&&res&&res.ok){
+        escrituras++;
+        cerrarModal();
+        var datos=DB[tipoG], idxLocal=datos.indexOf(buscarReg(tipoG,noEdicion,anioEdicion)[0]);
         var nuevoObj={no:noVal,remite:remite,resp:resp,fecha:fecha,asunto:asunto,fact:fact,clave:clave,centro:centro,hospital:hospital,monto:monto,diagnostico:diagnostico,anio:anioEdit,nueva:false};
         if(idxLocal!==-1) datos[idxLocal]=nuevoObj; else datos.push(nuevoObj);
         poblarResp(); render(); syncStatus('ok','Sincronizado'); toast('Registro N '+noVal+' actualizado');
-        registrarBitacora('Edito', getTipo(tipoActual).label, noVal, 'Registro modificado');
-      } else { toast('Error al actualizar','error'); syncStatus('err','Error al actualizar'); }
+        registrarBitacora('Edito', getTipo(tipoG).label, noVal, 'Registro modificado');
+      } else {                                   // la ventana sigue abierta: no se pierde lo escrito
+        toast(err?'Sin respuesta del servidor. Lo que escribiste sigue aquí: vuelve a pulsar Guardar.':'No se pudo actualizar: '+(res&&res.error||'motivo desconocido'),'error');
+        syncStatus('err','Error al actualizar');
+      }
       hideLoad();
     });
   }
 }
 
-function eliminar(idx){
-  var d=DB[tipoActual][idx];
-  var t=getTipo(tipoActual);
+function eliminar(l){
+  var d=l[0], t=getTipo(tipoActual);
   confirmar({
     icono:'&#128465;', titulo:'Borrar registro',
     mensaje:'Vas a borrar el <b>N '+d.no+'</b> de '+t.label+' (a\u00f1o <b>'+anioDe(d)+'</b>)'+
-            (d.remite?'<br>A quien se remite: <b>'+d.remite+'</b>':'')+
-            (d.asunto?'<br>Asunto: <b>'+d.asunto+'</b>':''),
-    nota:'Se borra tambien del Google Sheets y no se puede recuperar.',
-    textoSi:'Si, borrar', textoNo:'No, cancelar'
-  }, function(){ eliminarConfirmado(idx); });
+            (d.remite?'<br>A quien se remite: <b>'+esc(d.remite)+'</b>':'')+
+            (d.asunto?'<br>Asunto: <b>'+esc(d.asunto)+'</b>':''),
+    nota:(l.length>1?avisoRepetido(l)+'<br><br>':'')+'Se borra también de la hoja de Google y no se puede recuperar.',
+    textoSi:'Sí, borrar', textoNo:'No, cancelar'
+  }, function(){ eliminarConfirmado(tipoActual, d.no, anioDe(d)); });
 }
 
-function eliminarConfirmado(idx){
-  var d=DB[tipoActual][idx];
-  if(!d) return;
+/* Se identifica por numero y año, no por su lugar en la lista: la lista se
+   refresca sola y el lugar podia ser ya el de otro registro. */
+function eliminarConfirmado(tipo, no, anio){
   showLoad('Eliminando...');
-  apiPost({accion:'eliminar',tipo:tipoActual,no:d.no,anio:anioDe(d)},function(err,res){
+  guardandoAhora = true;
+  apiPost({accion:'eliminar',tipo:tipo,no:no,anio:anio},function(err,res){
+    guardandoAhora = false;
     if(!err&&res&&res.ok){
-      DB[tipoActual].splice(idx,1); actualizarTabs(); poblarResp(); render();
-      syncStatus('ok','Sincronizado'); toast('Registro N '+d.no+' eliminado','warn');
-      registrarBitacora('Elimino', getTipo(tipoActual).label, d.no, 'Registro eliminado');
-    } else { toast('Error al eliminar','error'); }
+      escrituras++;
+      var i=DB[tipo].indexOf(buscarReg(tipo,no,anio)[0]);
+      if(i!==-1) DB[tipo].splice(i,1);
+      actualizarTabs(); poblarResp(); render();
+      syncStatus('ok','Sincronizado'); toast('Registro N '+no+' eliminado','warn');
+      registrarBitacora('Elimino', getTipo(tipo).label, no, 'Registro eliminado');
+    } else if(err){                              // pudo haberse borrado: se comprueba leyendo la hoja
+      toast('Sin respuesta del servidor. Revisa si el N '+no+' sigue en la lista.','error');
+      cargarTipo(tipo);
+    } else { toast('No se pudo eliminar: '+(res&&res.error||'motivo desconocido'),'error'); }
     hideLoad();
   });
 }
 
 document.getElementById('m-cir-monto').addEventListener('blur',function(){
-  var v=this.value.replace(/[^0-9.]/g,'');
-  if(!v) return;
-  var n=parseFloat(v);
+  var n=aNumero(this.value);
   if(!isNaN(n)) this.value=n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
 });
 
@@ -1627,121 +1587,55 @@ document.getElementById('m-fact-picker').addEventListener('change',function(){
 });
 
 function exportarCSV(){
+  var datos=filtrar();
+  if(!datos.length){ toast('No hay registros en pantalla para descargar','warn'); return; }
+  // Comillas dobladas, y un apostrofo si el texto empieza como formula
+  function c(v){ v=String(v==null?'':v); if(/^[=+@\-\t\r]/.test(v) && isNaN(Number(v))) v="'"+v; return '"'+v.replace(/"/g,'""')+'"'; }
   var t=getTipo(tipoActual);
-  var csv='Tipo,N,A quien se remite,Realizado por,Fecha,Asunto,Fecha Actividad,Clave,Centro,Hospital,Monto,Diagnostico,Ano\n';
-  var datos=DB[tipoActual]||[];
-  for(var i=0;i<datos.length;i++){
-    var d=datos[i];
-    csv+='"'+t.label+'","'+d.no+'","'+(d.remite||'')+'","'+(d.resp||'')+'","'+(d.fecha||'')+'","'+(d.asunto||'')+'","'+(d.fact||'')+'","'+(d.clave||'')+'","'+(d.centro||'')+'","'+(d.hospital||'')+'","'+(d.monto||'')+'","'+(d.diagnostico||'')+'","'+(d.anio||'')+'"\n';
-  }
-  var blob=new Blob(['﻿'+csv],{type:'text/csv;charset=utf-8;'});
-  var a=document.createElement('a'); a.href=URL.createObjectURL(blob);
-  a.download='control_'+tipoActual+'_'+String(new Date().getFullYear())+'.csv'; a.click();
+  var filas=[['Tipo','N','A quien se remite','Realizado por','Fecha','Asunto','Fecha Actividad','Clave','Centro','Hospital','Monto','Diagnóstico','Año']];
+  datos.forEach(function(d){ filas.push([t.label,d.no,d.remite,d.resp,d.fecha,d.asunto,d.fact,d.clave,d.centro,d.hospital,d.monto,d.diagnostico,anioDe(d)]); });
+  var blob=new Blob(['\ufeff'+filas.map(function(f){ return f.map(c).join(','); }).join('\r\n')],{type:'text/csv;charset=utf-8;'});
+  var a=document.createElement('a'), url=URL.createObjectURL(blob); a.href=url;
+  a.download='control_'+tipoActual+'_'+(anioVista||'todos')+'.csv';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(url); },4000);
 }
 
-function abrirUsuarios(){ renderUsuarios(); document.getElementById('modal-usu').classList.add('show'); }
+function usuariosDeEstaApp(){
+  return Portal.usuarios().filter(function(u){ return Portal.puede(u, 'Control_de_Documentos_DBS.html'); });
+}
+function abrirUsuarios(){
+  showLoad('Leyendo accesos...');
+  Portal.cargarUsuarios(function(e1){
+    leerAccesos(function(e2){
+      hideLoad();
+      if(e1||e2){ toast('No se pudieron leer los accesos. Revisa tu internet.','error'); return; }
+      renderUsuarios(); document.getElementById('modal-usu').classList.add('show');
+    });
+  });
+}
 function cerrarUsuarios(){ document.getElementById('modal-usu').classList.remove('show'); }
 
 function renderUsuarios(){
-  var tbody=document.getElementById('u-body');
-  tbody.innerHTML='';
-  for(var i=0;i<USUARIOS.length;i++){
-    var u=USUARIOS[i];
-    var esSelf=(u.id===usuarioActual.id), esProt=u.protegido;
-    var rolHtml='<span class="'+(u.rol==='admin'?'rol-admin':'rol-usuario')+'">'+(u.rol==='admin'?'Admin':'Usuario')+'</span>';
-    var acciones='';
-    if(!esSelf && !esProt){
-      acciones+='<button class="btn btn-primary btn-sm" style="margin-right:4px" data-uid="'+u.id+'" onclick="cambiarPass(this.dataset.uid)">Clave</button>';
-      acciones+='<button class="btn btn-morado btn-sm" style="margin-right:4px" data-uid="'+u.id+'" onclick="toggleRol(this.dataset.uid)">Rol</button>';
-      acciones+='<button class="btn btn-sm" style="background:#e0f4fd;color:#006680;margin-right:4px" data-uid="'+u.id+'" onclick="abrirPermisos(this.dataset.uid)">Acceso</button>';
-      acciones+='<button class="btn btn-danger btn-sm" data-uid="'+u.id+'" onclick="borrarUsuario(this.dataset.uid)">Borrar</button>';
-    } else {
-      acciones='<span style="font-size:11px;color:#8899aa">'+(esSelf?'(sesion activa)':'(protegido)')+'</span>';
-    }
-    var tr=document.createElement('tr');
-    tr.innerHTML='<td><div class="u-av">'+u.nombre.charAt(0).toUpperCase()+'</div></td>'
-      +'<td><strong>'+u.nombre+'</strong></td>'
-      +'<td><code style="font-size:12px;color:#005599">'+u.id+'</code></td>'
-      +'<td><span style="font-family:monospace;font-size:12px;color:#8899aa">'+u.pass+'</span></td>'
-      +'<td>'+rolHtml+'</td>'
-      +'<td style="white-space:nowrap">'+acciones+'</td>';
-    tbody.appendChild(tr);
-  }
-}
-
-function agregarUsuario(){
-  var nombre=document.getElementById('u-nombre').value.trim();
-  var id=document.getElementById('u-id').value.trim().toLowerCase().replace(/\s+/g,'');
-  var pass=document.getElementById('u-pass').value.trim();
-  var rol=document.getElementById('u-rol').value;
-  if(!nombre||!id||!pass){toast('Complete todos los campos','warn');return;}
-  for(var i=0;i<USUARIOS.length;i++){if(USUARIOS[i].id===id){toast('El ID ya existe','error');return;}}
-  USUARIOS.push({id:id,nombre:nombre,pass:pass,rol:rol,tabs:TODOS_TIPOS.slice()});
-  rebuildLoginSelect(); renderUsuarios(); guardarUsuariosEnSheets();
-  document.getElementById('u-nombre').value='';
-  document.getElementById('u-id').value='';
-  document.getElementById('u-pass').value='';
-  document.getElementById('u-rol').value='usuario';
-  toast('Usuario '+nombre+' agregado');
-}
-
-function borrarUsuario(uid){
-  var idx=-1;
-  for(var i=0;i<USUARIOS.length;i++){if(USUARIOS[i].id===uid){idx=i;break;}}
-  if(idx===-1){toast('Usuario no encontrado','error');return;}
-  var u=USUARIOS[idx];
-  if(u.protegido){toast('Usuario protegido','error');return;}
-  if(u.id===usuarioActual.id){toast('No puedes eliminar tu cuenta activa','error');return;}
-  confirmar({
-    icono:'&#128100;', titulo:'Borrar usuario',
-    mensaje:'Vas a borrar al usuario <b>'+u.nombre+'</b>.',
-    nota:'Perdera el acceso al sistema de inmediato.',
-    textoSi:'Si, borrar', textoNo:'No, cancelar'
-  }, function(){
-    var j=-1;
-    for(var k=0;k<USUARIOS.length;k++){ if(USUARIOS[k].id===uid){ j=k; break; } }
-    if(j===-1) return;
-    var nom=USUARIOS[j].nombre;
-    USUARIOS.splice(j,1);
-    rebuildLoginSelect(); renderUsuarios(); guardarUsuariosEnSheets();
-    toast('Usuario '+nom+' eliminado','warn');
-  });
-}
-
-function toggleRol(uid){
-  for(var i=0;i<USUARIOS.length;i++){
-    if(USUARIOS[i].id===uid){
-      USUARIOS[i].rol=USUARIOS[i].rol==='admin'?'usuario':'admin';
-      renderUsuarios(); guardarUsuariosEnSheets();
-      toast('Rol de '+USUARIOS[i].nombre+' cambiado a '+USUARIOS[i].rol);
-      return;
-    }
-  }
-}
-
-function cambiarPass(uid){
-  for(var i=0;i<USUARIOS.length;i++){
-    if(USUARIOS[i].id===uid){
-      var nueva=prompt('Nueva contrasena para '+USUARIOS[i].nombre+':');
-      if(!nueva||nueva.trim().length<4){toast('Contrasena muy corta (min 4 caracteres)','warn');return;}
-      USUARIOS[i].pass=nueva.trim();
-      renderUsuarios(); guardarUsuariosEnSheets();
-      toast('Contrasena de '+USUARIOS[i].nombre+' actualizada');
-      return;
-    }
-  }
+  document.getElementById('u-body').innerHTML=usuariosDeEstaApp().map(function(u){
+    var adm=u.rol==='admin', t=adm?TODOS_TIPOS:accesosDe(u.id);
+    return '<tr><td><div class="u-av">'+esc(String(u.nombre||u.id).charAt(0).toUpperCase())+'</div></td>'
+      +'<td><strong>'+esc(u.nombre)+'</strong></td>'
+      +'<td><code style="font-size:12px">'+esc(u.id)+'</code></td>'
+      +'<td><span class="'+(adm?'rol-admin':'rol-usuario')+'">'+(adm?'Admin':'Usuario')+'</span></td>'
+      +'<td>'+(t.length===TODOS_TIPOS.length?'Todas':t.map(function(p){ return esc(getTipo(p).label); }).join(', '))+'</td>'
+      +'<td>'+(adm?'':'<button class="btn btn-primary btn-sm" data-uid="'+esc(u.id)+'" onclick="abrirPermisos(this.dataset.uid)">Cambiar</button>')+'</td></tr>';
+  }).join('');
 }
 
 var permisosUID = null;
 
 function abrirPermisos(uid){
   permisosUID = uid;
-  var u = null;
-  for(var i=0;i<USUARIOS.length;i++){ if(USUARIOS[i].id===uid){u=USUARIOS[i];break;} }
+  var u = Portal.buscarUsuario(uid);
   if(!u){ toast('Usuario no encontrado','error'); return; }
-  if(!u.tabs || u.tabs.length===0) u.tabs = TODOS_TIPOS.slice();
   document.getElementById('perm-nombre').textContent = u.nombre;
-  var tabs = u.tabs;
+  var tabs = accesosDe(uid);
   var div = document.getElementById('perm-checks');
   div.innerHTML = '';
   for(var j=0;j<TIPOS.length;j++){
@@ -1768,36 +1662,49 @@ function guardarPermisos(){
   for(var i=0;i<checks.length;i++){
     if(checks[i].checked) tabs.push(checks[i].value);
   }
-  if(tabs.length===0){ toast('Selecciona al menos una pestana','warn'); return; }
-  for(var j=0;j<USUARIOS.length;j++){
-    if(USUARIOS[j].id===permisosUID){
-      USUARIOS[j].tabs = tabs;
-      if(usuarioActual && usuarioActual.id===permisosUID){
-        usuarioActual.tabs = tabs; construirTabs();
-      }
-      break;
-    }
-  }
-  guardarUsuariosEnSheets();
-  toast('Permisos guardados.','success');
-  cerrarPermisos();
+  if(tabs.length===0){ toast('Selecciona al menos una pestaña','warn'); return; }
+  var uid = permisosUID, btn = document.getElementById('btn-permisos'), u = Portal.buscarUsuario(uid);
+  btn.disabled = true;
+  function fin(msg){ btn.disabled=false; if(msg) toast(msg,'error'); }
+  // Se relee la hoja y solo se cambia la columna de pestanas de esa persona.
+  leerAccesos(function(err, filas){
+    if(err){ fin('No se pudo leer la lista. No se cambió nada.'); return; }
+    var fila = filas.filter(function(r){ return String(r[0]).trim().toLowerCase()===uid.toLowerCase(); })[0];
+    if(!fila){ fila=[uid, u?u.nombre:uid, '', 'usuario', 'false', '', '', '']; filas.push(fila); }
+    fila[5] = tabs.join('|');
+    var cuerpo={accion:'reescribir', tipo:'Usuarios', filas:filas};
+    if(!cabe(cuerpo)){ fin('La lista de usuarios es demasiado larga para guardarse.'); return; }
+    apiPost(cuerpo, function(e2,res){
+      if(e2||!res||!res.ok){ fin('No se guardaron los accesos. Intenta de nuevo.'); return; }
+      ACCESOS[uid.toLowerCase()] = tabs;
+      fin(); toast('Accesos guardados. Se aplican cuando la persona vuelva a abrir la app.');
+      renderUsuarios(); cerrarPermisos();
+    });
+  });
 }
 
-function registrarBitacora(accion, tipo, no, detalle){
+function registrarBitacora(accion, tipo, no, detalle, quien){
   var fecha = new Date().toLocaleString('es-HN');
-  var usuario = usuarioActual ? usuarioActual.nombre : 'Desconocido';
+  var usuario = quien || (usuarioActual ? usuarioActual.nombre : 'Desconocido');
   BITACORA.unshift({fecha:fecha,usuario:usuario,accion:accion,tipo:tipo,no:no,detalle:detalle||''});
   apiPost({accion:'agregar',tipo:'bitacora',cols:[fecha,usuario,accion,tipo,String(no),detalle||'']},
     function(err,res){ if(err||!res||!res.ok) console.log('Bitacora error'); });
 }
 
+/* La hoja puede haber convertido el texto en fecha: se muestra igual que las demas. */
+function fechaHora(v){
+  v=String(v||'');
+  if(/^\d{4}-\d\d-\d\dT/.test(v)){ var d=new Date(v); if(!isNaN(d)) return d.toLocaleString('es-HN'); }
+  return v;
+}
+
 function cargarBitacora(cb){
   apiGet('bitacora', function(err, rows){
-    if(err || !Array.isArray(rows)){ if(cb) cb(); return; }
+    if(err || !Array.isArray(rows)){ if(cb) cb(err||new Error('Respuesta no valida')); return; }
     BITACORA = [];
-    rows.filter(function(r){ return r[0] && String(r[0]).trim()!==''; })
+    rows.filter(function(r){ return r[0] && String(r[0]).trim()!=='' && String(r[0]).trim().toLowerCase()!=='fecha'; })
       .forEach(function(r){
-        BITACORA.push({fecha:String(r[0]||''),usuario:String(r[1]||''),accion:String(r[2]||''),tipo:String(r[3]||''),no:String(r[4]||''),detalle:String(r[5]||'')});
+        BITACORA.unshift({fecha:fechaHora(r[0]),usuario:String(r[1]||''),accion:String(r[2]||''),tipo:String(r[3]||''),no:String(r[4]||''),detalle:String(r[5]||'')});
       });
     if(cb) cb();
   });
@@ -1811,7 +1718,7 @@ function abrirActividad(){
   TIPOS.forEach(function(t){ (DB[t.id]||[]).forEach(function(d){ if(d.resp&&resps.indexOf(d.resp.trim())===-1) resps.push(d.resp.trim()); }); });
   resps.sort();
   selU.innerHTML='<option value="">Todos</option>';
-  resps.forEach(function(r){ selU.innerHTML+='<option value="'+r+'">'+r+'</option>'; });
+  resps.forEach(function(r){ selU.innerHTML+='<option value="'+esc(r)+'">'+esc(r)+'</option>'; });
   var anios=[String(new Date().getFullYear())]; var anioA=String(new Date().getFullYear());
   TIPOS.forEach(function(t){ (DB[t.id]||[]).forEach(function(d){ var a=anioDe(d); if(anios.indexOf(a)===-1) anios.push(a); }); });
   anios.sort().reverse();
@@ -1821,7 +1728,11 @@ function abrirActividad(){
   selT.innerHTML='<option value="">Todas</option>';
   TIPOS.forEach(function(t){ selT.innerHTML+='<option value="'+t.id+'">'+t.label+'</option>'; });
   renderActividad();
-  cargarBitacora(function(){ renderBitacora(); });
+  document.getElementById('bit-tbody').innerHTML='<tr><td colspan="5" style="text-align:center;padding:20px">Cargando...</td></tr>';
+  cargarBitacora(function(err){
+    if(err) document.getElementById('bit-tbody').innerHTML='<tr><td colspan="5" style="text-align:center;padding:20px">No se pudo leer la bitácora. Revisa tu internet.</td></tr>';
+    else renderBitacora();
+  });
   document.getElementById('modal-actividad').classList.add('show');
 }
 
@@ -1843,7 +1754,7 @@ function renderActividad(){
       var key=resp+'|'+t.id;
       if(!mapa[key]) mapa[key]={resp:resp,tipo:t.id,label:t.label,count:0,ultima:''};
       mapa[key].count++;
-      if(!mapa[key].ultima||d.fecha>mapa[key].ultima) mapa[key].ultima=d.fecha;
+      if(!mapa[key].ultima||claveFecha(d.fecha)>claveFecha(mapa[key].ultima)) mapa[key].ultima=d.fecha;
     });
   });
   var totales={};
@@ -1853,7 +1764,7 @@ function renderActividad(){
   Object.keys(totales).sort().forEach(function(r){
     cards.innerHTML+='<div style="background:#e8f0f8;border-radius:6px;padding:8px;text-align:center;border:1.5px solid #c8d4e4;">'
       +'<div style="font-family:Barlow Condensed,sans-serif;font-weight:700;font-size:20px;color:#003366;">'+totales[r]+'</div>'
-      +'<div style="font-size:10px;color:#8899aa;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">'+r+'</div></div>';
+      +'<div style="font-size:10px;color:#8899aa;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">'+esc(r)+'</div></div>';
   });
   if(!Object.keys(totales).length) cards.innerHTML='<div style="color:#8899aa;font-style:italic;padding:10px;">Sin registros.</div>';
   var tbody=document.getElementById('act-tbody');
@@ -1864,10 +1775,10 @@ function renderActividad(){
   } else {
     filas.forEach(function(f){
       tbody.innerHTML+='<tr style="border-bottom:1px solid #c8d4e4;">'
-        +'<td style="padding:8px 12px;font-weight:500;">'+f.resp+'</td>'
+        +'<td style="padding:8px 12px;font-weight:500;">'+esc(f.resp)+'</td>'
         +'<td style="padding:8px 12px;color:#8899aa;">'+f.label+'</td>'
         +'<td style="padding:8px 12px;text-align:center;font-family:Barlow Condensed,sans-serif;font-weight:700;font-size:16px;color:#003366;">'+f.count+'</td>'
-        +'<td style="padding:8px 12px;color:#8899aa;font-size:12px;">'+f.ultima+'</td></tr>';
+        +'<td style="padding:8px 12px;color:#8899aa;font-size:12px;">'+esc(f.ultima)+'</td></tr>';
     });
   }
 }
@@ -1880,11 +1791,11 @@ function renderBitacora(){
     var color=b.accion==='Elimino'?'#fde0e0':b.accion==='Edito'?'#fff8e6':'#dff0e8';
     var tcolor=b.accion==='Elimino'?'#b02020':b.accion==='Edito'?'#c07000':'#1a7a44';
     tbody.innerHTML+='<tr style="border-bottom:1px solid #c8d4e4;">'
-      +'<td style="padding:8px 12px;font-size:12px;color:#8899aa;">'+b.fecha+'</td>'
-      +'<td style="padding:8px 12px;font-weight:500;">'+b.usuario+'</td>'
-      +'<td style="padding:8px 12px;"><span style="background:'+color+';color:'+tcolor+';padding:2px 8px;border-radius:10px;font-size:11px;font-weight:700;">'+b.accion+'</span></td>'
-      +'<td style="padding:8px 12px;color:#8899aa;">'+b.tipo+'</td>'
-      +'<td style="padding:8px 12px;font-size:12px;">'+b.detalle+' (N '+b.no+')</td></tr>';
+      +'<td style="padding:8px 12px;font-size:12px;color:#8899aa;">'+esc(b.fecha)+'</td>'
+      +'<td style="padding:8px 12px;font-weight:500;">'+esc(b.usuario)+'</td>'
+      +'<td style="padding:8px 12px;"><span style="background:'+color+';color:'+tcolor+';padding:2px 8px;border-radius:10px;font-size:11px;font-weight:700;">'+esc({Agrego:'Agregó',Edito:'Editó',Elimino:'Eliminó'}[b.accion]||b.accion)+'</span></td>'
+      +'<td style="padding:8px 12px;color:#8899aa;">'+esc(b.tipo)+'</td>'
+      +'<td style="padding:8px 12px;font-size:12px;">'+esc(b.detalle)+' (N '+esc(b.no)+')</td></tr>';
   });
 }
 
@@ -1908,7 +1819,9 @@ document.getElementById('modal-confirmar').addEventListener('click', function(e)
 document.addEventListener('keydown', function(e){
   if(e.key==='Escape'){
     if(confirmarAbierto()){ cerrarConfirmar(false); return; }
-    if(document.getElementById('modal-doc').classList.contains('show')) intentarCerrarModal();
+    if(document.getElementById('modal-doc').classList.contains('show')){ intentarCerrarModal(); return; }
+    if(document.getElementById('modal-permisos').classList.contains('show')){ cerrarPermisos(); return; }
+    cerrarUsuarios(); cerrarActividad();
   }
 });
 document.getElementById('modal-doc').addEventListener('click',function(e){if(e.target===this)intentarCerrarModal();});
@@ -1922,85 +1835,17 @@ document.getElementById('filtro-anio').addEventListener('change', function(){ fi
 // Si cierran la pestana con un numero apartado, se intenta devolverlo de
 // inmediato; si no alcanza, el servidor lo libera solo por vencimiento.
 window.addEventListener('beforeunload', function(ev){
-  colaGuardar();
-  if(!COLA.length) return;   // nada apartado que devolver: solo avisar si falta enviar
+  if(!COLA.length || !Portal.sesion()) return;   // nada apartado que devolver: solo avisar si falta enviar
   ev.preventDefault();
-  ev.returnValue='Hay '+COLA.length+' registro(s) sin enviar. Se reenviaran al volver a entrar.';
+  ev.returnValue='Hay '+COLA.length+' registro(s) sin enviar. Se reenviarán al volver a entrar.';
   return ev.returnValue;
 });
+
+entrar();
 
 // Nota: los datos se cargan al iniciar sesion (completarLogin), no antes.
 // Esto evita 6 peticiones innecesarias al Apps Script al abrir la pagina.
 
-</script>
-<!-- PORTAL-DBS-AUTOENTRAR -->
-<script>
-/* Acceso unico del Portal DBS.
-   Esta app ya no pide contrasena: la unica clave del sistema es la de
-   index.html. Aqui solo se decide con que nombre se entra, para que la
-   bitacora y los permisos sigan siendo correctos.
-     1. Si vienes del portal, entra con tu mismo usuario.
-     2. Si abres el archivo directo, entra con 'admin'.
-   Si algo falla, queda visible el selector de usuario, sin contrasena. */
-(function () {
-  'use strict';
-  var USUARIO_POR_DEFECTO = 'admin';
-
-  function delPortal() {
-    var d = null;
-    try { d = JSON.parse(localStorage.getItem('enee_sso_v1') || 'null'); } catch (e) { return null; }
-    if (!d || !d.id) return null;
-    if (Date.now() - (d.ts || 0) > 12 * 60 * 60 * 1000) return null;   // sesion de mas de 12 h
-    return String(d.id).toLowerCase();
-  }
-
-  var intentos = 0, entrado = false;
-
-  function elegir(sel) {
-    var quiero = [delPortal(), USUARIO_POR_DEFECTO];
-    for (var q = 0; q < quiero.length; q++) {
-      if (!quiero[q]) continue;
-      for (var i = 0; i < sel.options.length; i++) {
-        var v = String(sel.options[i].value || '');
-        if (v && v.toLowerCase() === quiero[q]) return v;
-      }
-    }
-    for (var k = 0; k < sel.options.length; k++) {
-      if (sel.options[k].value) return sel.options[k].value;   // el primero que exista
-    }
-    return '';
-  }
-
-  function paso() {
-    if (entrado) return;
-    if (++intentos > 60) { mostrarLogin(); return; }             // ~15 s como maximo
-
-    var pant = document.getElementById('login-screen');
-    if (pant && pant.style.display === 'none') { entrado = true; return; }   // ya entro
-
-    var sel = document.getElementById('l-usuario');
-    var btn = document.getElementById('btn-ingresar');
-    if (!sel || !btn || btn.disabled || !elegir(sel)) { setTimeout(paso, 250); return; }
-
-    sel.value = elegir(sel);
-    entrado = true;
-    try { doLogin(); } catch (e) { mostrarLogin(); }
-  }
-
-  function mostrarLogin() {
-    var pant = document.getElementById('login-screen');
-    if (pant) pant.style.visibility = '';
-  }
-
-  // Mientras intenta entrar, no se ve la pantalla de login: evita el parpadeo.
-  var pant0 = document.getElementById('login-screen');
-  if (pant0) pant0.style.visibility = 'hidden';
-  setTimeout(mostrarLogin, 16000);   // red de seguridad
-
-  if (document.readyState === 'loading')
-    document.addEventListener('DOMContentLoaded', function () { setTimeout(paso, 200); });
-  else setTimeout(paso, 200);
-})();
 </script>
 <!-- RESPALDO-MENSUAL-DBS -->
 <script>
@@ -2032,10 +1877,10 @@ window.addEventListener('beforeunload', function(ev){
     hojas: function(obj){
       var h = [], i;
       var etqStd = {no:'No.', remite:'Remitido a', resp:'Realizado por', fecha:'Fecha',
-                    asunto:'Asunto', fact:'Fecha actividad', anio:'Anio'};
+                    asunto:'Asunto', fact:'Fecha actividad', anio:'Año'};
       var etqCir = {no:'No.', remite:'Paciente', clave:'Clave', centro:'Centro de trabajo',
                     fecha:'Fecha', hospital:'Hospital', monto:'Monto',
-                    diagnostico:'Diagnostico', anio:'Anio'};
+                    diagnostico:'Diagnóstico', anio:'Año'};
       for(i = 0; i < TIPOS.length; i++){
         var t = TIPOS[i].id, cir = (t === 'Cirugia');
         h.push(obj(TIPOS[i].label || t, DB[t] || [],
@@ -2043,15 +1888,14 @@ window.addEventListener('beforeunload', function(ev){
               : ['no','remite','resp','fecha','asunto','fact','anio'],
           cir ? etqCir : etqStd, true));
       }
-      h.push(obj('Bitacora', BITACORA || [],
+      h.push(obj('Bitácora', BITACORA || [],
         ['fecha','usuario','accion','tipo','no','detalle'],
-        {fecha:'Fecha', usuario:'Usuario', accion:'Accion', tipo:'Tipo', no:'No.', detalle:'Detalle'}, true));
-      var us = [];
-      for(i = 0; i < USUARIOS.length; i++)
-        us.push({id:USUARIOS[i].id, nombre:USUARIOS[i].nombre, rol:USUARIOS[i].rol,
-                 tabs:(USUARIOS[i].tabs || []).join(' | ')});
+        {fecha:'Fecha', usuario:'Usuario', accion:'Acción', tipo:'Tipo', no:'No.', detalle:'Detalle'}, true));
+      var us = usuariosDeEstaApp().map(function(u){
+        return {id:u.id, nombre:u.nombre, rol:u.rol, tabs:(u.rol==='admin'?TODOS_TIPOS:accesosDe(u.id)).join(' | ')};
+      });
       h.push(obj('Usuarios', us, ['id','nombre','rol','tabs'],
-        {id:'Usuario', nombre:'Nombre', rol:'Rol', tabs:'Pestanas'}, true));
+        {id:'Usuario', nombre:'Nombre', rol:'Rol', tabs:'Pestañas'}, true));
       return h;
     }
   };
@@ -2152,7 +1996,7 @@ window.addEventListener('beforeunload', function(ev){
     document.body.appendChild(a); a.click(); document.body.removeChild(a);
     setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
   }
-  function campoCSV(v){ return '"' + String(v === null || v === undefined ? '' : v).replace(/"/g,'""') + '"'; }
+  function campoCSV(v){ v = String(v === null || v === undefined ? '' : v); if(/^[=+@\-]/.test(v) && isNaN(Number(v))) v = "'" + v; return '"' + v.replace(/"/g,'""') + '"'; }
 
   function cargarXLSX(cb){
     if(window.XLSX){ cb(true); return; }
@@ -2167,13 +2011,23 @@ window.addEventListener('beforeunload', function(ev){
   var generando = false;
   function generar(){
     if(generando) return;
-    var res = armarHojas();
-    if(!res.total){
-      alert('Todavia no hay informacion cargada para respaldar.\n\nEspera a que la app termine de cargar los datos e intenta de nuevo.');
-      return;
-    }
     generando = true;
     pintarBotones('Generando...', true);
+    // Todo se lee en el momento. Antes la bitacora salia vacia si no se habia
+    // abierto Actividad, y se podia bajar un respaldo sin documentos.
+    cargarDatos(true, function(e1){
+      if(e1){ falla(cargandoAhora); return; }
+      cargarBitacora(function(e2){ if(e2){ falla(); return; }
+        leerAccesos(function(e3){ if(e3){ falla(); return; } escribir(); }); });
+    });
+  }
+  function falla(espera){
+    generando = false; pintarBotones('Descargar respaldo', false);
+    alert(espera ? 'La app está actualizando los datos.\n\nIntenta de nuevo en unos segundos.'
+                 : 'No se pudo leer toda la información, así que no se descargó un respaldo incompleto.\n\nRevisa tu internet e intenta de nuevo.');
+  }
+  function escribir(){
+    var res = armarHojas();
     var base = 'Respaldo_' + CFG.app + '_' + mesActual();
     var listo = false;
     cargarXLSX(function(hayXLSX){
@@ -2196,7 +2050,7 @@ window.addEventListener('beforeunload', function(ev){
             t.push('');
           }
           bajarBlobRespaldo(new Blob(['﻿' + t.join('\r\n')], {type:'text/csv;charset=utf-8;'}), base + '.csv');
-          alert('No se pudo cargar el componente de Excel (sin internet).\n\nSe descargo un archivo CSV con la misma informacion: ' + base + '.csv');
+          alert('No se pudo cargar el componente de Excel (sin internet).\n\nSe descargó un archivo CSV con la misma información: ' + base + '.csv');
         }
         marcarHecho();
         ocultarAviso();
@@ -2250,7 +2104,7 @@ window.addEventListener('beforeunload', function(ev){
     b.id = 'dbs-resp-pill';
     b.type = 'button';
     b.textContent = '🗄 Respaldo';
-    b.title = 'Descargar una copia de toda la informacion de esta app';
+    b.title = 'Descargar una copia de toda la información de esta app';
     b.onclick = generar;
     document.body.appendChild(b);
   }
@@ -2261,7 +2115,7 @@ window.addEventListener('beforeunload', function(ev){
     d.id = 'dbs-resp-aviso';
     d.innerHTML =
       '<b>Respaldo de ' + etiquetaMes() + ' pendiente</b>' +
-      'Descarga una copia en Excel de toda la informacion de ' + CFG.titulo +
+      'Descarga una copia en Excel de toda la información de ' + CFG.titulo +
       ', para que si algo falla no se pierda nada.' +
       '<div class="acc"><button type="button" class="si">Descargar respaldo</button>' +
       '<button type="button" class="no">Ahora no</button></div>';
