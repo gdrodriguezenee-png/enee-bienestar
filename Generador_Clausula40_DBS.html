@@ -514,8 +514,7 @@ tbody tr.repetido:hover td{background:#fbe3e3}
       <div class="card" id="card-usuarios">
         <h3>Nombres e iniciales</h3>
         <div class="acciones" style="margin-bottom:13px">
-          <button class="ok" onclick="nuevoUsuario()">Agregar persona</button>
-          <button class="sec" onclick="sincronizar()">Traer de Google Sheets</button>
+          <button class="sec" onclick="traerGente()">Actualizar lista</button>
           <span class="estado"><span class="dot" id="dot-usr"></span><span id="txt-usr">Local</span></span>
         </div>
         <div class="tabla-wrap">
@@ -530,7 +529,7 @@ tbody tr.repetido:hover td{background:#fbe3e3}
         </div>
         <div class="hint">
           De aquí salen el nombre del historial y del informe, y las iniciales bajo "CC. Archivo".
-          Los usuarios, sus permisos y sus contraseñas se administran en el <b>Portal</b>.
+          La lista viene sola del <b>Portal</b>: para agregar o quitar a alguien, o cambiar su contraseña, hágalo ahí.
         </div>
       </div>
     </section>
@@ -687,8 +686,8 @@ tbody tr.repetido:hover td{background:#fbe3e3}
       <div class="grid g2">
         <div>
           <label>Usuario del Portal</label>
-          <input id="us-id" placeholder="sara">
-          <div class="hint">Sin espacios ni mayúsculas.</div>
+          <input id="us-id" readonly>
+          <div class="hint">Se cambia en el Portal.</div>
         </div>
         <div>
           <label>Primer nombre</label>
@@ -1013,6 +1012,7 @@ function iniciarApp(){
 function irTab(t){
   if(t === 'Nuevo'){ refrescarFechaHoy(); avisarCierre(); }
   if(t === 'Informe'){ poblarUsuariosInforme(); renderInforme(); }
+  if(t === 'Config') traerGente();
   var b = document.querySelectorAll('.tab-btn');
   for(var i=0;i<b.length;i++) b[i].className = 'tab-btn' + (b[i].getAttribute('data-t')===t ? ' active' : '');
   var v = document.querySelectorAll('.vista');
@@ -2248,7 +2248,7 @@ function estadoSync(ok, txt){
 }
 /* Primero sube lo pendiente y después lee todo de la hoja. */
 function sincronizar(silencioso){
-  estadoSync(null, 'Sincronizando…'); estadoEmp(null, 'Consultando la hoja…'); estadoUsr(null, 'Consultando la hoja…');
+  estadoSync(null, 'Sincronizando…'); estadoEmp(null, 'Consultando la hoja…');
   if(!silencioso) cargando(true, 'Conectando con Google Sheets…');
   if(EMP_PEND.length) enviarEmpleados([]);
   subirPendientes(false, function(){ leerHoja(silencioso); });
@@ -2257,7 +2257,7 @@ function leerHoja(silencioso){
   enCola(function(){ return {accion:'todo'}; }, function(err, r){
     cargando(false);
     if(err){
-      [estadoSync, estadoEmp, estadoUsr].forEach(function(f){ f(false, textoSync(err)); });
+      [estadoSync, estadoEmp].forEach(function(f){ f(false, textoSync(err)); });
       if(!silencioso) toast(err.message,'err');
       return;
     }
@@ -2272,7 +2272,6 @@ function leerHoja(silencioso){
     var hora = new Date().toLocaleTimeString('es-HN');
     estadoSync(true, 'Sincronizado ' + hora);
     estadoEmp(true, EMPLEADOS.length + ' empleados desde la hoja · ' + hora);
-    estadoUsr(true, r.personas.length + ' personas desde la hoja · ' + hora);
     _depsFirma = null;
     aplicarPermisos(); pintarUsuarios(); renderEmp(); poblarDatalists(); renderHist();
     avisarNumeroUsado(); avisarCierre(); poblarUsuariosInforme(); renderInforme(); renderInformesGenerados(); renderCierres();
@@ -2376,50 +2375,67 @@ function guardarConfig(){
     toast(err ? 'Se guardó solo en esta computadora: ' + err.message : 'Configuración guardada para todo el equipo.', err ? 'err' : 'ok');
   });
 }
+/* La lista sale del Portal. Aquí solo se le añade a cada quien su nombre
+   completo y sus iniciales. Quien ya no tiene permiso se conserva aparte,
+   porque su nombre sigue en los memorandos que hizo. */
+var GENTE = null, LISTA = [], pidiendoGente = false;
+function traerGente(){
+  if(!esAdmin() || pidiendoGente) return;
+  pidiendoGente = true; estadoUsr(null, 'Consultando el Portal…');
+  enCola(function(){ return {accion:'gente'}; }, function(err, r){
+    pidiendoGente = false;
+    if(err){ estadoUsr(false, sinRed(err) ? 'No se pudo consultar el Portal. Pulse Actualizar lista' : err.message); return; }
+    GENTE = r.gente; ponerPersonas(r.personas);
+    estadoUsr(true, GENTE.length + ' personas con permiso en el Portal · ' + new Date().toLocaleTimeString('es-HN'));
+  });
+}
+function ponerPersonas(l){
+  USUARIOS = l; guardarLS(LS.personas, USUARIOS); identificar();
+  pintarUsuarios(); poblarUsuariosInforme();
+}
 function pintarUsuarios(){
   aplicarPermisos();
-  if(!esAdmin()){ $('u-tb').innerHTML = ''; return; }
-  var h = '';
-  for(var i=0;i<USUARIOS.length;i++){
-    var u = USUARIOS[i];
+  if(!esAdmin()){ GENTE = null; LISTA = []; $('u-tb').innerHTML = ''; return; }
+  if(!GENTE){ LISTA = []; $('u-tb').innerHTML = '<tr><td colspan="5">Consultando el Portal…</td></tr>'; return; }
+  var dentro = {}, h = '';
+  LISTA = GENTE.map(function(g){
+    var p = buscarUsuario(g.id); dentro[g.id] = 1;
+    return {id:g.id, nombre:p ? p.nombre : g.nombre.split(' ')[0], completo:p ? p.completo : g.nombre, iniciales:p ? p.iniciales : '', rol:g.rol, falta:!p || !p.iniciales};
+  });
+  var con = LISTA.length;
+  USUARIOS.forEach(function(p){ if(!dentro[p.id]) LISTA.push(p); });
+  for(var i=0;i<LISTA.length;i++){
+    var u = LISTA[i];
+    if(i === con) h += '<tr><td colspan="5" style="background:var(--azul-claro);color:var(--azul);font-weight:600">Sin permiso en el Portal: ya no entran, pero su nombre se conserva por los memorandos que hicieron</td></tr>';
     h += '<tr>'
-      + '<td><b>' + esc(u.id) + '</b>' + (u.id === usuarioActual.id ? ' <span class="badge">usted</span>' : '') + '</td>'
+      + '<td><b>' + esc(u.id) + '</b>' + (u.id === usuarioActual.id ? ' <span class="badge">usted</span>' : u.rol === 'admin' ? ' <span class="badge">admin</span>' : '') + '</td>'
       + '<td>' + esc(u.nombre) + '</td>'
       + '<td>' + esc(u.completo || u.nombre) + '</td>'
-      + '<td>' + esc(u.iniciales || inicialesDe(u.completo || u.nombre)) + '</td>'
+      + '<td>' + esc(u.iniciales || inicialesDe(u.completo || u.nombre)) + (u.falta ? '<div class="hint" style="margin:0">por revisar</div>' : '') + '</td>'
       + '<td><button class="sec" onclick="editarUsuario(' + i + ')">Editar</button></td>'
       + '</tr>';
   }
   $('u-tb').innerHTML = h;
 }
-function nuevoUsuario(){
-  if(!esAdmin()) return;
-  $('us-tit').textContent = 'Agregar nombre e iniciales';
-  $('us-id').value = ''; $('us-id').readOnly = false;
-  $('us-nom').value = ''; $('us-completo').value = ''; $('us-ini').value = '';
-  abrir('m-user');
-}
 function editarUsuario(i){
   if(!esAdmin()) return;
-  var u = USUARIOS[i];
+  var u = LISTA[i]; if(!u) return;
   $('us-tit').textContent = 'Nombre e iniciales';
-  $('us-id').value = u.id; $('us-id').readOnly = true;
+  $('us-id').value = u.id;
   $('us-nom').value = u.nombre;
   $('us-completo').value = u.completo || u.nombre;
   $('us-ini').value = u.iniciales || inicialesDe(u.completo || u.nombre);
   abrir('m-user');
 }
 function guardarUsuario(){
-  var id   = $('us-id').value.trim().toLowerCase().replace(/\s+/g,'');
+  var id   = $('us-id').value;
   var nom  = $('us-nom').value.trim();
   var comp = $('us-completo').value.trim() || nom;
   var ini  = $('us-ini').value.trim().toUpperCase() || inicialesDe(comp);
-  if(!id || !nom){ toast('Usuario y primer nombre son obligatorios.','err'); return; }
-  if(!$('us-id').readOnly && buscarUsuario(id)){ toast('Ese usuario ya está en la lista.','err'); return; }
+  if(!id || !nom){ toast('El primer nombre es obligatorio.','err'); return; }
   enCola(function(){ return {accion:'guardarPersona', id:id, nombre:nom, completo:comp, iniciales:ini}; }, function(err, r){
     if(err){ toast('No se guardó: ' + err.message,'err'); return; }
-    USUARIOS = r.personas; guardarLS(LS.personas, USUARIOS); identificar();
-    cerrar('m-user'); pintarUsuarios(); poblarUsuariosInforme();
+    cerrar('m-user'); ponerPersonas(r.personas);
     toast('Nombre e iniciales guardados.','ok');
   });
 }
