@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
+<script src="demo.js"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Portal DBS — Bienestar Social ENEE</title>
@@ -216,6 +217,7 @@ td{padding:8px 12px;font-size:14px;border-top:1px solid var(--gris1);vertical-al
   .tabla-wrap{overflow-x:auto}
 }
 </style>
+<link rel="stylesheet" href="dbs-portal.css">
 </head>
 <body>
 
@@ -353,7 +355,7 @@ td{padding:8px 12px;font-size:14px;border-top:1px solid var(--gris1);vertical-al
 
 <div id="toast"></div>
 
-<script src="guard.js?v=5"></script>
+<script src="guard.js?v=6"></script>
 <!-- GUARD-FALTANTE: aviso claro cuando guard.js no llego a cargar -->
 <script>
 /* Si se abre este index.html suelto (sin guard.js al lado), antes el boton
@@ -532,6 +534,7 @@ if (!window.Portal) {
   var MOTIVOS = {
     expirada: 'Tu sesion expiro o no habias iniciado sesion. Ingresa de nuevo.',
     salida:   'Sesion cerrada correctamente.',
+    portal:   'Los modulos solo se abren desde el portal. Ingresa y elige el modulo.',
     denegado: 'No tienes permiso para abrir ese modulo.'
   };
 
@@ -541,10 +544,10 @@ if (!window.Portal) {
     el.textContent = texto || '';
     el.className = 'aviso' + (texto ? ' ' + (tipo || 'err') : '');
   }
-  function toast(msg, tipo) {
+  function toast(msg, tipo, ms) {
     var t = $('toast');
     t.textContent = msg; t.className = 'on ' + (tipo || '');
-    clearTimeout(t._t); t._t = setTimeout(function () { t.className = ''; }, 3200);
+    clearTimeout(t._t); t._t = setTimeout(function () { t.className = ''; }, ms || 3200);
   }
   function abrir(id)  { $(id).classList.add('on'); }
   function cerrar(id) { $(id).classList.remove('on'); }
@@ -578,7 +581,7 @@ if (!window.Portal) {
       btn.disabled = false; btn.textContent = 'Ingresar';
       if (!r.ok) { aviso('aviso', r.msg); $('f-pass').value = ''; $('f-pass').focus(); return; }
       aviso('aviso', '');
-      if (destino && Portal.puede(r.sesion, destino)) { location.replace(encodeURI(destino)); return; }
+      if (destino && Portal.enCatalogo(destino) && Portal.puede(r.sesion, destino)) { Portal.darPase(destino); location.replace(encodeURI(destino)); return; }
       if (destino) aviso('aviso', 'Iniciaste sesion, pero no tienes permiso para "' + destino + '".', 'info');
       mostrarDash(r.sesion);
     });
@@ -634,7 +637,7 @@ if (!window.Portal) {
         mapa[g].map(function (a) {
           // En oscuro usamos la variante clara del color; si no, no se leeria.
           var col = esc(oscuro ? (a.colorOsc || aclarar(a.color)) : a.color);
-          return '<a class="card" href="' + encodeURI(a.archivo) + '" target="mod-' + esc(a.clave) + '"' +
+          return '<a class="card" data-archivo="' + esc(a.archivo) + '" href="' + encodeURI(a.archivo) + '" target="mod-' + esc(a.clave) + '"' +
             ' style="border-top-color:' + col + '">' +
             '<div class="top"><div class="ic" style="background:' + col + (oscuro ? '26' : '18') + '">' + a.icon + '</div>' +
             '<h4 style="color:' + col + '">' + esc(a.titulo) + '</h4></div>' +
@@ -668,6 +671,14 @@ if (!window.Portal) {
   });
 
   $('btn-salir').addEventListener('click', function () { Portal.salir('salida'); });
+
+  // Cada modulo solo abre con el pase que le da el portal al hacer clic aqui.
+  ['pointerdown', 'click'].forEach(function (ev) {
+    $('d-contenido').addEventListener(ev, function (e) {
+      var t = e.target.closest && e.target.closest('a.card');
+      if (t) Portal.darPase(t.getAttribute('data-archivo'));
+    }, true);
+  });
 
   // Si se cierra sesion desde la pestana de un modulo, este panel vuelve al login.
   window.addEventListener('storage', function (e) {
@@ -903,10 +914,14 @@ if (!window.Portal) {
 
   var actual = Portal.sesion();
   if (actual) {
-    if (destino && Portal.puede(actual, destino)) { location.replace(encodeURI(destino)); return; }
-    if (destino) aviso('aviso', 'No tienes permiso para "' + destino + '".', 'info');
+    if (destino && !Portal.enCatalogo(destino)) destino = '';
     Portal.publicarSSO(Portal.buscarUsuario(actual.id) || actual);
     mostrarDash(actual);
+    if (destino) {
+      var tit = Portal.metaArchivo(destino).titulo;
+      if (Portal.puede(actual, destino)) toast('Los modulos se abren desde aqui. Haz clic en "' + tit + '".', '', 9000);
+      else toast('Tu usuario no tiene permiso para abrir "' + tit + '".', 'err', 9000);
+    }
   } else {
     var m = params.get('motivo');
     if (m && MOTIVOS[m]) aviso('aviso', MOTIVOS[m], m === 'salida' ? 'info' : 'err');
