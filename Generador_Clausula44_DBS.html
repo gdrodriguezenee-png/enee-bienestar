@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="google" content="notranslate">
+<script src="guard.js?v=8"></script>
 <title>Generador Cláusula 44 — DBS ENEE</title>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700&family=Barlow:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -279,25 +280,12 @@ td.marca .mal{color:var(--err-tx)}
   @page{size:letter;margin:0}
 }
 </style>
+<link rel="stylesheet" href="dbs-tema.css?v=2">
 </head>
 <body>
 
-<!-- ===================== LOGIN ===================== -->
-<section id="login">
-  <form class="lcard" id="form-login" autocomplete="off">
-    <div class="lmarca">
-      <div class="logo">DBS</div>
-      <h1>Generador Cláusula 44</h1>
-      <p>Transporte de Trabajadores<br>Departamento de Bienestar Social &middot; ENEE</p>
-    </div>
-    <div class="aviso" id="l-aviso"></div>
-    <div class="campo"><label class="lb" for="l-user">Usuario</label>
-      <input type="text" id="l-user" autocomplete="username" placeholder="ej. gustavo"></div>
-    <div class="campo"><label class="lb" for="l-pass">Contraseña</label>
-      <input type="password" id="l-pass" autocomplete="current-password" placeholder="••••••••"></div>
-    <button type="submit" class="b-pri" id="l-btn" style="width:100%;padding:12px;font-size:15px">Ingresar</button>
-  </form>
-</section>
+<!-- La entrada es por el Portal DBS (guard.js). Aqui solo se muestra un aviso si algo falla. -->
+<section id="login"><div class="aviso" id="l-aviso"></div></section>
 
 <!-- ===================== APP ===================== -->
 <section id="app">
@@ -309,15 +297,14 @@ td.marca .mal{color:var(--err-tx)}
     <div class="pill"><div class="av" id="u-av">?</div>
       <div><div class="nm" id="u-nom">—</div><div class="rl" id="u-rol">—</div></div></div>
     <button class="b-ghost" id="btn-tema" title="Claro / oscuro">&#9789;</button>
-    <button class="b-ghost" id="btn-portal" title="Volver al Portal DBS" style="display:none">Portal</button>
-    <button id="btn-salir">Salir</button>
+    <button class="b-ghost" id="btn-portal" title="Volver al Portal sin cerrar este módulo">Portal</button>
+    <button id="btn-salir">Cerrar</button>
   </header>
 
   <nav class="tabs">
     <button class="tab on" data-p="generar">Generar memorando</button>
     <button class="tab" data-p="empleados">Empleados</button>
     <button class="tab" data-p="historial">Historial</button>
-    <button class="tab" data-p="usuarios" id="tab-usuarios" style="display:none">Usuarios</button>
     <button class="tab" data-p="config">Configuración</button>
   </nav>
 
@@ -418,8 +405,8 @@ td.marca .mal{color:var(--err-tx)}
           <div><label class="lb">&nbsp;</label>
             <button class="b-del" id="e-borrar-todo" style="width:100%;padding:10px">
               Borrar los empleados guardados</button></div>
-          <div style="grid-column:1/-1"><label class="lb">&nbsp;</label>
-            <label class="chk"><input type="checkbox" id="e-borrar-sheet" checked>
+          <div style="grid-column:1/-1" id="e-borrar-caja"><label class="lb">&nbsp;</label>
+            <label class="chk"><input type="checkbox" id="e-borrar-sheet">
               Borrar también la hoja <b id="e-borrar-hoja">Empleados44</b> del Google Sheets
               (la hoja de planilla general nunca se toca)</label></div>
         </div>
@@ -455,7 +442,7 @@ td.marca .mal{color:var(--err-tx)}
     <div class="pane" id="p-historial">
       <div class="caja">
         <h3>Memorandos guardados <span class="sp"></span>
-          <button class="b-sec" id="h-traer">Traer del Sheet</button></h3>
+          <button class="b-sec" id="h-traer">Actualizar</button></h3>
         <div class="tabla-wrap">
           <table class="datos">
             <thead><tr><th>N° memorando</th><th>Periodo</th><th>Operación</th><th>Empleados</th>
@@ -467,43 +454,23 @@ td.marca .mal{color:var(--err-tx)}
     </div>
 
 
-    <!-- ============ USUARIOS ============ -->
-    <div class="pane" id="p-usuarios">
-      <div class="caja">
-        <h3>Usuarios <span class="sp"></span>
-          <button class="b-sec" id="us-traer">Traer del Sheet</button>
-          <button class="b-ok" id="us-subir">Subir al Sheet</button>
-          <button class="b-oro" id="us-nuevo">+ Nuevo</button></h3>
-        <p class="nota">Las contraseñas se guardan legibles en la hoja <b>Usuarios44</b>. Restringí quién puede
-          abrir ese archivo de Google Sheets.</p>
-        <div class="tabla-wrap">
-          <table class="datos">
-            <thead><tr><th>Usuario</th><th>Nombre</th><th>Contraseña</th><th>Rol</th><th style="width:110px"></th></tr></thead>
-            <tbody id="us-tbody"></tbody>
-          </table>
-        </div>
-      </div>
-    </div>
-
     <!-- ============ CONFIG ============ -->
     <div class="pane" id="p-config">
       <div class="caja">
         <h3>Conexión con Google Sheets</h3>
         <div class="rejilla g2">
-          <div><label class="lb">URL del Apps Script (termina en /exec)</label>
-            <input id="cf-url" placeholder="https://script.google.com/macros/s/.../exec"></div>
-          <div><label class="lb">Hoja de memorandos</label><input id="cf-h-memos" value="Clausula44"></div>
-          <div><label class="lb">Hoja de empleados</label><input id="cf-h-emp" value="Empleados44"></div>
-          <div><label class="lb">Hoja de usuarios</label><input id="cf-h-usr" value="Usuarios44"></div>
+          <div><label class="lb">Hoja de memorandos</label><input value="Clausula44" readonly tabindex="-1"></div>
+          <div><label class="lb">Hoja de empleados</label><input value="Empleados44" readonly tabindex="-1"></div>
           <div><label class="lb">Hoja de planilla (lista general, solo lectura)</label>
-            <input id="cf-h-plan" placeholder="EMPLEADOS"></div>
+            <input value="EMPLEADOS" readonly tabindex="-1"></div>
           <div><label class="lb">Buscar también en la planilla</label>
             <select id="cf-plan-on"><option value="si">Sí, cuando la clave no esté en la hoja de empleados</option>
               <option value="no">No, solo la hoja de empleados</option></select></div>
         </div>
         <p class="nota" style="margin-top:12px">Los datos de los empleados se jalan de estas hojas:
           primero <b id="cf-orden-1">Empleados44</b> y, si la clave no está ahí, <b id="cf-orden-2">la planilla</b>.
-          Ninguna de las dos se modifica al generar memorandos.</p>
+          Ninguna de las dos se modifica al generar memorandos.<br>
+          La conexión está protegida por el Portal. Los usuarios y sus contraseñas se administran ahí.</p>
         <div class="acciones" style="margin-top:12px">
           <button class="b-sec" id="cf-plan-probar">Probar las hojas de empleados</button>
           <span id="cf-plan-estado" style="font-size:13px;color:var(--gris2)"></span>
@@ -665,12 +632,12 @@ td.marca .mal{color:var(--err-tx)}
    1. CONFIGURACION
    ========================================================================== */
 var LS = { cfg:'c44_cfg', borr:'c44_borrador', emp:'c44_empleados',
-           usr:'c44_usuarios', hist:'c44_historial', ses:'c44_sesion', tema:'dbs_tema' };
+           hist:'c44_historial', tema:'dbs_tema' };
+// La version anterior dejaba en cada computadora los usuarios con su contraseña.
+['c44_usuarios','c44_sesion'].forEach(function(k){ try{ localStorage.removeItem(k); }catch(e){} });
 
 var CFG_DEF = {
-  url: 'https://script.google.com/macros/s/AKfycbwMTxIe4c53mrNg2EAKiQ3ohY3I_9nfoneuB5BSlNXh8RxJMWBEhe1Rfnc-x7lYRlQ9JA/exec',
-  hMemos:'Clausula44', hEmp:'Empleados44', hUsr:'Usuarios44',
-  hPlanilla:'EMPLEADOS', planillaOn:true,   // lista general del depto, solo lectura
+  planillaOn:true,   // lista general del depto, solo lectura
   guardarEmp:false,   // por defecto NO se guardan empleados en esta computadora
   para:'Lic. Ana Lourdes Aguilar', paraCargo:'Gerencia Financiera',
   de:'Departamento de Bienestar Social',
@@ -698,10 +665,9 @@ var CFG_DEF = {
   ].join('\n')
 };
 
-var USUARIOS_DEF = [
-  { id:'admin',   nombre:'Administrador', pass:'admin2026',   rol:'admin' },
-  { id:'gustavo', nombre:'Gustavo D.',    pass:'gustavo2026', rol:'admin' }
-];
+// Apps Script propio de Clausula 44. Las hojas que usa estan fijas ahi, no aqui.
+var SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyTNfHsAlvFyTXTETYfTv77V0jtlv-an0trUxZ_wsHEofDRt2Z28xsiSnz1ZZzi2OLC/exec';
+var H_EMP = 'Empleados44', H_PLANILLA = 'EMPLEADOS';
 
 var MESES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto',
              'septiembre','octubre','noviembre','diciembre'];
@@ -773,31 +739,35 @@ function montoEnLetras(v){
   return txt.toUpperCase();
 }
 
-/* ---- API JSONP al Apps Script ---- */
-function jsonp(url, cb, ms){
-  var nom='_c44_'+Math.random().toString(36).slice(2), s=document.createElement('script'), listo=false;
-  var t=setTimeout(function(){ if(listo)return; listo=true; limpiar(); cb(new Error('Tiempo agotado')); }, ms||20000);
-  function limpiar(){ try{ delete window[nom]; }catch(e){ window[nom]=undefined; }
-                      if(s.parentNode) s.parentNode.removeChild(s); }
-  window[nom]=function(d){ if(listo)return; listo=true; clearTimeout(t); limpiar(); cb(null,d); };
-  s.onerror=function(){ if(listo)return; listo=true; clearTimeout(t); limpiar(); cb(new Error('Sin conexión')); };
-  s.src=url+(url.indexOf('?')===-1?'?':'&')+'callback='+nom+'&_='+Date.now();
-  (document.head||document.documentElement).appendChild(s);
+/* ---- Conexion con el Apps Script ----
+   Va por POST y lleva la sesion del portal: no queda en ninguna direccion y no
+   hay limite de largo. cb(err, respuesta); err.codigo dice por que lo rechazo. */
+function pedir(cuerpo, cb){
+  function falla(t, cod){ var e=new Error(t); e.codigo=cod||''; cb(e); }
+  if(!SCRIPT_URL) return falla('Falta conectar la app con su Apps Script');
+  var clave=Portal.CONFIG.claveToken, token=function(){ return localStorage.getItem(clave)||''; };
+  if(!clave) return falla('El Portal publicado es una versión anterior. Hay que subir index.html y guard.js nuevos.');
+  cuerpo.token=token();
+  var corte=new AbortController(), t=setTimeout(function(){ corte.abort(); }, 45000), res=null;
+  fetch(SCRIPT_URL, {method:'POST', body:new URLSearchParams({data:JSON.stringify(cuerpo)}), credentials:'omit', signal:corte.signal})
+    .then(function(r){ return r.json(); })
+    .then(function(r){ res=r; }, function(){})
+    .then(function(){
+      clearTimeout(t);
+      if(!res) return falla('Sin conexión con el servidor','red');
+      if(res.codigo==='sesion' && cuerpo.token===token()){ Portal.salir('expirada'); return; }
+      if(!res.ok){ var e=new Error(res.error||'El servidor lo rechazó'); e.codigo=res.codigo||''; e.quien=res.quien; cb(e); return; }
+      cb(null, res);
+    });
 }
-function apiLeer(hoja, cb){
-  if(!CFG.url) return cb(new Error('Falta la URL del Apps Script'));
-  jsonp(CFG.url+'?accion=leer&tipo='+encodeURIComponent(hoja), cb);
-}
-function apiEscribir(hoja, filas, cb){
-  if(!CFG.url) return cb(new Error('Falta la URL del Apps Script'));
-  jsonp(CFG.url+'?data='+encodeURIComponent(JSON.stringify({accion:'reescribir',tipo:hoja,filas:filas})), cb, 25000);
-}
+function textoSync(err){ return err && err.codigo==='red' ? 'Sin conexión' : 'No sincronizado'; }
 function sync(estado, txt){ var e=$('sync'); e.className='sync '+(estado||''); e.textContent=txt; }
 
 /* ==========================================================================
    3. ESTADO
    ========================================================================== */
 var CFG = Object.assign({}, CFG_DEF, leerLS(LS.cfg, {}));
+['url','hMemos','hEmp','hUsr','hPlanilla'].forEach(function(k){ delete CFG[k]; });   // ahora los fija el servidor
 // El catalogo local solo se usa si esta permitido; si no, los empleados se
 // leen de la planilla y no queda ninguna copia en esta computadora.
 var EMPLEADOS = CFG.guardarEmp ? leerLS(LS.emp, []) : [];
@@ -807,8 +777,16 @@ function guardarEmpleados(){
   if(CFG.guardarEmp) guardarLS(LS.emp, EMPLEADOS);
   else { try{ localStorage.removeItem(LS.emp); }catch(e){} }
 }
-var USUARIOS  = leerLS(LS.usr, USUARIOS_DEF.slice());
-var HISTORIAL = leerLS(LS.hist, []);
+/* El historial es el de la hoja, igual para todos. En esta computadora solo
+   queda lo que todavia no se pudo guardar ahi. */
+var PENDIENTES = leerLS(LS.hist, []); if(!Array.isArray(PENDIENTES)) PENDIENTES = [];
+var MEMOS = [], memosListos = false, memosError = '', HISTORIAL = [];
+function armarHistorial(){
+  PENDIENTES.forEach(function(m){ m._local = true; });
+  HISTORIAL = PENDIENTES.concat(MEMOS);
+}
+function guardarPendientes(){ guardarLS(LS.hist, PENDIENTES); armarHistorial(); pintarHistorial(); }
+armarHistorial();
 var FILAS = [];
 var usuarioActual = null;
 
@@ -822,79 +800,25 @@ function fijarTema(t){ document.documentElement.setAttribute('data-tema',t);
   $('btn-tema').innerHTML = t==='oscuro' ? '&#9728;' : '&#9789;'; }
 
 /* ==========================================================================
-   5. LOGIN
+   5. ENTRADA POR EL PORTAL
+   guard.js no deja abrir esta pagina sin sesion ni sin permiso.
    ========================================================================== */
-function avisoLogin(m,t){ var e=$('l-aviso'); e.textContent=m||''; e.className='aviso'+(m?' '+(t||'err'):''); }
-
-function entrar(u){
+function entrar(){
+  var u = Portal.identidad(); if(!u) return;       // sin sesion, guard.js regresa al portal
   usuarioActual = u;
-  guardarLS(LS.ses, { id:u.id, ts:Date.now() });
   $('login').style.display='none';
   $('app').style.display='flex';
   $('u-av').textContent = iniciales(u.nombre);
   $('u-nom').textContent = u.nombre;
-  $('u-rol').textContent = u.rol;
-  $('tab-usuarios').style.display = u.rol==='admin' ? '' : 'none';
-  $('btn-portal').style.display = vinoDelPortal ? '' : 'none';
-  $('btn-salir').textContent = vinoDelPortal ? 'Cerrar' : 'Salir';
+  $('u-rol').textContent = u.rol==='admin' ? 'Administrador' : 'Usuario';
+  $('e-borrar-caja').style.display = u.rol==='admin' ? '' : 'none';
   arrancarApp();
 }
-
-/* ---------- Entrada desde el Portal DBS ----------
-   El portal deja la sesion en localStorage bajo 'enee_sso_v1'. Si esta ahi y
-   todavia es valida, se entra sin pedir usuario ni contrasena. */
-var vinoDelPortal = false;
-
-function intentarSSO(){
-  var d=null;
-  try{ d=JSON.parse(localStorage.getItem('enee_sso_v1')||'null'); }catch(e){}
-  if(!d || !d.id) return false;
-  if(Date.now()-(d.ts||0) > 12*60*60*1000) return false;
-  vinoDelPortal = true;
-  entrar({ id:String(d.id).toLowerCase(), nombre:d.nombre||d.id,
-           rol:(d.rol==='admin'?'admin':'usuario'), pass:'' });
-  return true;
-}
-
-// Boton "Portal": vuelve al tablero. Si esta pestana la abrio el portal, se
-// cierra para no dejar pestanas repetidas; si no, navega al index.
 $('btn-portal').addEventListener('click', function(){
-  try{ if(window.opener && !window.opener.closed){ window.opener.focus(); window.close(); return; } }catch(e){}
+  try{ if(window.opener && !window.opener.closed){ window.opener.focus(); return; } }catch(e){}
   location.href = 'index.html';
 });
-
-$('form-login').addEventListener('submit', function(ev){
-  ev.preventDefault();
-  var id=$('l-user').value.trim().toLowerCase(), pw=$('l-pass').value;
-  if(!id||!pw){ avisoLogin('Escribe tu usuario y tu contraseña.'); return; }
-  function buscar(){ for(var i=0;i<USUARIOS.length;i++)
-    if(String(USUARIOS[i].id).toLowerCase()===id && String(USUARIOS[i].pass)===pw) return USUARIOS[i];
-    return null; }
-  var u=buscar();
-  if(u){ avisoLogin(''); entrar(u); return; }
-  // Puede que la clave haya cambiado en el Sheet: refrescamos y reintentamos.
-  var b=$('l-btn'); b.disabled=true; b.textContent='Verificando...';
-  traerUsuarios(function(){
-    b.disabled=false; b.textContent='Ingresar';
-    var u2=buscar();
-    if(u2){ avisoLogin(''); entrar(u2); }
-    else avisoLogin('Usuario o contraseña incorrectos.');
-  });
-});
-
-$('btn-salir').addEventListener('click', function(){
-  // Si vino del portal, "Cerrar" solo cierra el modulo: la sesion del portal sigue.
-  if(vinoDelPortal){
-    try{ localStorage.removeItem(LS.ses); }catch(e){}
-    try{ window.close(); }catch(e){}
-    setTimeout(function(){ location.href='index.html'; }, 150);
-    return;
-  }
-  try{ localStorage.removeItem(LS.ses); }catch(e){}
-  usuarioActual=null;
-  $('app').style.display='none'; $('login').style.display='flex';
-  $('l-pass').value=''; avisoLogin('Sesión cerrada.','info');
-});
+$('btn-salir').addEventListener('click', function(){ Portal.cerrarModulo(); });
 
 /* ==========================================================================
    6. PESTANAS
@@ -906,6 +830,7 @@ Array.prototype.forEach.call(document.querySelectorAll('.tab'), function(b){
     b.classList.add('on');
     $('p-'+b.getAttribute('data-p')).classList.add('on');
     if(typeof cancelarBorrado === 'function') cancelarBorrado();
+    if(b.getAttribute('data-p')==='historial') traerMemos();
   });
 });
 $('btn-tema').addEventListener('click', function(){ fijarTema(tema()==='oscuro'?'claro':'oscuro'); });
@@ -920,74 +845,27 @@ $('btn-tema').addEventListener('click', function(){ fijarTema(tema()==='oscuro'?
    hojas nunca se escriben desde aca. */
 var PLANILLA = null, planillaCargando = false, planillaError = '', planillaHojas = [];
 
-/* Hojas de donde se jalan los empleados, en orden de prioridad. Cada entrada
-   trae nombres alternativos porque Google distingue mayusculas: si "Empleados"
-   no existe se prueba con "EMPLEADOS" antes de darla por perdida. */
-function hojasEmpleados(){
-  var grupos = [], vis = {};
-  function add(n){
-    n = String(n || '').trim(); if(!n) return;
-    var k = n.toLowerCase(); if(vis[k]) return;
-    vis[k] = 1;
-    var alt = [n];
-    if(n.toUpperCase() !== n) alt.push(n.toUpperCase());
-    grupos.push(alt);
-  }
-  add(CFG.hEmp);                            // la hoja del sistema (Empleados44)
-  if(CFG.planillaOn) add(CFG.hPlanilla);    // la planilla general del depto
-  return grupos;
-}
-
 function cargarPlanilla(cb){
   if(PLANILLA){ if(cb) cb(null, PLANILLA); return; }
-  var grupos = hojasEmpleados();
-  if(!grupos.length){ if(cb) cb(new Error('No hay ninguna hoja de empleados configurada')); return; }
   if(planillaCargando){ setTimeout(function(){ cargarPlanilla(cb); }, 400); return; }
   planillaCargando = true;
-
-  var lista = [], vistas = {}, usadas = [], fallos = [], g = 0;
-
-  function sumar(hoja, filas){
-    var res = aEmpleados(filas);   // reconoce las columnas por su titulo
-    var antes = lista.length;
-    res.lista.forEach(function(e){
-      var k = String(e.clave || '').trim().toLowerCase();
-      if(!k || vistas[k]) return;  // si la clave ya vino, manda la primera hoja
-      vistas[k] = 1; e._hoja = hoja; lista.push(e);
-    });
-    return lista.length - antes;
-  }
-
-  function terminar(){
+  pedir({accion:'empleados'}, function(err, res){
     planillaCargando = false;
-    if(!lista.length && fallos.length){
-      planillaError = fallos.join('; ');
-      if(cb) cb(new Error(planillaError)); return;
-    }
+    if(err){ planillaError = err.message; if(cb) cb(err); return; }
+    var lista = [], vistas = {}, usadas = [];
+    res.hojas.forEach(function(h){
+      if(h.nombre===H_PLANILLA && !CFG.planillaOn) return;
+      var antes = lista.length;
+      aEmpleados(h.filas).lista.forEach(function(e){
+        var k = String(e.clave || '').trim().toLowerCase();
+        if(!k || vistas[k]) return;  // si la clave ya vino, manda la primera hoja
+        vistas[k] = 1; e._hoja = h.nombre; lista.push(e);
+      });
+      if(lista.length > antes) usadas.push(h.nombre + ': ' + (lista.length - antes));
+    });
     PLANILLA = lista; planillaHojas = usadas; planillaError = '';
     if(cb) cb(null, PLANILLA);
-  }
-
-  (function grupo(){
-    if(g >= grupos.length) return terminar();
-    var alt = grupos[g++], a = 0, motivo = '';
-    (function probar(){
-      if(a >= alt.length){
-        fallos.push(alt[0] + ': ' + (motivo || 'la hoja no tiene empleados'));
-        return grupo();
-      }
-      var hoja = alt[a++];
-      apiLeer(hoja, function(err, filas){
-        if(err || !Array.isArray(filas)){
-          motivo = err ? err.message : 'respuesta inválida';
-          return probar();          // probamos el nombre alternativo
-        }
-        var cuantos = sumar(hoja, filas);
-        if(cuantos){ usadas.push(hoja + ': ' + cuantos); return grupo(); }
-        return probar();            // la hoja existe pero vino vacia
-      });
-    })();
-  })();
+  });
 }
 
 // Busca en lo leido del Sheet por clave, nombre o DNI. Devuelve hasta 30.
@@ -1819,7 +1697,7 @@ $('g-word').addEventListener('click', function(){
   // Y de paso queda registrado, sin tener que apretar "Guardar en historial".
   toast('Descargado ' + nom + ' — guardando en el historial…');
   var arranco = guardarEnHistorial(function(err, reg){
-    toast(err ? 'Descargado y guardado aquí, pero no en el Sheet: ' + err
+    toast(err ? (err.codigo==='cancelado' ? 'Se descargó el Word, pero no se guardó en el historial' : 'Descargado. En el historial quedó solo en esta PC: ' + err.message)
               : 'Descargado y guardado en el historial: ' + reg.no, err?'err':'ok');
   });
   if(!arranco) toast('Se descargó el Word, pero no quedó en el historial.','err');
@@ -1845,7 +1723,7 @@ function cargarBorrador(){
 }
 function ponerDefaults(){
   var hoy=new Date();
-  $('f-fecha').value = hoy.toISOString().slice(0,10);
+  $('f-fecha').value = Portal.fechaLocal(hoy);
   $('f-mes').value = MESES[(hoy.getMonth()+11)%12];     // normalmente se paga el mes anterior
   $('f-anio').value = hoy.getMonth()===0 ? hoy.getFullYear()-1 : hoy.getFullYear();
   $('f-num').value = '';
@@ -1953,7 +1831,7 @@ function pintarModoEmp(){
   ['e-excel','e-pegar','e-traer','e-subir','e-nuevo'].forEach(function(id){
     if($(id)) $(id).style.display = CFG.guardarEmp ? '' : 'none';
   });
-  $('e-borrar-hoja').textContent = CFG.hEmp || 'Empleados44';
+  $('e-borrar-hoja').textContent = H_EMP;
   pintarEstadoSheet();
   $('e-borrar-todo').textContent = ($('e-borrar-sheet') && $('e-borrar-sheet').checked)
     ? 'Borrar empleados (aquí y en el Sheet)' : 'Borrar los empleados guardados';
@@ -1967,7 +1845,7 @@ $('e-releer').addEventListener('click', function(){
   cargarPlanilla(function(err){
     b.disabled=false; b.textContent='Releer empleados del Sheet';
     pintarEstadoSheet(); pintarTabla(); pintarBusqueda();
-    if(err){ toast('No se pudo leer el Sheet: '+err.message,'err'); sync('err','Sin conexión'); return; }
+    if(err){ toast('No se pudo leer el Sheet: '+err.message,'err'); sync('err',textoSync(err)); return; }
     sync('ok','Sincronizado');
     toast(PLANILLA.length+' empleado(s) leídos del Google Sheets','ok');
   });
@@ -1998,13 +1876,13 @@ function limpiarEmpleadosLocal(){
 
 $('e-borrar-todo').addEventListener('click', function(){
   var n = EMPLEADOS.length;
-  var tambienHoja = $('e-borrar-sheet').checked;
+  var tambienHoja = usuarioActual.rol==='admin' && $('e-borrar-sheet').checked;
   if(!n && !tambienHoja){ toast('No hay nada guardado en esta computadora.'); return; }
 
   var msg = n ? 'Esto borra los '+n+' empleado(s) guardados en esta computadora'
               : 'En esta computadora ya no hay empleados guardados';
-  if(tambienHoja) msg += '\ny vacía la hoja "'+CFG.hEmp+'" del Google Sheets';
-  msg += '.\n\nLa hoja de planilla general NO se toca. Esto no se puede deshacer.\n\n¿Seguir?';
+  if(tambienHoja) msg += '\ny vacía la hoja "'+H_EMP+'" del Google Sheets, PARA TODOS (antes se deja una copia en otra pestaña)';
+  msg += '.\n\nLa hoja de planilla general NO se toca.\n\n¿Seguir?';
   if(!confirm(msg)) return;
 
   if(!tambienHoja){
@@ -2016,20 +1894,18 @@ $('e-borrar-todo').addEventListener('click', function(){
   var b = this, txt = b.textContent;
   b.disabled = true; b.textContent = 'Borrando...';
   // Primero el Sheet: si falla, lo local todavía está intacto y se puede reintentar.
-  apiEscribir(CFG.hEmp, [COLS_EMP], function(err, res){
+  pedir({accion:'vaciarEmpleados'}, function(err, res){
     b.disabled = false; b.textContent = txt;
-    var fallo = err || (res && res.ok === false);
-    if(fallo){
-      var det = err ? err.message : (res.error || 'el servidor lo rechazó');
-      sync('err','Sin conexión');
-      if(!confirm('No se pudo vaciar la hoja "'+CFG.hEmp+'": '+det+'\n\n' +
+    if(err){
+      sync('err',textoSync(err));
+      if(!confirm('No se pudo vaciar la hoja "'+H_EMP+'": '+err.message+'\n\n' +
                   '¿Borro igual los empleados guardados en esta computadora?')){
         toast('No se borró nada','err'); return;
       }
-    } else { sync('ok','Sincronizado'); }
+    } else { sync('ok','Sincronizado'); PLANILLA=null; $('e-borrar-sheet').checked=false; }
     limpiarEmpleadosLocal();
-    toast(fallo ? 'Borrado aquí; la hoja del Sheet quedó igual'
-                : 'Empleados borrados aquí y en la hoja '+CFG.hEmp, fallo ? 'err' : 'ok');
+    toast(err ? 'Borrado aquí; la hoja del Sheet quedó igual'
+              : 'Empleados borrados. Copia en la pestaña '+(res.copia||'—'), err ? 'err' : 'ok');
   });
 });
 
@@ -2045,33 +1921,24 @@ $('e-nuevo').addEventListener('click', function(){
   toast('Llená los datos y después buscá por clave para volver a verlo');
 });
 
-var COLS_EMP = ['clave','nombre','estatus','dni','ga','ue','ua','operacion'];
 $('e-traer').addEventListener('click', function(){
   var b=this; b.disabled=true; b.textContent='...';
-  apiLeer(CFG.hEmp, function(err, filas){
+  pedir({accion:'empleados'}, function(err, res){
     b.disabled=false; b.textContent='Traer del Sheet';
-    if(err||!Array.isArray(filas)){ toast('No se pudo leer: '+(err?err.message:'respuesta inválida'),'err');
-      sync('err','Sin conexión'); return; }
-    var out=[];
-    filas.forEach(function(r){
-      if(!r||!r[0]||String(r[0]).toLowerCase()==='clave') return;
-      var o={}; COLS_EMP.forEach(function(c,i){ o[c]=String(r[i]==null?'':r[i]); });
-      if(!o.estatus) o.estatus='Permanente';
-      out.push(o);
-    });
-    EMPLEADOS=out; guardarEmpleados();
+    if(err){ toast('No se pudo leer: '+err.message,'err'); sync('err',textoSync(err)); return; }
+    EMPLEADOS=aEmpleados(res.hojas[0].filas).lista; guardarEmpleados();
     $('e-buscar').value=''; mostrarTodos=false; pintarEmpleados();
-    sync('ok','Sincronizado'); toast(out.length+' empleado(s) traídos','ok');
+    sync('ok','Sincronizado'); toast(EMPLEADOS.length+' empleado(s) traídos','ok');
   });
 });
 $('e-subir').addEventListener('click', function(){
   var b=this; b.disabled=true; b.textContent='...';
-  var filas=[COLS_EMP].concat(EMPLEADOS.map(function(e){ return COLS_EMP.map(function(c){ return e[c]||''; }); }));
-  apiEscribir(CFG.hEmp, filas, function(err,res){
+  // Se agregan o actualizan por clave: a quien no este en esta lista no se le toca.
+  pedir({accion:'guardarEmpleados', empleados:EMPLEADOS}, function(err,res){
     b.disabled=false; b.textContent='Subir al Sheet';
-    if(err||(res&&res.ok===false)){ toast('No se pudo guardar: '+(err?err.message:(res.error||'rechazado')),'err');
-      sync('err','Sin conexión'); return; }
-    sync('ok','Sincronizado'); toast('Catálogo guardado en '+CFG.hEmp,'ok');
+    if(err){ toast('No se pudo guardar: '+err.message,'err'); sync('err',textoSync(err)); return; }
+    sync('ok','Sincronizado'); PLANILLA=null; cargarPlanilla(pintarEstadoSheet);
+    toast(res.nuevos||res.cambios ? res.nuevos+' agregado(s) y '+res.cambios+' actualizado(s) en '+H_EMP : 'La hoja ya tenía esos mismos datos','ok');
   });
 });
 
@@ -2341,15 +2208,15 @@ document.addEventListener('keydown', function(ev){
 /* ==========================================================================
    11. HISTORIAL
    ========================================================================== */
-var COLS_MEMO = ['no','fecha','mes','anio','operacion','empleados','turnos','total','letras','usuario','detalle'];
-
 /* Borrar es en dos pasos: el primer clic en la × deja la fila marcada y pide
    confirmarlo; recien el segundo la quita. Asi un clic de mas no borra nada.
    Si pasan unos segundos sin decidir, la fila vuelve sola a la normalidad. */
-/* Se recuerda el N° del memorando, no su posicion: si mientras tanto llega
+/* Se recuerda cual es (idMemo), no su posicion: si mientras tanto llega
    otro memorando o se trae la lista del Sheet, la marca sigue en el correcto
    o desaparece, pero nunca se corre a una fila vecina. */
 var borrandoNo = null, relojBorrado = null;
+function idMemo(m){ return (m._local?'L:':'S:')+m.no; }
+function puedeBorrar(m){ return m._local || usuarioActual.rol==='admin' || m.usuario===usuarioActual.nombre; }
 
 function pedirBorrado(no){
   borrandoNo = no;
@@ -2366,19 +2233,20 @@ function pintarHistorial(){
   var tb=$('h-tbody');
   if(!HISTORIAL.length){
     borrandoNo = null;
-    tb.innerHTML='<tr><td colspan="7" class="vacio">Todavía no hay memorandos guardados.</td></tr>';
+    tb.innerHTML='<tr><td colspan="7" class="vacio">'+(memosListos?'Todavía no hay memorandos guardados.':memosError?'No se pudieron leer los memorandos: '+esc(memosError)+'. Pulsá Actualizar.':'Leyendo los memorandos de la hoja…')+'</td></tr>';
     return;
   }
 
   tb.innerHTML = HISTORIAL.map(function(m,i){
-    var conf = (borrandoNo !== null && m.no === borrandoNo);
+    var conf = (borrandoNo !== null && idMemo(m) === borrandoNo);
     var acciones = conf
-      ? '<span class="conf-txt">¿Borrar?</span>' +
-        '<button class="b-del" data-si="'+esc(m.no)+'">Sí, borrar</button> ' +
+      ? '<span class="conf-txt">'+(m._local?'¿Borrar?':'¿Borrar para todos?')+'</span>' +
+        '<button class="b-del" data-si="'+esc(idMemo(m))+'">Sí, borrar</button> ' +
         '<button class="b-sec" data-no="1">Cancelar</button>'
       : '<button class="b-sec" data-abrir="'+i+'">Abrir</button> ' +
-        '<button class="b-del" data-borrar="'+i+'" title="Quitar del historial">&times;</button>';
-    return '<tr'+(conf?' class="confirmar"':'')+'><td><b>'+esc(m.no)+'</b></td>' +
+        (m._local ? '<button class="b-ok" data-subir="'+i+'">Subir</button> ' : '') +
+        (puedeBorrar(m) ? '<button class="b-del" data-borrar="'+i+'" title="Borrar el memorando">&times;</button>' : '');
+    return '<tr'+(conf?' class="confirmar"':'')+'><td><b>'+esc(m.no)+'</b>'+(m._local?'<br><span class="chip c-mal">solo en esta PC</span>':'')+'</td>' +
       '<td>'+esc(m.mes)+' '+esc(m.anio)+'</td>' +
       '<td>'+esc(m.operacion)+'</td><td class="n">'+esc(m.empleados)+'</td>' +
       '<td class="n">'+lps(m.total)+'</td><td>'+esc(m.usuario||'')+'</td>' +
@@ -2388,25 +2256,44 @@ function pintarHistorial(){
 
 $('h-tbody').addEventListener('click', function(ev){
   var at = function(n){ return ev.target.getAttribute && ev.target.getAttribute(n); };
-  var a=at('data-abrir'), d=at('data-borrar'), si=at('data-si'), no=at('data-no');
+  var a=at('data-abrir'), d=at('data-borrar'), si=at('data-si'), no=at('data-no'), sb=at('data-subir');
 
   if(no){ cancelarBorrado(); return; }
 
   // Paso 2: confirmado, ahora si se quita.
   if(si){
     clearTimeout(relojBorrado); borrandoNo = null;
-    var j = HISTORIAL.findIndex(function(x){ return x.no === si; });
-    if(j === -1){ pintarHistorial(); toast('Ese memorando ya no estaba en la lista.','err'); return; }
-    var q = HISTORIAL[j];
-    HISTORIAL.splice(j,1); guardarLS(LS.hist,HISTORIAL); pintarHistorial();
-    toast('Memorando '+q.no+' quitado del historial de esta computadora','ok');
+    var q = HISTORIAL.filter(function(x){ return idMemo(x) === si; })[0];
+    if(!q){ pintarHistorial(); toast('Ese memorando ya no estaba en la lista.','err'); return; }
+    if(q._local){
+      PENDIENTES = PENDIENTES.filter(function(x){ return x !== q; }); guardarPendientes();
+      toast('Memorando '+q.no+' quitado de esta computadora','ok'); return;
+    }
+    ev.target.disabled = true;
+    pedir({accion:'borrarMemo', no:q.no}, function(err){
+      if(err){ pintarHistorial(); sync('err',textoSync(err)); toast('No se borró: '+err.message,'err'); return; }
+      MEMOS = MEMOS.filter(function(x){ return x.no !== q.no; }); armarHistorial(); pintarHistorial();
+      sync('ok','Sincronizado'); toast('Memorando '+q.no+' borrado','ok');
+    });
+    return;
+  }
+
+  // Lo que quedo solo en esta computadora se manda a la hoja.
+  if(sb!==null && sb!==undefined){
+    var pm = HISTORIAL[+sb]; if(!pm) return;
+    ev.target.disabled = true;
+    mandarMemo(pm, false, function(err){
+      pintarHistorial();
+      if(err && err.codigo!=='cancelado') toast('No se pudo subir: '+err.message,'err');
+      else if(!err) toast('Memorando '+pm.no+' guardado en la hoja','ok');
+    });
     return;
   }
 
   // Paso 1: marcar la fila y pedir confirmacion.
   if(d!==null && d!==undefined){
     var mm = HISTORIAL[+d];
-    if(mm) pedirBorrado(mm.no);
+    if(mm) pedirBorrado(idMemo(mm));
     return;
   }
 
@@ -2426,10 +2313,40 @@ $('h-tbody').addEventListener('click', function(ev){
   }
 });
 
-/* Deja el memorando en el historial de esta computadora y en la hoja del Sheet.
-   Devuelve false si ni siquiera se pudo empezar (falta el N°, no hay empleados,
-   o el usuario no quiso reemplazar uno que ya existía). Si devuelve true, el
-   callback avisa despues como salio el guardado en el Sheet. */
+/* Trae los memorandos de la hoja. Lo que esta computadora tenia guardado y ya
+   esta igual en la hoja deja de estar pendiente. */
+function traerMemos(cb){
+  pedir({accion:'memos'}, function(err,res){
+    if(err){ memosError=err.message; pintarHistorial(); sync('err',textoSync(err)); if(cb) cb(err); return; }
+    MEMOS = res.memos; memosListos = true; memosError = '';
+    PENDIENTES = PENDIENTES.filter(function(p){
+      return !MEMOS.some(function(m){ return m.no===p.no && (!p.detalle || m.detalle===p.detalle); }); });
+    guardarPendientes(); sync('ok','Sincronizado');
+    if(cb) cb(null);
+  });
+}
+
+function enviable(m){ var o={}; Object.keys(m).forEach(function(k){ if(k.charAt(0)!=='_') o[k]=m[k]; }); return o; }
+
+/* Manda UN memorando a la hoja. Si alguien ya uso ese N°, pregunta antes. */
+function mandarMemo(reg, reemplazar, cb){
+  pedir({accion:'guardarMemo', memo:enviable(reg), reemplazar:reemplazar}, function(err,res){
+    if(err && err.codigo==='existe'){
+      if(confirm('Ya existe un memorando con el N° '+reg.no+(err.quien?', hecho por '+err.quien:'')+'. ¿Reemplazarlo?')){
+        mandarMemo(reg, true, cb); return; }
+      err.codigo='cancelado'; cb(err); return;
+    }
+    if(err){ sync('err',textoSync(err)); cb(err); return; }
+    PENDIENTES = PENDIENTES.filter(function(x){ return x.no!==reg.no; });
+    var i = MEMOS.findIndex(function(x){ return x.no===res.memo.no; });
+    if(i!==-1) MEMOS[i]=res.memo; else MEMOS.unshift(res.memo);
+    guardarPendientes(); sync('ok','Sincronizado'); cb(null);
+  });
+}
+
+/* Guarda el memorando en la hoja. Mientras no se confirme, queda tambien en
+   esta computadora para no perderlo. Devuelve false si ni siquiera se pudo
+   empezar (falta el N°, no hay empleados, o no se quiso reemplazar). */
 function guardarEnHistorial(cb){
   var d = datosMemo();
   if(!FILAS.length){ toast('No hay empleados en el cuadro.','err'); return false; }
@@ -2439,21 +2356,18 @@ function guardarEnHistorial(cb){
   var campos={}; CAMPOS.forEach(function(id){ campos[id]=$(id).value; });
   var reg = { no:d.no, fecha:d.fecha, mes:d.mes, anio:d.anio, operacion:d.operacion,
               empleados:FILAS.length, turnos:d.totalTurnos, total:d.total, letras:d.letras,
-              usuario: usuarioActual?usuarioActual.nombre:'',
+              usuario: usuarioActual.nombre,
               detalle: JSON.stringify({ campos:campos, filas:FILAS }) };
-  var ya = HISTORIAL.findIndex(function(x){ return x.no===reg.no; });
-  if(ya!==-1){
-    if(!confirm('Ya existe un memorando con el N° '+reg.no+'. ¿Reemplazarlo?')) return false;
-    HISTORIAL[ya]=reg;
-  } else HISTORIAL.unshift(reg);
-  guardarLS(LS.hist,HISTORIAL); pintarHistorial();
+  var ya = HISTORIAL.filter(function(x){ return x.no===reg.no; })[0];
+  if(ya && ya.detalle!==reg.detalle &&
+     !confirm('Ya existe un memorando con el N° '+reg.no+(ya.usuario?', hecho por '+ya.usuario:'')+'. ¿Reemplazarlo?')) return false;
 
-  var filas=[COLS_MEMO].concat(HISTORIAL.map(function(m){
-    return COLS_MEMO.map(function(c){ return m[c]==null?'':m[c]; }); }));
-  apiEscribir(CFG.hMemos, filas, function(err,res){
-    var fallo = err || (res && res.ok===false);
-    sync(fallo?'err':'ok', fallo?'Sin conexión':'Sincronizado');
-    if(cb) cb(fallo ? (err ? err.message : (res && res.error) || 'rechazado') : null, reg);
+  var antes = PENDIENTES.slice();
+  PENDIENTES = [reg].concat(PENDIENTES.filter(function(x){ return x.no!==reg.no; }));
+  guardarPendientes();
+  mandarMemo(reg, !!ya && !ya._local, function(err){
+    if(err && err.codigo==='cancelado'){ PENDIENTES = antes; guardarPendientes(); }
+    if(cb) cb(err, reg);
   });
   return true;
 }
@@ -2463,7 +2377,8 @@ $('g-guardar').addEventListener('click', function(){
   b.disabled=true; b.textContent='Guardando...';
   var arranco = guardarEnHistorial(function(err, reg){
     b.disabled=false; b.textContent=txt;
-    toast(err ? 'Guardado en esta PC, pero no en el Sheet: '+err
+    if(err && err.codigo==='cancelado'){ toast('No se guardó. Cambiá el N° y volvé a intentar.','err'); return; }
+    toast(err ? 'Quedó solo en esta PC: '+err.message+'. Subilo desde Historial.'
               : 'Memorando '+reg.no+' guardado', err?'err':'ok');
   });
   if(!arranco){ b.disabled=false; b.textContent=txt; }
@@ -2589,6 +2504,10 @@ function respaldoXlsx(){
 }
 
 $('btn-respaldo').addEventListener('click', function(){
+  // Un respaldo incompleto es peor que ninguno: primero se lee la hoja.
+  if(!memosListos){
+    toast('Todavía no se han leído los memorandos de la hoja. Revisá tu internet y volvé a intentar.','err'); traerMemos(); return;
+  }
   if(!HISTORIAL.length){
     toast('Todavía no hay memorandos guardados para respaldar.','err');
     document.querySelector('.tab[data-p="historial"]').click();
@@ -2617,83 +2536,9 @@ $('btn-respaldo').addEventListener('click', function(){
 
 $('h-traer').addEventListener('click', function(){
   var b=this; b.disabled=true; b.textContent='...';
-  apiLeer(CFG.hMemos, function(err,filas){
-    b.disabled=false; b.textContent='Traer del Sheet';
-    if(err||!Array.isArray(filas)){ toast('No se pudo leer: '+(err?err.message:'respuesta inválida'),'err');
-      sync('err','Sin conexión'); return; }
-    var out=[];
-    filas.forEach(function(r){
-      if(!r||!r[0]||String(r[0]).toLowerCase()==='no') return;
-      var o={}; COLS_MEMO.forEach(function(c,i){ o[c]=r[i]==null?'':r[i]; });
-      out.push(o);
-    });
-    HISTORIAL=out; guardarLS(LS.hist,HISTORIAL); pintarHistorial();
-    sync('ok','Sincronizado'); toast(out.length+' memorando(s) traídos','ok');
-  });
-});
-
-/* ==========================================================================
-   12. USUARIOS
-   ========================================================================== */
-var COLS_USR = ['id','nombre','pass','rol'];
-function pintarUsuarios(){
-  $('us-tbody').innerHTML = USUARIOS.map(function(u,i){
-    return '<tr>' +
-      '<td><input data-u="'+i+'" data-c="id" value="'+esc(u.id)+'"></td>' +
-      '<td><input data-u="'+i+'" data-c="nombre" value="'+esc(u.nombre)+'"></td>' +
-      '<td><input data-u="'+i+'" data-c="pass" value="'+esc(u.pass)+'"></td>' +
-      '<td><select data-u="'+i+'" data-c="rol">' +
-        ['usuario','admin'].map(function(o){ return '<option'+(u.rol===o?' selected':'')+'>'+o+'</option>'; }).join('') +
-      '</select></td>' +
-      '<td><button class="b-del" data-ub="'+i+'">&times;</button></td></tr>';
-  }).join('');
-}
-$('us-tbody').addEventListener('input', function(ev){
-  var i=ev.target.getAttribute('data-u'), c=ev.target.getAttribute('data-c');
-  if(i===null||!c) return; USUARIOS[+i][c]=ev.target.value; guardarLS(LS.usr,USUARIOS);
-});
-$('us-tbody').addEventListener('change', function(ev){
-  var i=ev.target.getAttribute('data-u'), c=ev.target.getAttribute('data-c');
-  if(i===null||!c||ev.target.tagName!=='SELECT') return;
-  USUARIOS[+i][c]=ev.target.value; guardarLS(LS.usr,USUARIOS);
-});
-$('us-tbody').addEventListener('click', function(ev){
-  var i=ev.target.getAttribute && ev.target.getAttribute('data-ub');
-  if(i===null||i===undefined) return;
-  if(USUARIOS.length<=1){ toast('Tiene que quedar al menos un usuario.','err'); return; }
-  if(!confirm('¿Eliminar a "'+USUARIOS[+i].nombre+'"?')) return;
-  USUARIOS.splice(+i,1); guardarLS(LS.usr,USUARIOS); pintarUsuarios();
-});
-$('us-nuevo').addEventListener('click', function(){
-  USUARIOS.push({id:'',nombre:'',pass:'',rol:'usuario'}); guardarLS(LS.usr,USUARIOS); pintarUsuarios();
-});
-function traerUsuarios(cb){
-  apiLeer(CFG.hUsr, function(err,filas){
-    if(!err && Array.isArray(filas) && filas.length){
-      var out=[];
-      filas.forEach(function(r){
-        if(!r||!r[0]||String(r[0]).toLowerCase()==='id') return;
-        var o={}; COLS_USR.forEach(function(c,i){ o[c]=String(r[i]==null?'':r[i]); });
-        if(o.rol!=='admin') o.rol='usuario';
-        out.push(o);
-      });
-      if(out.length){ USUARIOS=out; guardarLS(LS.usr,USUARIOS); sync('ok','Sincronizado'); }
-    } else if(err) sync('err','Sin conexión');
-    if(cb) cb(err);
-  });
-}
-$('us-traer').addEventListener('click', function(){
-  var b=this; b.disabled=true; b.textContent='...';
-  traerUsuarios(function(err){ b.disabled=false; b.textContent='Traer del Sheet';
-    pintarUsuarios(); toast(err?('No se pudo leer: '+err.message):'Usuarios actualizados', err?'err':'ok'); });
-});
-$('us-subir').addEventListener('click', function(){
-  var b=this; b.disabled=true; b.textContent='...';
-  var filas=[COLS_USR].concat(USUARIOS.map(function(u){ return COLS_USR.map(function(c){ return u[c]||''; }); }));
-  apiEscribir(CFG.hUsr, filas, function(err,res){
-    b.disabled=false; b.textContent='Subir al Sheet';
-    if(err||(res&&res.ok===false)){ toast('No se pudo guardar: '+(err?err.message:'rechazado'),'err'); return; }
-    sync('ok','Sincronizado'); toast('Usuarios guardados en '+CFG.hUsr,'ok');
+  traerMemos(function(err){
+    b.disabled=false; b.textContent='Actualizar';
+    toast(err ? 'No se pudo leer: '+err.message : MEMOS.length+' memorando(s) en la hoja', err?'err':'ok');
   });
 });
 
@@ -2701,9 +2546,7 @@ $('us-subir').addEventListener('click', function(){
    13. CONFIGURACION
    ========================================================================== */
 function pintarConfig(){
-  $('cf-url').value=CFG.url; $('cf-h-memos').value=CFG.hMemos;
-  $('cf-h-emp').value=CFG.hEmp; $('cf-h-usr').value=CFG.hUsr;
-  $('cf-h-plan').value=CFG.hPlanilla||''; $('cf-plan-on').value = CFG.planillaOn ? 'si' : 'no';
+  $('cf-plan-on').value = CFG.planillaOn ? 'si' : 'no';
   $('cf-para').value=CFG.para; $('cf-paracargo').value=CFG.paraCargo; $('cf-de').value=CFG.de;
   $('cf-valor').value=CFG.valor; $('cf-prefijo').value=CFG.prefijoNo||'DBS';
   $('cf-cc').value=CFG.cc||'';
@@ -2713,14 +2556,12 @@ function pintarConfig(){
   pintarOrdenHojas();
 }
 function pintarOrdenHojas(){
-  $('cf-orden-1').textContent = CFG.hEmp || 'Empleados44';
-  $('cf-orden-2').textContent = CFG.planillaOn && CFG.hPlanilla
-    ? CFG.hPlanilla : '(sin planilla: solo esa hoja)';
+  $('cf-orden-1').textContent = H_EMP;
+  $('cf-orden-2').textContent = CFG.planillaOn
+    ? H_PLANILLA : '(sin planilla: solo esa hoja)';
 }
 $('cf-guardar').addEventListener('click', function(){
-  CFG.url=$('cf-url').value.trim(); CFG.hMemos=$('cf-h-memos').value.trim()||'Clausula44';
-  CFG.hEmp=$('cf-h-emp').value.trim()||'Empleados44'; CFG.hUsr=$('cf-h-usr').value.trim()||'Usuarios44';
-  CFG.hPlanilla=$('cf-h-plan').value.trim(); CFG.planillaOn = $('cf-plan-on').value==='si';
+  CFG.planillaOn = $('cf-plan-on').value==='si';
   PLANILLA=null; planillaError=''; planillaHojas=[];   // que se vuelvan a leer las hojas nuevas
   guardarLS(LS.cfg,CFG); pintarOrdenHojas(); pintarModoEmp(); pintarEstadoSheet();
   toast('Configuración guardada','ok');
@@ -2754,8 +2595,6 @@ $('cf-valor').addEventListener('input', function(){
 
 $('cf-plan-probar').addEventListener('click', function(){
   var b=this, e=$('cf-plan-estado');
-  CFG.hEmp=$('cf-h-emp').value.trim()||'Empleados44';
-  CFG.hPlanilla=$('cf-h-plan').value.trim();
   CFG.planillaOn = $('cf-plan-on').value==='si';
   PLANILLA=null; planillaError=''; planillaHojas=[];
   b.disabled=true; b.textContent='Probando...';
@@ -2781,15 +2620,11 @@ $('cf-probar').addEventListener('click', function(){
   var b=this, e=$('cf-estado');
   b.disabled=true; b.textContent='Probando...'; e.textContent='';
   var t0=Date.now();
-  var urlAnterior=CFG.url; CFG.url=$('cf-url').value.trim();
-  apiLeer($('cf-h-usr').value.trim()||'Usuarios44', function(err,filas){
+  traerMemos(function(err){
     b.disabled=false; b.textContent='Probar conexión';
     var ms=((Date.now()-t0)/1000).toFixed(1);
-    if(err){ CFG.url=urlAnterior; e.innerHTML='<span class="chip c-mal">falló en '+ms+' s — '+esc(err.message)+'</span>';
-      sync('err','Sin conexión'); return; }
-    e.innerHTML='<span class="chip c-ok">respondió en '+ms+' s</span> ' +
-      (Array.isArray(filas) ? filas.length+' fila(s) en la hoja' : 'la hoja respondió algo inesperado');
-    sync('ok','Sincronizado');
+    e.innerHTML = err ? '<span class="chip c-mal">falló en '+ms+' s</span> '+esc(err.message)
+                      : '<span class="chip c-ok">respondió en '+ms+' s</span> '+MEMOS.length+' memorando(s) en la hoja';
   });
 });
 
@@ -2836,7 +2671,7 @@ function pintarPrevFondo(){
 }
 
 function guardarCfgSeguro(){
-  try{ guardarLS(LS.cfg, CFG); return true; }
+  try{ localStorage.setItem(LS.cfg, JSON.stringify(CFG)); return true; }
   catch(e){ toast('La imagen es muy pesada para guardarla en este navegador.','err'); return false; }
 }
 
@@ -2932,18 +2767,17 @@ function arrancarApp(){
     });
   });
   pintarModoEmp();
-  pintarTabla(); pintarEmpleados(); pintarHistorial(); pintarUsuarios(); pintarConfig();
+  pintarTabla(); pintarEmpleados(); pintarHistorial(); pintarConfig();
   pintarMembreteUI(); pintarPrevFondo(); aplicarFondo();
-  sync('', CFG.url ? 'Listo' : 'Sin configurar');
-  // Trae lo que haya en el Sheet, sin bloquear la pantalla
-  traerUsuarios(function(){
-    pintarUsuarios();
-    // Y detras, los empleados: asi la primera clave que escriban ya responde sola.
-    cargarPlanilla(function(err){
-      if(err){ pintarEstadoSheet(); return; }
-      pintarEstadoSheet(); pintarTabla();
-      if($('bq-txt') && $('bq-txt').value.trim()) pintarBusqueda();
-    });
+  sync('', 'Leyendo…');
+  // Trae lo que haya en la hoja, sin bloquear la pantalla
+  traerMemos(function(err){
+    if(err) toast('No se pudieron leer los memorandos: '+err.message,'err');
+  });
+  // y los empleados: asi la primera clave que escriban ya responde sola.
+  cargarPlanilla(function(){
+    pintarEstadoSheet(); pintarTabla();
+    if($('bq-txt') && $('bq-txt').value.trim()) pintarBusqueda();
   });
 }
 
@@ -2964,14 +2798,7 @@ function pintarEstadoSheet(){
 fijarTema(tema());
 $('f-mes').innerHTML = MESES.map(function(m){ return '<option>'+m+'</option>'; }).join('');
 
-(function inicio(){
-  if(intentarSSO()) return;                       // sesión abierta en el Portal DBS
-  var s=leerLS(LS.ses,null);                      // sesión propia reciente
-  if(s && s.id && Date.now()-(s.ts||0) < 8*60*60*1000){
-    for(var i=0;i<USUARIOS.length;i++) if(USUARIOS[i].id===s.id){ entrar(USUARIOS[i]); return; }
-  }
-  $('l-user').focus();
-})();
+entrar();
 
 })();
 </script>
