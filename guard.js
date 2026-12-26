@@ -41,11 +41,6 @@
       desc:   'Registro de memorandos, oficios, dictámenes, circulares y cirugías.',
       icon: '📋', color: '#003366', colorOsc: '#7db0e6', grupo: 'Control' },
 
-    { clave: 'noro', archivo: 'Control_de_Documentos_DBS_Noroccidente.html',
-      titulo: 'Control de Documentos Noroccidente',
-      desc:   'Documentos de Bienestar Social de la región Noroccidental.',
-      icon: '🗂️', color: '#2f5d8a', colorOsc: '#8db9e4', grupo: 'Control' },
-
     { clave: 'corr', archivo: 'Correspondencia_Bienestar_Social_ENEE.html',
       titulo: 'Correspondencia',
       desc:   'Entrada y salida de correspondencia de Bienestar Social.',
@@ -205,7 +200,7 @@
   }
 
   // Arranque sincrono: con la copia local las paginas abren sin esperar.
-  (function arrancar() {
+  function tomarCache() {
     var c = leerCache(), sso = leerSSO();
     if (!c) return;
     guardarCache(c.lista, c.ts);                // limpia las copias viejas, que si llevaban contrasenas
@@ -215,7 +210,8 @@
       return u;
     });
     origenDatos = 'cache';
-  })();
+  }
+  tomarCache();
 
   // Toma lo que respondio el servidor. 'pass' solo llega al ingresar o al cambiarla.
   function aplicar(r, pass) {
@@ -316,6 +312,8 @@
     if (t - s.ult > CONFIG.inactividadMin * 60000) { a.removeItem(CONFIG.claveSesion); borrarSSO(); return null; }
 
     var u = buscarUsuario(s.id);
+    // Pudo entrar desde otra pestana: esta tiene la lista de antes. Se relee antes de cerrarle la sesion.
+    if (!u) { tomarCache(); u = buscarUsuario(s.id); }
     if (!u) { a.removeItem(CONFIG.claveSesion); borrarSSO(); return null; }
 
     // Permisos, rol y nombre SIEMPRE se releen de la lista viva.

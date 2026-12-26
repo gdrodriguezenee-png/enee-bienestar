@@ -193,9 +193,6 @@ td{padding:8px 12px;font-size:14px;border-top:1px solid var(--gris1);vertical-al
 .perm .tx{flex:1 1 auto;min-width:0}
 .perm .tx b{display:block;font-family:'Barlow Condensed',sans-serif;font-size:15px;text-transform:uppercase;color:var(--azul-tx);line-height:1.15}
 .perm .tx small{color:var(--gris2);font-size:11.5px}
-.clave-app{margin-top:7px;display:none}
-.perm.on .clave-app{display:block}
-.clave-app input{font-size:13px;padding:6px 9px;border-width:1px;width:100%;display:block}
 .nota{background:var(--oro-bg);border-left:4px solid var(--acento);padding:10px 13px;border-radius:8px;
   font-size:13px;color:var(--oro-tx);line-height:1.5;margin-bottom:15px}
 .seccion{font-family:'Barlow Condensed',sans-serif;font-weight:600;font-size:13px;text-transform:uppercase;
@@ -355,7 +352,7 @@ html,body{overflow-x:hidden;overflow-x:clip}
 
 <div id="toast"></div>
 
-<script src="guard.js?v=8"></script>
+<script src="guard.js?v=9"></script>
 <!-- GUARD-FALTANTE: aviso claro cuando guard.js no llego a cargar -->
 <script>
 /* Si se abre este index.html suelto (sin guard.js al lado), antes el boton
@@ -745,10 +742,12 @@ if (!window.Portal) {
       ({ sheet:'Google Sheets', cache:'copia local', semilla:'respaldo interno' }[Portal.origen()] || '?');
 
     $('u-tbody').innerHTML = lista.map(function (u) {
+      // Un permiso de un modulo que ya no esta en el portal no se muestra.
+      var suyos = u.permisos === '*' ? [] : (u.permisos || []).filter(function (c) { return Portal.metaArchivo(c).clave !== '?'; });
       var mods = u.permisos === '*'
         ? '<span class="tag todo">Acceso total</span>'
-        : (u.permisos && u.permisos.length
-            ? u.permisos.map(function (c) { return '<span class="tag">' + esc(Portal.metaArchivo(c).titulo) + '</span>'; }).join('')
+        : (suyos.length
+            ? suyos.map(function (c) { return '<span class="tag">' + esc(Portal.metaArchivo(c).titulo) + '</span>'; }).join('')
             : '<span style="color:#8899aa">Sin módulos</span>');
       return '<tr><td><b>' + esc(u.id) + '</b>' + (u.protegido ? ' 🔒' : '') + '</td>' +
         '<td>' + esc(u.nombre) + '</td>' +
@@ -798,51 +797,33 @@ if (!window.Portal) {
 
   function pintarPermisos(u) {
     var marcados = u ? (u.permisos === '*' ? Portal.TODAS_CLAVES : (u.permisos || [])) : [];
-    var claves = (u && u.claves) || {};
 
     $('e-permisos').innerHTML = MODULOS().map(function (a) {
       var on = marcados.indexOf(a.clave) !== -1;
-      /* Las apps ya no piden contrasena: entran solas con la sesion del
-         portal. La unica que todavia valida contra el servidor de Google
-         es Solicitudes de Pago, asi que es la unica que muestra el campo
-         de clave. Ahi se escribe la clave de esa persona en esa app, o
-         "usuario/clave" si el nombre de usuario alli es distinto. */
-      var pideClave = (a.app === 'pago');
-      var campoClave = pideClave
-        ? '<div class="clave-app"><input type="text" data-clave="' + esc(a.app) + '" ' +
-          'placeholder="clave en esta app, o usuario/clave" value="' + esc(claves[a.app] || '') + '"></div>'
-        : '';
+      // Ninguna app pide contrasena: todas entran con la sesion del portal.
       return '<label class="perm' + (on ? ' on' : '') + '" data-perm="' + esc(a.clave) + '">' +
         '<input type="checkbox" ' + (on ? 'checked' : '') + '>' +
         '<div class="tx"><b>' + esc(a.titulo) + '</b>' +
-        '<small>' + (pideClave ? 'escribe aquí su clave de esta app'
-                               : 'entra solo con la sesión del portal') + '</small>' +
-        campoClave + '</div></label>';
+        '<small>entra solo con la sesión del portal</small></div></label>';
     }).join('');
 
     Array.prototype.forEach.call($('e-permisos').querySelectorAll('.perm'), function (lb) {
       var chk = lb.querySelector('input[type=checkbox]');
       chk.addEventListener('change', function () { lb.classList.toggle('on', chk.checked); });
-      // Escribir en el campo de clave no debe alternar la casilla.
-      var ci = lb.querySelector('input[type=text]');
-      if (ci) ci.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); ci.focus(); });
     });
   }
 
   function leerEditor() {
-    var permisos = [], claves = {};
+    var permisos = [];
     Array.prototype.forEach.call($('e-permisos').querySelectorAll('.perm'), function (lb) {
       if (lb.querySelector('input[type=checkbox]').checked) permisos.push(lb.getAttribute('data-perm'));
-      var ci = lb.querySelector('input[type=text]');
-      if (ci && ci.value.trim()) claves[ci.getAttribute('data-clave')] = ci.value.trim();
     });
     return {
       id: $('e-id').value.trim().replace(/\s+/g, ' ').toLowerCase(),
       nombre: $('e-nombre').value.trim(),
       pass: $('e-pass').value,
       rol: $('e-rol').value,
-      permisos: $('e-rol').value === 'admin' ? '*' : permisos,
-      claves: claves
+      permisos: $('e-rol').value === 'admin' ? '*' : permisos
     };
   }
 
@@ -867,9 +848,6 @@ if (!window.Portal) {
       var mala = Portal.claveInvalida(d.pass);
       if (mala) { aviso('e-aviso', mala); return; }
     }
-    if (Object.keys(d.claves).some(function (k) { return d.claves[k].indexOf('|') !== -1; })) {
-      aviso('e-aviso', 'La clave de la app no puede llevar el carácter "|".'); return;
-    }
     if (repetido || (!original && Portal.buscarUsuario(d.id))) { aviso('e-aviso', 'Ya existe un usuario con ese nombre.'); return; }
     if (original && original.id === sesion.id && d.rol !== 'admin') {
       aviso('e-aviso', 'No puedes quitarte a ti mismo el rol de administrador.'); return;
@@ -880,7 +858,7 @@ if (!window.Portal) {
 
     function cambio(cb) {
       Portal.guardarUsuario(original ? original.id : '',
-        { id:d.id, nombre:d.nombre, rol:d.rol, permisos:d.permisos, claves:d.claves, clave:d.pass }, cb);
+        { id:d.id, nombre:d.nombre, rol:d.rol, permisos:d.permisos, claves:{}, clave:d.pass }, cb);
     }
     persistir(cambio, this, 'Guardar cambios', function () {
       cerrar('m-editar'); pintarUsuarios();
