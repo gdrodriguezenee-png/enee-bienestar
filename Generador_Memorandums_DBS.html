@@ -644,7 +644,7 @@
       <div class="hint" style="margin-bottom:12px">Los empleados se leen de la pestaña <b>EMPLEADOS</b> de la hoja de Google. Lo que agregue o corrija aquí se guarda en esa hoja.</div>
       <div id="e_msg" class="msg"></div>
       <div class="toolbar">
-        <input class="search" id="e_search" placeholder="Buscar por CLAVE, nombre o DNI (en base + nube)..." oninput="renderEmp()">
+        <input class="search" id="e_search" placeholder="Buscar por CLAVE, nombre o DNI ..." oninput="renderEmp()">
         <button class="btn-sec" onclick="cargarEmpleados()">↻ Actualizar</button>
       </div>
       <div class="tbl-wrap">
@@ -2852,10 +2852,10 @@ function renderEmp(){
   var q=(document.getElementById('e_search').value||'').toLowerCase().trim();
   var body=document.getElementById('e_body'); body.innerHTML='';
   var all=Object.keys(EMP_MAP).map(function(k){ return EMP_MAP[k]; });
-  var list = q ? all.filter(function(x){ return (String(x.c)+' '+(x.n||'')+' '+(x.d||'')).toLowerCase().indexOf(q)>=0; })
-               : all.filter(function(x){ return x.__cloud; });
+  var list = q ? all.filter(function(x){ return (String(x.c)+' '+(x.n||'')+' '+(x.d||'')).toLowerCase().indexOf(q)>=0; }) : [];
+  list.sort(function(a,b){ return (String(b.c)===q) - (String(a.c)===q); });
   var total=list.length; list=list.slice(0,300);
-  if(total===0){ body.innerHTML='<tr><td colspan="10" class="empty">'+(q?'Sin coincidencias en base ni nube.':'Aún no hay empleados nuevos en la nube. Usa el buscador para ver el catálogo base, o agrega uno abajo.')+'</td></tr>'; return; }
+  if(total===0){ body.innerHTML='<tr><td colspan="10" class="empty">'+(q?'Sin coincidencias en base ni nube.':'Escriba la CLAVE, el nombre o el DNI para buscar.')+'</td></tr>'; return; }
   list.forEach(function(x){
     var cloud=!!x.__cloud, tr=document.createElement('tr');
     tr.innerHTML='<td><b>'+esc(String(x.c))+'</b></td><td class="wrap">'+esc(x.n||'')+'</td><td>'+esc(x.d||'')+'</td><td>'+esc(x.ga||'')+'</td><td>'+esc(x.ue||'')+'</td><td>'+esc(x.ua||'')+'</td><td class="wrap">'+esc(x.b||'')+'</td><td>'+esc(x.cu||'')+'</td>'+
