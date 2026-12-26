@@ -372,10 +372,12 @@ tfoot td{background:var(--cielo);font-weight:800;color:var(--azul)}
     <div class="panel">
       <div class="panel-cab">
         <h2>Usuarios del sistema</h2>
-        <div class="der"><button class="btn peq" onclick="abrirModalUsuario()">＋ Nuevo usuario</button></div>
+        <div class="der"><button class="btn peq sec" onclick="cargarUsuarios()">🔄 Actualizar</button><button class="btn peq" onclick="Portal.cerrarModulo()">Administrar en el Portal</button></div>
       </div>
+      <div class="pie-tabla" id="nota-usuarios" style="display:none;border-top:0"></div>
       <div class="tarjetas-u" id="lista-usuarios"></div>
-      <div class="pie-tabla" style="display:block;line-height:1.6">Los roles: <b>Administrador</b> gestiona todo incluyendo usuarios · <b>Editor</b> agrega y edita registros · <b>Lector</b> solo consulta e imprime informes.<br>La cuenta y la contraseña de cada persona se manejan en el <b>Portal</b>. Quien tenga permiso ahí pero no esté en esta lista, entra como Lector.</div>
+      <div id="sobran-usuarios"></div>
+      <div class="pie-tabla" style="display:block;line-height:1.6">Esta lista viene del <b>Portal</b>: son las personas con permiso para Solicitudes de Pago. Allí se crean, se les cambia la contraseña y se les da o quita el permiso.<br>Los roles: <b>Administrador</b> gestiona todo incluyendo los roles · <b>Editor</b> agrega y edita registros · <b>Lector</b> solo consulta e imprime informes. Quien no tenga rol asignado entra como Lector.</div>
     </div>
   </div>
 
@@ -414,11 +416,11 @@ tfoot td{background:var(--cielo);font-weight:800;color:var(--azul)}
 <!-- MODAL USUARIO -->
 <div class="modal-fondo" id="m-usr">
   <div class="modal">
-    <div class="modal-cab"><h3 id="m-usr-titulo">Nuevo usuario</h3><button onclick="cerrarModal('m-usr')">✕</button></div>
+    <div class="modal-cab"><h3 id="m-usr-titulo">Cambiar rol</h3><button onclick="cerrarModal('m-usr')">✕</button></div>
     <div class="modal-cuerpo">
       <div class="form-grid">
-        <div class="campo"><label>Nombre completo</label><input id="u-f-nombre"></div>
-        <div class="campo"><label>Usuario del Portal</label><input id="u-f-usr"></div>
+        <div class="campo"><label>Nombre en el Portal</label><input id="u-f-nombre" disabled></div>
+        <div class="campo"><label>Usuario del Portal</label><input id="u-f-usr" disabled></div>
         <div class="campo"><label>Rol</label>
           <select id="u-f-rol">
             <option value="admin">Administrador</option>
@@ -427,11 +429,11 @@ tfoot td{background:var(--cielo);font-weight:800;color:var(--azul)}
           </select>
         </div>
       </div>
-      <div class="nota">Escribe el mismo usuario que la persona tiene en el Portal. La contraseña es la del Portal y allí mismo se le da permiso para entrar a Solicitudes de Pago.</div>
+      <div class="nota">Aquí solo se elige qué puede hacer en Solicitudes de Pago. El nombre, el usuario, la contraseña y el permiso para entrar se cambian en el Portal.</div>
     </div>
     <div class="modal-pie">
       <button class="btn sec" onclick="cerrarModal('m-usr')">Cancelar</button>
-      <button class="btn" onclick="guardarUsuario()">Guardar usuario</button>
+      <button class="btn" onclick="guardarUsuario()">Guardar rol</button>
     </div>
   </div>
 </div>
@@ -1827,7 +1829,7 @@ function abrirModalRegistro(hoja, idx){
   document.getElementById('m-reg-titulo').textContent =
     (r?'Editar registro — ':'Nuevo registro — ') + HOJAS[hoja].titulo;
   document.getElementById('m-reg-cambio').style.display = 'none';
-  pintarModal(r || {realizado:sesion.nombre, fecha:hoyISO()});
+  pintarModal(r || {realizado:sesion.firma||sesion.nombre, fecha:hoyISO()});
   modalCtx.inicial = JSON.stringify(leerModal());
   document.getElementById('m-reg').classList.add('act');
 }
@@ -2018,58 +2020,69 @@ async function eliminarRegistro(hoja, idx){
 /* ============================================================
    USUARIOS (solo admin)
    ============================================================ */
-let usrEdit = -1;
+let usrEdit = null, SOBRAN = [];
+function recibirUsuarios(r){
+  USUARIOS = r.usuarios; SOBRAN = r.sobran||[];
+  const nota = document.getElementById('nota-usuarios');
+  nota.style.display = r.portal ? 'none' : 'block';
+  nota.innerHTML = r.portal ? '' : 'Solo un administrador del <b>Portal</b> puede ver la lista completa del Portal. Aquí salen las personas que ya tienen un rol en esta app.';
+  renderUsuarios();
+}
 function renderUsuarios(){
+  const pildora = r=>`<span class="pill ${r==='admin'?'pagado':r==='editor'?'pendiente':''}" style="${r==='lector'?'background:var(--cielo);color:var(--azul2)':''}">${ROL_NOMBRE[r]}</span>`;
   document.getElementById('lista-usuarios').innerHTML = USUARIOS.map((u,i)=>`
     <div class="tarjeta-u">
       <div class="nom">${esc(u.nombre)}</div>
       <div class="usr">@${esc(u.usr)}</div>
-      <span class="pill ${u.rol==='admin'?'pagado':u.rol==='editor'?'pendiente':''}" style="${u.rol==='lector'?'background:var(--cielo);color:var(--azul2)':''}">${ROL_NOMBRE[u.rol]}</span>
-      <div class="acc">
-        <button class="btn peq sec" onclick="abrirModalUsuario(${i})">Editar</button>
-        ${u.usr!==sesion.usr?`<button class="btn peq peligro" onclick="borrarUsuario(${i})">Eliminar</button>`:''}
+      ${pildora(u.rol)}
+      <div class="acc" style="align-items:center">
+        ${u.jefe ? '<span class="u-meta">Administrador del Portal</span>'
+          : u.usr===sesion.usr ? '<span class="u-meta">Eres tú</span>'
+          : `<button class="btn peq sec" onclick="abrirModalUsuario(${i})">Cambiar rol</button>${u.registrado===false?'<span class="u-meta">Sin rol asignado</span>':''}`}
       </div>
-    </div>`).join('');
+    </div>`).join('') || '<div class="u-meta">Nadie tiene permiso todavía.</div>';
+  document.getElementById('sobran-usuarios').innerHTML = !SOBRAN.length ? '' : `
+    <div class="pie-tabla" style="display:block"><b>En la lista vieja de esta app, pero sin acceso desde el Portal</b><br>Si es la misma persona con otro nombre de usuario, dale su rol arriba y quítala de aquí.</div>
+    <div class="tarjetas-u">${SOBRAN.map((u,i)=>`
+      <div class="tarjeta-u" style="border-style:dashed">
+        <div class="nom">${esc(u.nombre)}</div>
+        <div class="usr">@${esc(u.usr)} · ${u.enPortal?'está en el Portal, sin permiso para esta app':'no existe en el Portal'}</div>
+        ${pildora(u.rol)}
+        <div class="acc"><button class="btn peq peligro" onclick="quitarSobrante(${i})">Quitar de la lista</button></div>
+      </div>`).join('')}</div>`;
 }
-function abrirModalUsuario(i=-1){
-  usrEdit = i;
-  const u = i>=0 ? USUARIOS[i] : null;
-  document.getElementById('m-usr-titulo').textContent = u?'Editar usuario':'Nuevo usuario';
-  document.getElementById('u-f-nombre').value = u?u.nombre:'';
-  document.getElementById('u-f-usr').value = u?u.usr:'';
-  document.getElementById('u-f-usr').disabled = !!u;
-  document.getElementById('u-f-rol').value = u?u.rol:'editor';
+function abrirModalUsuario(i){
+  usrEdit = USUARIOS[i]; if(!usrEdit) return;
+  document.getElementById('u-f-nombre').value = usrEdit.nombre;
+  document.getElementById('u-f-usr').value = usrEdit.usr;
+  document.getElementById('u-f-rol').value = usrEdit.rol;
   document.getElementById('m-usr').classList.add('act');
 }
 async function guardarUsuario(){
-  const nombre = document.getElementById('u-f-nombre').value.trim();
-  const usr = document.getElementById('u-f-usr').value.trim().toLowerCase();
-  const rol = document.getElementById('u-f-rol').value;
-  if(!nombre || !usr){ toast('Nombre y usuario son obligatorios.'); return; }
-  if(usrEdit<0 && USUARIOS.some(x=>x.usr===usr)){ toast('Ese usuario ya existe.'); return; }
+  const u = usrEdit, rol = document.getElementById('u-f-rol').value;
+  if(!u) return;
   const btn = document.querySelector('#m-usr .modal-pie .btn:last-child');
   btn.disabled = true; btn.textContent = 'Guardando…';
-  const r = await api('guardarUsuario', {datos:{usr, nombre, rol}, nuevo:usrEdit<0});
-  btn.disabled=false; btn.textContent='Guardar usuario';
+  const r = await api('guardarUsuario', {datos:{usr:u.usr, rol}});
+  btn.disabled=false; btn.textContent='Guardar rol';
   if(!r.ok){ toast('Error: '+r.error); return; }
-  USUARIOS = r.usuarios; renderUsuarios(); cerrarModal('m-usr');
-  toast(usrEdit<0 ? 'Usuario guardado. Recuerda darle permiso de Solicitudes de Pago en el Portal.' : 'Usuario guardado en el servidor.');
+  recibirUsuarios(r); cerrarModal('m-usr');
+  toast(u.nombre+' ahora es '+ROL_NOMBRE[rol]+'.');
 }
-async function borrarUsuario(i){
-  const objetivo = USUARIOS[i];
-  if(USUARIOS.filter(u=>u.rol==='admin').length===1 && objetivo.rol==='admin'){
-    toast('No puedes eliminar al único administrador.'); return;
-  }
-  if(!confirm('¿Eliminar al usuario '+objetivo.nombre+' de esta app?\n\nSi conserva el permiso en el Portal, podrá entrar como Lector. Para que no entre, quítale ese permiso.')) return;
-  const r = await api('eliminarUsuario', {objetivo:objetivo.usr});
+async function quitarSobrante(i){
+  const u = SOBRAN[i];
+  if(!u || !confirm('¿Quitar a '+u.nombre+' (@'+u.usr+') de la lista de esta app?\n\nSus solicitudes no se tocan y el Portal no cambia.')) return;
+  const r = await api('eliminarUsuario', {objetivo:u.usr});
   if(!r.ok){ toast('Error: '+r.error); return; }
-  USUARIOS = r.usuarios; renderUsuarios();
-  toast('Usuario eliminado.');
+  recibirUsuarios(r); toast('Quitado de la lista.');
 }
 async function cargarUsuarios(){
+  const caja = document.getElementById('lista-usuarios');
+  if(!USUARIOS.length) caja.innerHTML = '<div class="u-meta">Trayendo la lista del Portal…</div>';
   const r = await api('usuarios', {});
-  if(r.ok){ USUARIOS = r.usuarios; renderUsuarios(); }
-  else toast('No se pudieron cargar los usuarios: '+r.error);
+  if(r.ok){ recibirUsuarios(r); return; }
+  if(!USUARIOS.length) caja.innerHTML = '<div class="u-meta">No se pudo traer la lista. Pulsa Actualizar.</div>';
+  toast('No se pudieron cargar los usuarios: '+r.error);
 }
 
 async function cargarConectados(){
