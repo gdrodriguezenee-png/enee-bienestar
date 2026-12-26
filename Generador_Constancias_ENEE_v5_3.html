@@ -347,47 +347,14 @@ body{font-family:Arial,sans-serif;background:#f0f2f5;min-height:100vh;}
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
               <button class="btn-sm" style="background:#6a1b9a;color:#fff;" onclick="exportarUsuarios()">📤 Exportar</button>
               <label class="btn-sm" style="background:#1565c0;color:#fff;cursor:pointer;display:flex;align-items:center;gap:4px;">
-                📥 Importar<input type="file" id="import-file" title="Agrega los usuarios de un archivo exportado" accept=".json" style="display:none;" onchange="importarUsuarios(this)"/>
+                📥 Importar<input type="file" id="import-file" title="Trae los datos de un archivo exportado, solo de quienes tienen permiso en el Portal" accept=".json" style="display:none;" onchange="importarUsuarios(this)"/>
               </label>
-              <button class="btn-sm btn-blue" style="background:#003087;color:#fff;" onclick="toggleNewForm()">+ Nuevo usuario</button>
             </div>
           </div>
-          <div class="msg in" style="margin:0 0 14px;">La cuenta y la contraseña de cada persona se crean en el <strong>Portal</strong>. Aquí se define su región, el jefe que firma y qué puede ver. Usa el mismo nombre de usuario.</div>
+          <div class="msg in" style="margin:0 0 14px;">La lista viene del <strong>Portal</strong>: para agregar o quitar a alguien, o cambiar su contraseña, hazlo ahí. Aquí se define su región, el jefe que firma y qué puede ver.</div>
           <div id="usuarios-pc"></div>
-          <div id="new-user-form" class="new-user-form" style="display:none;margin-bottom:14px;">
-            <p style="font-size:13px;font-weight:700;color:#555;margin-bottom:12px;">➕ Crear nuevo usuario</p>
-            <div class="nu-grid">
-              <div class="nu-fg full" style="grid-column:1/-1;"><label>Nombre completo del operador <span style="color:#e53935;">*</span> <span style="font-weight:400;color:#888;">(sus iniciales aparecerán en la constancia)</span></label>
-                <input type="text" id="nu-operador" placeholder="Ej: María Elena García Soto"/></div>
-              <div class="nu-fg full" style="grid-column:1/-1;"><label>Nombre / Identificador del usuario</label>
-                <input type="text" id="nu-nombre" placeholder="Ej: Litoral Atlántico — Operador 1"/></div>
-              <div class="nu-fg"><label>Usuario del Portal</label>
-                <input type="text" id="nu-user" placeholder="Ej: atlantico"/></div>
-              <div class="nu-fg"><label>Rol</label>
-                <select id="nu-rol">
-                  <option value="operador">Operador — Genera constancias</option>
-                  <option value="lector">Solo lectura — Solo ve registro</option>
-                  <option value="admin">Administrador — Acceso total</option>
-                </select></div>
-              <div class="nu-fg"><label>Región</label>
-                <input type="text" id="nu-region" placeholder="Ej: Litoral Atlántico"/></div>
-              <div class="nu-fg full" style="grid-column:1/-1;"><label>Nombre del jefe (aparece en la firma de la constancia)</label>
-                <input type="text" id="nu-jefe" placeholder="Ej: LIC. JUAN CARLOS MÉNDEZ"/></div>
-              <div class="nu-fg full" style="grid-column:1/-1;"><label>Cargo del jefe</label>
-                <input type="text" id="nu-cargo" value="JEFE DEPTO. DE BIENESTAR SOCIAL" placeholder="JEFE DEPTO. DE BIENESTAR SOCIAL"/></div>
-              <div class="nu-fg full" style="grid-column:1/-1;"><label>Visibilidad del registro</label>
-                <select id="nu-visibilidad" style="height:38px;border:1.5px solid #ddd;border-radius:7px;padding:0 12px;font-size:13px;width:100%;background:#fff;">
-                  <option value="propio">Solo sus propias constancias</option>
-                  <option value="region">Todas las constancias de su región</option>
-                  <option value="todo">Todo el registro (todas las regiones)</option>
-                </select></div>
-            </div>
-            <div style="display:flex;gap:8px;margin-top:12px;">
-              <button class="btn-sm btn-green" onclick="crearUsuario()">✓ Crear usuario</button>
-              <button class="btn-sm btn-red" onclick="toggleNewForm()">Cancelar</button>
-            </div>
-            <div id="msg-new"></div>
-          </div>
+          <datalist id="lista-regiones"></datalist>
+          <div id="aviso-gente" class="msg in" style="margin:0 0 14px;"></div>
           <div class="user-list" id="user-list"></div>
           <div id="msg-users"></div>
         </div>
@@ -667,14 +634,14 @@ function veDe(u){return u.rol==='operador'?u.visibilidad||'propio':'todo';}
 function siglas(t){return String(t||'?').split(/\s+/).filter(Boolean).map(w=>w[0]).join('').slice(0,2).toUpperCase();}
 
 // ── TABS ──────────────────────────────────────────────────────────────────
-function go(t){
+function go(t,sinPedir){
   if(!cargado)return;
   pestana=t;
   ['g','r','u','re','b'].forEach(x=>{document.getElementById('p'+x)&&(document.getElementById('p'+x).style.display=t===x?'':'none');document.getElementById('tab-'+x)?.classList.toggle('on',t===x);});
   if(t==='g'){const ok=CU.rol==='admin'||CU.rol==='operador';document.getElementById('no-gen').style.display=ok?'none':'';document.getElementById('yes-gen').style.display=ok?'':'none';}
   if(t==='r')renderReg(false);
-  if(t==='u'){const ok=CU.rol==='admin';document.getElementById('no-users').style.display=ok?'none':'';document.getElementById('yes-users').style.display=ok?'':'none';if(ok){renderUsers();pintarUsuariosPC();}}
-  if(t==='re'){const ok=CU.rol==='admin';document.getElementById('no-re').style.display=ok?'none':'';document.getElementById('yes-re').style.display=ok?'':'none';if(ok)renderRegiones();}
+  if(t==='u'){const ok=CU.rol==='admin';document.getElementById('no-users').style.display=ok?'none':'';document.getElementById('yes-users').style.display=ok?'':'none';if(ok&&!sinPedir)traerGente();}
+  if(t==='re'){const ok=CU.rol==='admin';document.getElementById('no-re').style.display=ok?'none':'';document.getElementById('yes-re').style.display=ok?'':'none';if(ok)traerGente();}
   if(t==='b'){document.getElementById('card-add').style.display=CU.rol==='lector'?'none':'';document.getElementById('btn-csv').style.display=CU.rol==='admin'?'':'none';fil(document.getElementById('sf').value);}
 }
 
@@ -972,7 +939,45 @@ function exportExcel(){
 }
 
 // ── GESTIÓN USUARIOS ──────────────────────────────────────────────────────
-function toggleNewForm(){const f=document.getElementById('new-user-form');const open=f.style.display==='block';f.style.display=open?'none':'block';}
+// La lista sale del Portal; la hoja Personas solo le añade a cada quien su
+// región, su jefe y lo que puede ver. Quien ya no tiene permiso queda aparte.
+// GENTE: undefined = aún no se consulta; null = el Portal no se la da a esta persona.
+let GENTE,pedidaGente=0;
+async function traerGente(){
+  const n=++pedidaGente,espera='<div style="text-align:center;padding:26px;color:#888;">⏳ Consultando el Portal...</div>';
+  document.getElementById('aviso-gente').style.display='none';
+  document.getElementById('user-list').innerHTML=espera;document.getElementById('region-list').innerHTML=espera;
+  const {err,res}=await enviar({accion:'gente'});
+  if(!err){GENTE=res.gente;PERSONAS=res.personas;REGIONES=res.regiones;}
+  if(n!==pedidaGente)return;
+  const a=document.getElementById('aviso-gente');
+  a.style.display='';a.className='msg '+(err?'er':'in');
+  a.textContent=err?(sinRed(err)?'No se pudo consultar el Portal.':err.message+'.')+' La lista puede no estar al día.'
+    :GENTE?GENTE.length+' persona(s) con permiso para Constancias en el Portal.'
+    :'Solo ves a quienes ya están en esta app: la lista completa la ve un administrador del Portal.';
+  renderUsers();renderRegiones();pintarUsuariosPC();
+}
+// Cada persona con lo que dice la hoja. Sin fila en la hoja, lo mismo que le da
+// el servidor al entrar: operador de Centralizada que ve solo lo suyo.
+function listaGente(){
+  if(!GENTE)return PERSONAS.map(u=>({...u,grupo:'aqui'}));
+  const base=REGIONES.find(r=>r.nombre==='Centralizada')||{};
+  return GENTE.map(g=>{
+    const p=PERSONAS.find(u=>u.username===g.id);
+    const u=p?{...p}:{id:'n-'+g.id,falta:true,username:g.id,nombre:g.nombre,operador:g.nombre,rol:'operador',activo:true,
+      region:'Centralizada',jefe:base.jefe||JEFE_BASE,cargo:base.cargo||CARGO_BASE,visibilidad:'propio'};
+    u.grupo='portal';u.jefePortal=g.jefe;u.rolHoja=u.rol;
+    if(g.jefe){u.rol='admin';u.activo=true;}
+    return u;
+  }).concat(PERSONAS.filter(u=>!GENTE.some(g=>g.id===u.username)).map(u=>({...u,grupo:'fuera'})));
+}
+function entra(u){return u.activo&&u.grupo!=='fuera';}
+function situacion(u){return u.grupo==='fuera'?'Sin permiso':u.activo?'Activo':'Inactivo';}
+// Al cambiar de región se pone el jefe que firma en ella
+function ponerJefeDe(id){
+  const r=getRegiones().find(x=>x.nombre===document.getElementById('erg-'+id).value.trim());
+  if(r){document.getElementById('ej-'+id).value=r.jefe;document.getElementById('ec-'+id).value=r.cargo;}
+}
 
 // Guarda en la hoja y trae la lista al día. Devuelve null si no se pudo.
 async function cambiar(cuerpo,msg){
@@ -987,29 +992,15 @@ async function cambiar(cuerpo,msg){
   showMsg(msg,'ok','✓ Guardado.');
   return res;
 }
-async function crearUsuario(){
-  const val=id=>document.getElementById(id).value.trim();
-  const operador=val('nu-operador'),username=val('nu-user').toLowerCase();
-  if(!operador){showMsg('msg-new','er','El nombre completo del operador es obligatorio (para las iniciales).');return;}
-  if(!username){showMsg('msg-new','er','Falta el usuario del Portal.');return;}
-  const p={username,operador,nombre:val('nu-nombre'),rol:val('nu-rol'),region:val('nu-region'),jefe:val('nu-jefe'),cargo:val('nu-cargo'),visibilidad:val('nu-visibilidad'),activo:true};
-  if(!p.jefe){const r=getRegiones().find(x=>x.nombre===(p.region||'Centralizada'));p.jefe=r?r.jefe:JEFE_BASE;}
-  const res=await cambiar({accion:'guardarPersona',persona:p},'msg-new');
-  if(!res)return;
-  ['nu-operador','nu-nombre','nu-user','nu-region','nu-jefe'].forEach(id=>document.getElementById(id).value='');
-  document.getElementById('nu-cargo').value=CARGO_BASE;document.getElementById('msg-new').replaceChildren();
-  toggleNewForm();renderUsers();
-  showMsg('msg-users','ok','✓ Usuario "'+operador+'" guardado. Iniciales: '+getIniciales(p)+'. Recuerda darle permiso de Constancias en el Portal.');
-}
-
 function renderUsers(){
-  const users = PERSONAS;
+  const users = listaGente(), FUERA='Sin permiso en el Portal';
+  document.getElementById('lista-regiones').innerHTML=getRegiones().map(r=>'<option value="'+esc(r.nombre)+'">').join('');
   const allPerms=['Generar constancias','Ver todo el registro','Ver su propio registro','Gestionar usuarios','Exportar Excel','Exportar su registro'];
 
   // Group by region
   const regionMap = {};
   users.forEach(u=>{
-    const r = u.region || 'Sin región';
+    const r = u.grupo==='fuera' ? FUERA : u.region || 'Sin región';
     if(!regionMap[r]) regionMap[r] = [];
     regionMap[r].push(u);
   });
@@ -1022,11 +1013,11 @@ function renderUsers(){
       <div class="ur-head" onclick="toggleRow('${u.id}')">
         <div class="ur-av av-${u.rol}">${esc(av)}</div>
         <div class="ur-info">
-          <h3>${esc(u.operador||u.nombre)}</h3>
+          <h3>${esc(u.operador||u.nombre)}${u.falta?' <span style="font-size:11px;color:#b45309;font-weight:700;">· Por completar</span>':''}</h3>
           <p>@${esc(u.username)} · ${ROL_LABEL[u.rol]} · Iniciales: <strong>${esc(ini)}</strong> · 👁 <span style="color:${veDe(u)==='todo'?'#1565c0':veDe(u)==='region'?'#2e7d32':'#888'}">${veDe(u)==='todo'?'Todo el registro':veDe(u)==='region'?'Su región':'Solo suyas'}</span></p>
         </div>
         <div class="ur-meta">
-          <span class="ur-badge ${u.activo?'son':'soff'}">${u.activo?'Activo':'Inactivo'}</span>
+          <span class="ur-badge ${entra(u)?'son':'soff'}">${situacion(u)}</span>
           <span class="ur-chev" id="chev-${u.id}">▾</span>
         </div>
       </div>
@@ -1038,15 +1029,15 @@ function renderUsers(){
             <label>Nombre completo del operador <span style="color:#e53935;">*</span> <span style="font-weight:400;color:#888;">(sus iniciales aparecen en la constancia)</span></label>
             <input type="text" id="eop-${u.id}" value="${esc(u.operador||u.nombre)}" placeholder="Ej: María Elena García Soto"/></div>
           <div class="ur-fg"><label>Nombre / Identificador</label><input type="text" id="en-${u.id}" value="${esc(u.nombre)}"/></div>
-          <div class="ur-fg"><label>Usuario del Portal</label><input type="text" id="eu-${u.id}" value="${esc(u.username)}"/></div>
+          <div class="ur-fg"><label>Usuario del Portal</label><input type="text" id="eu-${u.id}" value="${esc(u.username)}" readonly style="background:#f3f4f6;color:#777;"/></div>
           <div class="ur-fg"><label>Rol</label>
-            <select id="er-${u.id}">
+            <select id="er-${u.id}" ${u.jefePortal?'disabled title="El administrador del Portal siempre es administrador aquí"':''}>
               <option value="admin" ${u.rol==='admin'?'selected':''}>Administrador</option>
               <option value="operador" ${u.rol==='operador'?'selected':''}>Operador</option>
               <option value="lector" ${u.rol==='lector'?'selected':''}>Solo lectura</option>
             </select></div>
           <div class="ur-fg"><label>Región</label>
-            <input type="text" id="erg-${u.id}" value="${esc(u.region||'')}" placeholder="Ej: Litoral Atlántico"/></div>
+            <input type="text" id="erg-${u.id}" value="${esc(u.region||'')}" placeholder="Ej: Litoral Atlántico" list="lista-regiones" onchange="ponerJefeDe('${u.id}')"/></div>
           <div class="ur-fg full" style="grid-column:1/-1;"><label>Nombre del jefe (firma en la constancia)</label>
             <input type="text" id="ej-${u.id}" value="${esc(u.jefe||'LIC. CINTHIA ISABEL MURILLO')}"/></div>
           <div class="ur-fg full" style="grid-column:1/-1;"><label>Cargo del jefe</label>
@@ -1065,33 +1056,31 @@ function renderUsers(){
         </div>
         <div class="ur-actions">
           <button class="btn-sm btn-gold" onclick="guardarUser('${u.id}')">💾 Guardar cambios</button>
-          <button class="btn-sm ${u.activo?'btn-red':'btn-green'}" onclick="toggleActivo('${u.id}')">${u.activo?'🔒 Desactivar':'🔓 Activar'}</button>
-          ${u.username!==CU.username?`<button class="btn-sm btn-red" style="margin-left:auto;" onclick="eliminarUser('${u.id}')">🗑 Eliminar</button>`:'<span style="margin-left:auto;font-size:11px;color:#aaa;">Tu cuenta activa</span>'}
+          ${u.jefePortal||u.grupo==='fuera'?'':`<button class="btn-sm ${u.activo?'btn-red':'btn-green'}" onclick="toggleActivo('${u.id}')">${u.activo?'🔒 Desactivar':'🔓 Activar'}</button>`}
+          ${u.username!==CU.username?u.grupo==='portal'?'':`<button class="btn-sm btn-red" style="margin-left:auto;" onclick="eliminarUser('${u.id}')">🗑 Quitar de la lista</button>`:'<span style="margin-left:auto;font-size:11px;color:#aaa;">Tu cuenta activa</span>'}
         </div>
       </div>
     </div>`;
   }
 
   // Build grouped HTML
-  const regiones = Object.keys(regionMap).sort();
+  const regiones = Object.keys(regionMap).sort((a,b)=>(a===FUERA)-(b===FUERA)||(a<b?-1:a>b?1:0));
   const html = regiones.map(region=>{
     const rusers = regionMap[region];
-    const activos = rusers.filter(u=>u.activo).length;
+    const activos = rusers.filter(entra).length, fuera = region===FUERA;
     // Get jefe from first user that has it
     const jefeRef = rusers.find(u=>u.jefe)?.jefe || '—';
-    const isAdmin = rusers.some(u=>u.rol==='admin');
+    const isAdmin = !fuera && rusers.some(u=>u.rol==='admin');
     return `
       <div style="margin-bottom:18px;">
-        <div style="background:${isAdmin?'linear-gradient(90deg,#7B5E00,#B8940A)':'linear-gradient(90deg,#003087,#1a5bb5)'};
+        <div style="background:${fuera?'#8a93a3':isAdmin?'linear-gradient(90deg,#7B5E00,#B8940A)':'linear-gradient(90deg,#003087,#1a5bb5)'};
              color:#fff;padding:11px 16px;border-radius:10px 10px 0 0;
              display:flex;align-items:center;justify-content:space-between;gap:10px;">
           <div>
-            <span style="font-size:14px;font-weight:700;">🗺 ${esc(region)}</span>
-            <span style="font-size:11px;opacity:.85;margin-left:10px;">${rusers.length} usuario(s) · ${activos} activo(s)</span>
-            <div style="font-size:11px;opacity:.8;margin-top:3px;">Jefe: ${esc(jefeRef)}</div>
+            <span style="font-size:14px;font-weight:700;">${fuera?'🚫':'🗺'} ${esc(region)}</span>
+            <span style="font-size:11px;opacity:.85;margin-left:10px;">${rusers.length} usuario(s)${fuera?'':' · '+activos+' activo(s)'}</span>
+            <div style="font-size:11px;opacity:.8;margin-top:3px;">${fuera?'Ya no entran. Las constancias que hicieron no cambian.':'Jefe: '+esc(jefeRef)}</div>
           </div>
-          <button class="btn-sm" style="background:rgba(255,255,255,.2);color:#fff;border:1px solid rgba(255,255,255,.3);"
-            data-r="${esc(region)}" onclick="agregarUsuarioRegion(this.dataset.r)">+ Agregar usuario</button>
         </div>
         <div style="border:1.5px solid #e0e7ff;border-top:none;border-radius:0 0 10px 10px;padding:10px 10px 4px;">
           ${rusers.map(u=>userCard(u)).join('')}
@@ -1106,21 +1095,21 @@ function toggleRow(id){const b=document.getElementById('body-'+id);const c=docum
 
 async function guardarUser(id){
   const val=k=>document.getElementById(k+'-'+id).value.trim();
-  const u=PERSONAS.find(x=>x.id===id);if(!u)return;
-  if(!val('en')||!val('eu')){showMsg('msg-users','er','Nombre y usuario son obligatorios.');return;}
-  const p={username:val('eu').toLowerCase(),nombre:val('en'),operador:val('eop')||val('en'),rol:val('er'),region:val('erg'),jefe:val('ej'),cargo:val('ec'),visibilidad:val('ev'),activo:u.activo};
-  if(await cambiar({accion:'guardarPersona',id,persona:p},'msg-users')){renderUsers();showMsg('msg-users','ok','✓ "'+p.operador+'" guardado.');}
+  const u=listaGente().find(x=>x.id===id);if(!u)return;
+  if(!val('en')){showMsg('msg-users','er','El nombre es obligatorio.');return;}
+  const p={username:u.username,nombre:val('en'),operador:val('eop')||val('en'),rol:u.jefePortal?u.rolHoja:val('er'),region:val('erg'),jefe:val('ej'),cargo:val('ec'),visibilidad:val('ev'),activo:u.activo};
+  if(await cambiar({accion:'guardarPersona',id:u.falta?'':id,persona:p},'msg-users')){renderUsers();showMsg('msg-users','ok','✓ "'+p.operador+'" guardado.');}
 }
 
 async function toggleActivo(id){
-  const u=PERSONAS.find(x=>x.id===id);if(!u)return;
+  const u=listaGente().find(x=>x.id===id);if(!u)return;
   if(u.username===CU.username){alert('No puedes desactivar tu propia cuenta.');return;}
-  if(await cambiar({accion:'guardarPersona',id,persona:{...u,activo:!u.activo}},'msg-users')){renderUsers();showMsg('msg-users','ok','✓ Usuario '+(u.activo?'desactivado':'activado')+'.');}
+  if(await cambiar({accion:'guardarPersona',id:u.falta?'':id,persona:{...u,activo:!u.activo}},'msg-users')){renderUsers();showMsg('msg-users','ok','✓ Usuario '+(u.activo?'desactivado':'activado')+'.');}
 }
 async function eliminarUser(id){
-  const u=PERSONAS.find(x=>x.id===id);if(!u)return;
-  if(!confirm('¿Eliminar a "'+(u.operador||u.nombre)+'" de esta app?\n\nSi conserva el permiso en el Portal, podrá entrar como operador de Centralizada. Para que no entre, desactívalo o quítale el permiso.'))return;
-  if(await cambiar({accion:'borrarPersona',id},'msg-users')){renderUsers();showMsg('msg-users','ok','✓ Usuario eliminado.');}
+  const u=listaGente().find(x=>x.id===id);if(!u)return;
+  if(!confirm('¿Quitar a "'+(u.operador||u.nombre)+'" de la lista?\n\nLas constancias que hizo no cambian, pero se pierde su región, su jefe y su nivel. Si conserva o recupera el permiso en el Portal, entrará como nuevo: operador de Centralizada, y puede que ya no vea las que hizo antes.'))return;
+  if(await cambiar({accion:'borrarPersona',id},'msg-users')){renderUsers();showMsg('msg-users','ok','✓ Usuario quitado de la lista.');}
 }
 
 function exportarUsuarios(){
@@ -1142,7 +1131,7 @@ function importarUsuarios(input){
 async function sumarUsuarios(l){
   const res=await cambiar({accion:'importarPersonas',lista:l.map(u=>{const x={...u};delete x.password;return x;})},'msg-users');
   if(!res)return false;
-  renderUsers();showMsg('msg-users','ok','✓ Agregados: '+res.agregados+' · Ya estaban: '+res.repetidos+'.');
+  renderUsers();showMsg('msg-users','ok','✓ Agregados: '+res.agregados+' · Ya estaban: '+res.repetidos+(res.fuera?' · Sin permiso en el Portal, no agregados: '+res.fuera:'')+'.');
   return true;
 }
 // Usuarios que se crearon con la versión anterior y solo existían en esta computadora
@@ -1262,7 +1251,8 @@ function sel(c){document.getElementById('ic').value=c;go('g');buscar();}
 function getRegiones(){
   const map={};
   REGIONES.forEach(r=>map[r.nombre]={nombre:r.nombre,jefe:r.jefe||JEFE_BASE,cargo:r.cargo||CARGO_BASE,usuarios:[]});
-  PERSONAS.forEach(u=>{
+  listaGente().forEach(u=>{
+    if(u.grupo==='fuera')return;
     const r=u.region||'Centralizada';
     if(!map[r])map[r]={nombre:r,jefe:u.jefe||JEFE_BASE,cargo:u.cargo||CARGO_BASE,usuarios:[]};
     map[r].usuarios.push(u);
@@ -1286,7 +1276,7 @@ async function crearRegion(){
   document.getElementById('nr-jefe').value='';
   document.getElementById('nr-cargo').value=CARGO_BASE;
   toggleNewRegion();renderRegiones();
-  showMsg('msg-regions','ok','✓ Región "'+nombre+'" creada. Agrega sus usuarios con el botón "+ Agregar usuario".');
+  showMsg('msg-regions','ok','✓ Región "'+nombre+'" creada. Para poner a alguien en ella, edítalo en Usuarios y cambia su región.');
 }
 
 async function guardarJefeRegion(b){
@@ -1299,27 +1289,13 @@ async function guardarJefeRegion(b){
   showMsg('msg-regions','ok','✓ Jefe actualizado para "'+region+'" — aplicado a '+res.aplicados+' usuario(s).');
 }
 
-function agregarUsuarioRegion(region){
-  // Pre-fill the new user form with this region and switch to users tab
-  go('u');
-  setTimeout(()=>{
-    document.getElementById('new-user-form').style.display='block';
-    document.getElementById('nu-region').value=region;
-    document.getElementById('nu-nombre').focus();
-    // Find jefe of this region
-    const u=getRegiones().find(x=>x.nombre===region);
-    if(u){ document.getElementById('nu-jefe').value=u.jefe; document.getElementById('nu-cargo').value=u.cargo; }
-    showMsg('msg-users','in','📍 Agregando usuario para la región: '+region);
-  },100);
-}
-
 function renderRegiones(){
   const regiones=getRegiones();
   const container=document.getElementById('region-list');
   if(!regiones.length){container.innerHTML='<div class="card" style="text-align:center;padding:30px;color:#aaa;">No hay regiones configuradas.</div>';return;}
 
   container.innerHTML=regiones.map((reg,rKey)=>{
-    const activos=reg.usuarios.filter(u=>u.activo).length;
+    const activos=reg.usuarios.filter(entra).length;
     const roles={admin:0,operador:0,lector:0};
     reg.usuarios.forEach(u=>roles[u.rol]=(roles[u.rol]||0)+1);
     return `<div class="region-card">
@@ -1327,9 +1303,6 @@ function renderRegiones(){
         <div>
           <h3>🗺 ${esc(reg.nombre)}</h3>
           <p>${reg.usuarios.length} usuario(s) · ${activos} activo(s) · Admin:${roles.admin} Operador:${roles.operador} Lector:${roles.lector}</p>
-        </div>
-        <div class="region-meta">
-          <button class="btn-sm" style="background:rgba(255,255,255,.2);color:#fff;border:1px solid rgba(255,255,255,.3);" data-r="${esc(reg.nombre)}" onclick="agregarUsuarioRegion(this.dataset.r)">+ Agregar usuario</button>
         </div>
       </div>
       <div class="region-body">
@@ -1358,7 +1331,7 @@ function renderRegiones(){
               <div class="ru-name">${esc(u.operador||u.nombre)}</div>
               <div class="ru-user">@${esc(u.username)} · ${ROL_LABEL[u.rol]} · <strong>Iniciales: ${esc(getIniciales(u))}</strong> · 👁 ${veDe(u)==='todo'?'Todo':veDe(u)==='region'?'Su región':'Solo suyas'}</div>
             </div>
-            <span class="ru-status ${u.activo?'son':'soff'}">${u.activo?'Activo':'Inactivo'}</span>
+            <span class="ru-status ${entra(u)?'son':'soff'}">${situacion(u)}</span>
             <button class="btn-sm" style="background:#f0f4ff;color:#003087;border:1px solid #c7d7f5;margin-left:4px;" onclick="editarUsuarioDesdeRegion('${u.id}')">✏️ Editar</button>
           </div>`;
         }).join('')}
@@ -1368,7 +1341,7 @@ function renderRegiones(){
 }
 
 function editarUsuarioDesdeRegion(userId){
-  go('u');
+  go('u',true);renderUsers();
   setTimeout(()=>{
     // Open that user's accordion
     const body=document.getElementById('body-'+userId);
