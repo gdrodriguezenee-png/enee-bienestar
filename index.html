@@ -2057,7 +2057,8 @@ header .nav-cuelgan{top:100%}
   /* Desde este dia la decoracion se apaga sola para todos y desaparece el boton del arbol.
      Para la proxima Navidad, cambia la fecha (ano, mes - 1, dia): enero es 0. */
   var FIN = new Date(2027, 0, 7);
-  function terminada() { return Date.now() >= FIN.getTime(); }
+  /* Tambien se aparta mientras haya un fondo puesto por el administrador (ver GALERIA-FONDOS-DBS). */
+  function terminada() { return !!window.DBS_TEMPORADA || Date.now() >= FIN.getTime(); }
   function activo() { if (terminada()) return false; try { return localStorage.getItem(LLAVE) !== 'no'; } catch (e) { return true; } }
   function guardar(v) { try { localStorage.setItem(LLAVE, v ? 'si' : 'no'); } catch (e) {} }
   function $(id) { return document.getElementById(id); }
@@ -2560,6 +2561,7 @@ header .nav-cuelgan{top:100%}
     clearTimeout(tmr);
     tmr = setTimeout(function () { if (!activo()) return; pintar(); medidas(); }, 250);
   });
+  window.DBS_NAVIDAD = aplicar;
   function arrancar() { aplicar(); programarVuelo(); }
   /* Por si el portal se queda abierto cuando llega la fecha. */
   setInterval(function () { if (terminada() && document.body.classList.contains('navidad')) aplicar(); }, 60000);
@@ -2987,10 +2989,22 @@ header .nav-cuelgan{top:100%}
 #gf-modal .aviso{margin:14px 0 0}
 #gf-restaurar{margin-top:14px}
 #gf-restaurar[hidden]{display:none}
-#gf-nota{display:none}
+#gf-nota,#gf-nota-temp{display:none}
+.con-temporada #gf-nota-temp{display:block}
+#gf-efecto{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:40}
+#gf-todos{margin-top:22px;padding-top:4px;border-top:1px solid var(--gris1)}
+#gf-todos[hidden]{display:none}
+.gf-fila{display:flex;align-items:center;gap:12px;background:var(--sup2);border:1px solid var(--gris1);border-radius:10px;padding:8px;margin-bottom:8px}
+.gf-fila .m{width:84px;height:48px;flex:0 0 auto;border-radius:6px;background:#061524 center/cover no-repeat}
+.gf-fila .t{flex:1;min-width:0;font-size:13px;color:var(--gris2)}
+.gf-fila .t b{display:block;font-size:14.5px;color:var(--texto);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#gft-form{margin-top:14px;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#gft-form .todo{grid-column:1/-1}
+#gft-form .pie-f{grid-column:1/-1;display:flex;gap:10px;flex-wrap:wrap}
+@media(max-width:480px){#gft-form{grid-template-columns:1fr}.gf-fila{flex-wrap:wrap}}
 .navidad #gf-nota{display:block}
 @media(max-width:480px){.gf-lista{grid-template-columns:1fr 1fr;gap:10px}}
-@media print{#gf-capa,#btn-fondo,#gf-btn-login{display:none!important}}
+@media print{#gf-capa,#gf-efecto,#btn-fondo,#gf-btn-login{display:none!important}}
 </style>
 <div id="gf-capa" aria-hidden="true"></div>
 <div class="modal" id="gf-modal" role="dialog" aria-modal="true" aria-labelledby="gf-tit">
@@ -2998,11 +3012,26 @@ header .nav-cuelgan{top:100%}
     <div class="hd"><h3 id="gf-tit">Imagen de fondo</h3><button type="button" id="gf-cerrar" aria-label="Cerrar">&times;</button></div>
     <div class="bd">
       <div class="nota" id="gf-nota">La decoraci&oacute;n navide&ntilde;a est&aacute; puesta. El fondo que elijas se ver&aacute; cuando la quites con el bot&oacute;n &#127876;.</div>
+      <div class="nota" id="gf-nota-temp"></div>
       <div class="gf-lista" id="gf-lista"></div>
       <div class="aviso" id="gf-aviso" role="status"></div>
       <button class="b-sec" type="button" id="gf-restaurar" hidden>Restaurar originales</button>
       <p class="gf-ayuda">Lo que subas o borres cambia solo en esta PC y en este navegador.</p>
       <input type="file" id="gf-archivo" accept="image/*" multiple hidden>
+      <div id="gf-todos" hidden>
+        <div class="seccion">Fondos para todos (solo administrador)</div>
+        <p class="gf-ayuda" style="margin:0 0 12px">Les sale a todos los usuarios entre las fechas que pongas, tambi&eacute;n en la pantalla de ingreso. Al terminar, cada quien vuelve a ver su fondo.</p>
+        <div id="gft-lista"></div>
+        <form id="gft-form" autocomplete="off">
+          <div class="todo"><label class="lb" for="gft-nombre">Nombre</label><input type="text" id="gft-nombre" maxlength="60" placeholder="ej. D&iacute;a de la Madre"></div>
+          <div><label class="lb" for="gft-desde">Desde</label><input type="date" id="gft-desde"></div>
+          <div><label class="lb" for="gft-hasta">Hasta (vac&iacute;o = hasta que lo borres)</label><input type="date" id="gft-hasta"></div>
+          <div><label class="lb" for="gft-efecto">Efecto</label><select id="gft-efecto"><option value="">Ninguno</option><option value="nieve">Nieve</option><option value="confeti">Confeti</option><option value="corazones">Corazones</option><option value="hojas">Hojas</option></select></div>
+          <div><label class="lb" for="gft-img" id="gft-img-lb">Imagen</label><input type="file" id="gft-img" accept="image/*"></div>
+          <div class="aviso todo" id="gft-aviso" role="status" style="margin:0"></div>
+          <div class="pie-f"><button class="b-pri" type="submit" id="gft-ok">Publicar para todos</button><button class="b-sec" type="button" id="gft-cancelar" hidden>Cancelar</button></div>
+        </form>
+      </div>
     </div>
   </div>
 </div>
@@ -3067,7 +3096,7 @@ header .nav-cuelgan{top:100%}
   function cargarPropias() {
     return operar('readonly', function (s) { return s.getAll(); }).then(function (l) {
       propias.forEach(function (x) { URL.revokeObjectURL(x.url); });
-      propias = l.sort(function (a, b) { return a.ts - b.ts; }).map(function (x) {
+      propias = l.filter(function (x) { return x.blob; }).sort(function (a, b) { return a.ts - b.ts; }).map(function (x) {
         return { id: x.id, nombre: x.nombre, osc: x.osc, url: URL.createObjectURL(x.blob), propia: true };
       });
     });
@@ -3078,13 +3107,196 @@ header .nav-cuelgan{top:100%}
     return visibles().filter(function (x) { return x.id === id; })[0];
   }
   function aplicar() {
-    var f = buscar(elegido());
+    var f = temporada || buscar(elegido());
     if (f) {
       var v = 'rgba(4,14,28,' + f.osc + ')';
-      $('gf-capa').style.backgroundImage = 'linear-gradient(' + v + ',' + v + '),url("' + f.url + '")';
+      $('gf-capa').style.backgroundImage = f.url ? 'linear-gradient(' + v + ',' + v + '),url("' + f.url + '")' : 'none';
     }
     document.body.classList.toggle('con-fondo', !!f);
+    document.body.classList.toggle('con-temporada', !!temporada);
+    if (temporada) $('gf-nota-temp').textContent = 'El administrador puso el fondo "' + temporada.nombre + '" para todos' +
+      (temporada.hasta ? ' hasta el ' + fechaCorta(temporada.hasta) : '') + '. El que elijas aquí se verá cuando termine.';
+    efecto(temporada ? temporada.efecto : '');
   }
+
+  /* ---------- fondo para todos: lo pone el administrador y lo guarda el servidor ---------- */
+  var LL_TEMP = 'dbs_fondo_todos', temporada = null, consultando = false, consultado = 0;
+  function fechaCorta(t) { return t.split('-').reverse().join('/'); }
+  function hoy() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  function vigente(f) { var h = hoy(); return !!f && f.desde <= h && (!f.hasta || h <= f.hasta); }
+  function imagenBien(t) { return /^data:image\/(webp|jpeg);base64,[A-Za-z0-9+\/]+=*$/.test(t || ''); }
+  function copiaTemp() { try { return JSON.parse(localStorage.getItem(LL_TEMP)); } catch (e) { return null; } }
+  function ponerTemp(f) {
+    var habia = !!temporada; temporada = f; window.DBS_TEMPORADA = !!f;
+    aplicar();
+    if (habia !== !!f && window.DBS_NAVIDAD) { window.DBS_NAVIDAD(); window.dispatchEvent(new Event('resize')); }
+  }
+  function quitarTemp() {
+    try { localStorage.removeItem(LL_TEMP); } catch (e) {}
+    operar('readwrite', function (s) { return s.delete('__todos__'); }).catch(function () {});
+    if (temporada) ponerTemp(null);
+  }
+  function mostrarTemp(f, url) {
+    try { localStorage.setItem(LL_TEMP, JSON.stringify(f)); } catch (e) {}
+    ponerTemp({ id: f.id, nombre: f.nombre, desde: f.desde, hasta: f.hasta, osc: f.osc, efecto: f.efecto, url: url });
+  }
+  function consultar() {
+    if (consultando || !window.Portal || !Portal.api) return;
+    consultando = true; consultado = Date.now();
+    function fin() { consultando = false; }
+    Portal.api('fondo', {}, function (err, r) {
+      /* Sin conexion, o con el Apps Script anterior, se queda lo que hubiera. */
+      if (err || !r || !('fondo' in r)) { fin(); if (temporada && !temporada.url) ponerTemp(null); return; }
+      var f = r.fondo;
+      if (!f) { fin(); quitarTemp(); return; }
+      if (temporada && temporada.id === f.id && temporada.url) { fin(); mostrarTemp(f, temporada.url); return; }
+      Portal.api('fondoImagen', { id: f.id }, function (err2, r2) {
+        fin();
+        if (err2 || !r2 || !imagenBien(r2.imagen)) { if (temporada && !temporada.url) ponerTemp(null); return; }
+        operar('readwrite', function (s) { return s.put({ id: '__todos__', de: f.id, datos: r2.imagen }); }).catch(function () {});
+        mostrarTemp(f, r2.imagen);
+      });
+    });
+  }
+  /* Con la copia de esta PC sale de una vez; despues se confirma con el servidor. */
+  (function () {
+    var f = copiaTemp();
+    if (vigente(f) && f.id) { temporada = f; window.DBS_TEMPORADA = true; }
+  })();
+  function arrancarTemp() {
+    var f = temporada;
+    (f ? operar('readonly', function (s) { return s.get('__todos__'); }).then(function (x) {
+      if (x && x.de === f.id && imagenBien(x.datos) && temporada === f) { f.url = x.datos; aplicar(); }
+    }) : Promise.resolve()).catch(function () {}).then(consultar);
+  }
+  setInterval(function () {
+    if (temporada && !vigente(temporada)) quitarTemp();
+    if (!document.hidden && Date.now() - consultado > 600000) consultar();
+  }, 60000);
+
+  /* ---------- efecto que cae sobre el fondo ---------- */
+  var efActual = '', efLienzo = null, efCuadro = 0;
+  var EFECTOS = {
+    nieve:     { n: 90, col: ['#ffffff'] },
+    confeti:   { n: 70, col: ['#f0a500', '#e2586a', '#3fae72', '#4aa3df', '#bb92db'] },
+    corazones: { n: 34, col: ['#ff5d7a', '#ff8fa3', '#e0325a'] },
+    hojas:     { n: 34, col: ['#d98a2b', '#b5541c', '#e0b040', '#8a9a3b'] }
+  };
+  function efecto(cual) {
+    if (cual === efActual) return;
+    efActual = cual; cancelAnimationFrame(efCuadro);
+    if (efLienzo) { efLienzo.remove(); efLienzo = null; }
+    var e = Object.prototype.hasOwnProperty.call(EFECTOS, cual) ? EFECTOS[cual] : null;
+    if (!e || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+    var c = efLienzo = document.createElement('canvas'), x = c.getContext('2d'), p = [], i, antes = 0;
+    c.id = 'gf-efecto'; c.setAttribute('aria-hidden', 'true'); document.body.appendChild(c);
+    for (i = 0; i < e.n; i++) p.push({ x: Math.random(), y: Math.random(), v: .04 + Math.random() * .07, t: Math.random(),
+                                       f: Math.random() * 6.3, c: e.col[i % e.col.length] });
+    function dibujar(q, s) {
+      x.fillStyle = q.c; x.beginPath();
+      if (cual === 'nieve') x.arc(0, 0, 1.2 + q.t * 2.4, 0, 6.3);
+      else if (cual === 'confeti') x.rect(-4, -2.5 * Math.cos(s * 3 + q.f), 8, 5 * Math.cos(s * 3 + q.f));
+      else if (cual === 'corazones') { var k = 6 + q.t * 7; x.moveTo(0, k); x.bezierCurveTo(-k * 1.6, -k * .1, -k * .8, -k * 1.2, 0, -k * .4); x.bezierCurveTo(k * .8, -k * 1.2, k * 1.6, -k * .1, 0, k); }
+      else { var h = 7 + q.t * 6; x.moveTo(-h, 0); x.quadraticCurveTo(0, -h * .8, h, 0); x.quadraticCurveTo(0, h * .8, -h, 0); }
+      x.fill();
+    }
+    function paso(ms) {
+      efCuadro = requestAnimationFrame(paso);
+      var s = ms / 1000, dt = Math.min(.05, s - antes); antes = s;
+      if (c.width !== innerWidth || c.height !== innerHeight) { c.width = innerWidth; c.height = innerHeight; }
+      x.clearRect(0, 0, c.width, c.height); x.globalAlpha = .8;
+      p.forEach(function (q) {
+        q.y += q.v * dt; if (q.y > 1.04) { q.y = -.04; q.x = Math.random(); }
+        x.save(); x.translate(q.x * c.width + Math.sin(s * .8 + q.f) * 18, q.y * c.height);
+        if (cual !== 'nieve') x.rotate(Math.sin(s + q.f) * (cual === 'corazones' ? .3 : 1.4));
+        dibujar(q, s); x.restore();
+      });
+    }
+    efCuadro = requestAnimationFrame(paso);
+  }
+
+  /* ---------- panel del administrador ---------- */
+  var deTodos = [], editando = null, ocupadoT = false;
+  function esAdmin() { try { var s = Portal.sesion(); return !!(s && s.rol === 'admin'); } catch (e) { return false; } }
+  function avisarT(t, tipo) { var a = $('gft-aviso'); a.textContent = t; a.className = 'aviso todo' + (t ? ' ' + tipo : ''); }
+  function falloT(err) {
+    avisarT(/desconocida/.test(err.message) ? 'Falta actualizar el Apps Script del portal con el Codigo.gs nuevo.' : err.message + '.', 'err');
+  }
+  function ocuparT(si) { ocupadoT = si; $('gft-ok').disabled = si; }
+  function formulario(f) {
+    editando = f || null;
+    $('gft-nombre').value = f ? f.nombre : ''; $('gft-desde').value = f ? f.desde : hoy(); $('gft-hasta').value = f ? f.hasta : '';
+    $('gft-efecto').value = f ? f.efecto : ''; $('gft-img').value = '';
+    $('gft-img-lb').textContent = f ? 'Cambiar imagen (opcional)' : 'Imagen';
+    $('gft-ok').textContent = f ? 'Guardar cambios' : 'Publicar para todos'; $('gft-cancelar').hidden = !f;
+  }
+  function pintarTodos() {
+    var l = $('gft-lista'), h = hoy(); l.innerHTML = '';
+    if (!deTodos.length) { l.innerHTML = '<p class="gf-ayuda" style="margin:0">Todav&iacute;a no hay fondos para todos.</p>'; return; }
+    /* Mismo criterio del servidor: si dos coinciden, sale el que empieza mas tarde. */
+    var sale = deTodos.filter(vigente).reduce(function (a, f) { return !a || f.desde >= a.desde ? f : a; }, null);
+    deTodos.forEach(function (f) {
+      var d = document.createElement('div'), m = document.createElement('div'), t = document.createElement('div'), n = document.createElement('b');
+      d.className = 'gf-fila'; m.className = 'm'; t.className = 't'; n.textContent = f.nombre;
+      if (imagenBien(f.mini)) m.style.backgroundImage = 'url("' + f.mini + '")';
+      t.appendChild(n);
+      t.appendChild(document.createTextNode((f === sale ? 'Saliendo ahora' : vigente(f) ? 'En espera: hay otro más reciente' : f.desde > h ? 'Programado' : 'Terminado') +
+        ' · ' + fechaCorta(f.desde) + (f.hasta ? ' al ' + fechaCorta(f.hasta) : ' en adelante')));
+      d.appendChild(m); d.appendChild(t); l.appendChild(d);
+      var e = boton('mini', d), q = boton('mini del', d);
+      e.textContent = 'Editar'; e.onclick = function () { avisarT(''); formulario(f); $('gft-nombre').focus(); };
+      q.textContent = 'Borrar'; q.onclick = function () {
+        if (ocupadoT || !confirm('¿Borrar "' + f.nombre + '" para todos?\nNo se puede recuperar.')) return;
+        ocuparT(true); avisarT('Borrando...', 'info');
+        Portal.api('borrarFondo', { id: f.id }, function (err, r) { ocuparT(false); if (err) { falloT(err); return; } recibir(r, 'Fondo borrado.'); });
+      };
+    });
+  }
+  function recibir(r, msg) { deTodos = r.fondos || []; formulario(null); pintarTodos(); avisarT(msg, 'ok'); consultar(); }
+  function abrirTodos() {
+    var si = esAdmin(); $('gf-todos').hidden = !si; if (!si) return;
+    formulario(null); avisarT(''); $('gft-lista').innerHTML = '<p class="gf-ayuda" style="margin:0">Cargando...</p>';
+    Portal.api('fondos', {}, function (err, r) {
+      if (err) { $('gft-lista').innerHTML = ''; falloT(err); return; }
+      deTodos = r.fondos || []; pintarTodos();
+    });
+  }
+  /* Achica la imagen hasta que quepa bien en la hoja de Google. */
+  function comprimir(archivo) {
+    return preparar(archivo).then(function (r) {
+      return new Promise(function (ok, mal) {
+        var u = URL.createObjectURL(r.blob), im = new Image();
+        im.onerror = function () { URL.revokeObjectURL(u); mal(new Error('no es una imagen')); };
+        im.onload = function () {
+          function sacar(lado, cal) {
+            var k = Math.min(1, lado / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas');
+            c.width = Math.max(1, Math.round(im.naturalWidth * k)); c.height = Math.max(1, Math.round(im.naturalHeight * k));
+            c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+            var t = c.toDataURL('image/webp', cal); return t.indexOf('data:image/webp') === 0 ? t : c.toDataURL('image/jpeg', cal);
+          }
+          var lado = 1920, cal = .86, t = sacar(lado, cal);
+          while (t.length > 560000 && lado > 700) { if (cal > .6) cal -= .09; else lado = Math.round(lado * .85); t = sacar(lado, cal); }
+          var mini = sacar(240, .7); URL.revokeObjectURL(u); ok({ imagen: t, mini: mini, osc: r.osc });
+        };
+        im.src = u;
+      });
+    });
+  }
+  $('gft-cancelar').onclick = function () { formulario(null); avisarT(''); };
+  $('gft-form').addEventListener('submit', function (ev) {
+    ev.preventDefault(); if (ocupadoT) return;
+    var a = $('gft-img').files[0], d = { nombre: $('gft-nombre').value.trim(), desde: $('gft-desde').value, hasta: $('gft-hasta').value, efecto: $('gft-efecto').value };
+    if (!d.nombre) { avisarT('Escribe el nombre del fondo.', 'err'); return; }
+    if (!d.desde) { avisarT('Elige desde qué día sale.', 'err'); return; }
+    if (d.hasta && d.hasta < d.desde) { avisarT('La fecha final no puede ser antes de la inicial.', 'err'); return; }
+    if (!a && !editando) { avisarT('Elige la imagen.', 'err'); return; }
+    if (editando) { d.id = editando.id; d.osc = editando.osc; }
+    ocuparT(true); avisarT('Publicando...', 'info');
+    (a ? comprimir(a) : Promise.resolve(null)).then(function (c) {
+      var p = { datos: d }; if (c) { d.osc = c.osc; p.imagen = c.imagen; p.mini = c.mini; }
+      Portal.api('guardarFondo', p, function (err, r) { ocuparT(false); if (err) { falloT(err); return; } recibir(r, 'Listo. Les sale a los demás al abrir el portal, o en unos 10 minutos si ya lo tienen abierto.'); });
+    }, function () { ocuparT(false); avisarT('No se pudo abrir esa imagen. Usa JPG, PNG o WebP.', 'err'); });
+  });
 
   /* ---------- agregar ---------- */
   /* Reduce la imagen y mide que tan clara es, para decidir cuanto oscurecerla. */
@@ -3171,7 +3383,7 @@ header .nav-cuelgan{top:100%}
     mas.onclick = function () { $('gf-archivo').click(); };
     $('gf-restaurar').hidden = !ocultos().length;
   }
-  function abrir() { avisar(''); pintar(); $('gf-modal').classList.add('on'); $('gf-cerrar').focus(); }
+  function abrir() { avisar(''); pintar(); abrirTodos(); $('gf-modal').classList.add('on'); $('gf-cerrar').focus(); }
   function cerrar() { $('gf-modal').classList.remove('on'); }
 
   $('gf-cerrar').onclick = cerrar;
@@ -3195,7 +3407,7 @@ header .nav-cuelgan{top:100%}
   });
 
   /* Se espera a que el bloque navideno decida si esta puesto, para que la imagen no asome un instante. */
-  function arrancar() { aplicar(); cargarPropias().then(aplicar, function () {}); }
+  function arrancar() { aplicar(); cargarPropias().then(aplicar, function () {}); arrancarTemp(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', arrancar); else arrancar();
 })();
 </script>
