@@ -3120,7 +3120,7 @@ header .nav-cuelgan{top:100%}
   }
 
   /* ---------- fondo para todos: lo pone el administrador y lo guarda el servidor ---------- */
-  var LL_TEMP = 'dbs_fondo_todos', temporada = null, consultando = false, consultado = 0;
+  var LL_TEMP = 'dbs_fondo_todos', temporada = null, consultando = false, consultado = 0, CADA = 120000;
   function fechaCorta(t) { return t.split('-').reverse().join('/'); }
   function hoy() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
   function vigente(f) { var h = hoy(); return !!f && f.desde <= h && (!f.hasta || h <= f.hasta); }
@@ -3133,46 +3133,42 @@ header .nav-cuelgan{top:100%}
   }
   function quitarTemp() {
     try { localStorage.removeItem(LL_TEMP); } catch (e) {}
-    operar('readwrite', function (s) { return s.delete('__todos__'); }).catch(function () {});
     if (temporada) ponerTemp(null);
   }
+  /* Solo se llama con la imagen ya en la mano: nunca se tapa la pantalla con un fondo vacio. */
   function mostrarTemp(f, url) {
-    try { localStorage.setItem(LL_TEMP, JSON.stringify(f)); } catch (e) {}
-    ponerTemp({ id: f.id, nombre: f.nombre, desde: f.desde, hasta: f.hasta, osc: f.osc, efecto: f.efecto, url: url });
+    var n = { id: f.id, nombre: f.nombre, desde: f.desde, hasta: f.hasta, osc: f.osc, efecto: f.efecto, url: url };
+    try { localStorage.setItem(LL_TEMP, JSON.stringify(n)); } catch (e) { try { localStorage.removeItem(LL_TEMP); } catch (e2) {} }
+    ponerTemp(n);
   }
   function consultar() {
     if (consultando || !window.Portal || !Portal.api) return;
     consultando = true; consultado = Date.now();
-    function fin() { consultando = false; }
+    function fin(mal) { consultando = false; if (mal) consultado = Date.now() - CADA + 20000; }   // si falla, reintenta pronto
     Portal.api('fondo', {}, function (err, r) {
       /* Sin conexion, o con el Apps Script anterior, se queda lo que hubiera. */
-      if (err || !r || !('fondo' in r)) { fin(); if (temporada && !temporada.url) ponerTemp(null); return; }
+      if (err || !r || !('fondo' in r)) { fin(err && err.red); return; }
       var f = r.fondo;
       if (!f) { fin(); quitarTemp(); return; }
-      if (temporada && temporada.id === f.id && temporada.url) { fin(); mostrarTemp(f, temporada.url); return; }
+      if (temporada && temporada.id === f.id) { fin(); mostrarTemp(f, temporada.url); return; }
       Portal.api('fondoImagen', { id: f.id }, function (err2, r2) {
-        fin();
-        if (err2 || !r2 || !imagenBien(r2.imagen)) { if (temporada && !temporada.url) ponerTemp(null); return; }
-        operar('readwrite', function (s) { return s.put({ id: '__todos__', de: f.id, datos: r2.imagen }); }).catch(function () {});
-        mostrarTemp(f, r2.imagen);
+        if (err2 || !r2 || !imagenBien(r2.imagen)) { fin(true); return; }
+        fin(); mostrarTemp(f, r2.imagen);
       });
     });
   }
-  /* Con la copia de esta PC sale de una vez; despues se confirma con el servidor. */
+  /* Con la copia de esta PC (datos e imagen juntos) sale de una vez; despues se confirma con el servidor. */
   (function () {
     var f = copiaTemp();
-    if (vigente(f) && f.id) { temporada = f; window.DBS_TEMPORADA = true; }
+    if (f && f.id && vigente(f) && imagenBien(f.url)) { temporada = f; window.DBS_TEMPORADA = true; }
   })();
-  function arrancarTemp() {
-    var f = temporada;
-    (f ? operar('readonly', function (s) { return s.get('__todos__'); }).then(function (x) {
-      if (x && x.de === f.id && imagenBien(x.datos) && temporada === f) { f.url = x.datos; aplicar(); }
-    }) : Promise.resolve()).catch(function () {}).then(consultar);
-  }
-  setInterval(function () {
+  function revisarTemp(espera) {
     if (temporada && !vigente(temporada)) quitarTemp();
-    if (!document.hidden && Date.now() - consultado > 600000) consultar();
-  }, 60000);
+    if (!document.hidden && Date.now() - consultado > espera) consultar();
+  }
+  setInterval(function () { revisarTemp(CADA); }, 15000);
+  document.addEventListener('visibilitychange', function () { revisarTemp(15000); });
+  window.addEventListener('focus', function () { revisarTemp(15000); });
 
   /* ---------- efecto que cae sobre el fondo ---------- */
   var efActual = '', efLienzo = null, efCuadro = 0;
@@ -3252,7 +3248,7 @@ header .nav-cuelgan{top:100%}
       };
     });
   }
-  function recibir(r, msg) { deTodos = r.fondos || []; formulario(null); pintarTodos(); avisarT(msg, 'ok'); consultar(); }
+  function recibir(r, msg) { deTodos = r.fondos || []; formulario(null); pintarTodos(); avisarT(msg, 'ok'); consultado = 0; consultar(); }
   function abrirTodos() {
     var si = esAdmin(); $('gf-todos').hidden = !si; if (!si) return;
     formulario(null); avisarT(''); $('gft-lista').innerHTML = '<p class="gf-ayuda" style="margin:0">Cargando...</p>';
@@ -3294,7 +3290,7 @@ header .nav-cuelgan{top:100%}
     ocuparT(true); avisarT('Publicando...', 'info');
     (a ? comprimir(a) : Promise.resolve(null)).then(function (c) {
       var p = { datos: d }; if (c) { d.osc = c.osc; p.imagen = c.imagen; p.mini = c.mini; }
-      Portal.api('guardarFondo', p, function (err, r) { ocuparT(false); if (err) { falloT(err); return; } recibir(r, 'Listo. Les sale a los demás al abrir el portal, o en unos 10 minutos si ya lo tienen abierto.'); });
+      Portal.api('guardarFondo', p, function (err, r) { ocuparT(false); if (err) { falloT(err); return; } recibir(r, 'Listo. Les sale a los demás al abrir el portal, o en unos 2 minutos si ya lo tienen abierto.'); });
     }, function () { ocuparT(false); avisarT('No se pudo abrir esa imagen. Usa JPG, PNG o WebP.', 'err'); });
   });
 
@@ -3407,7 +3403,7 @@ header .nav-cuelgan{top:100%}
   });
 
   /* Se espera a que el bloque navideno decida si esta puesto, para que la imagen no asome un instante. */
-  function arrancar() { aplicar(); cargarPropias().then(aplicar, function () {}); arrancarTemp(); }
+  function arrancar() { aplicar(); cargarPropias().then(aplicar, function () {}); consultar(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', arrancar); else arrancar();
 })();
 </script>
