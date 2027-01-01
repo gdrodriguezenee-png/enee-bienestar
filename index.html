@@ -3444,5 +3444,253 @@ header .nav-cuelgan{top:100%}
 </script>
 <!-- RELOJ-FIN -->
 
+<!-- CHAT-DBS: canal general y mensajes privados entre usuarios. Los guarda el Apps Script del portal.
+     Bloque independiente: para quitarlo, borra desde aca hasta CHAT-FIN. -->
+<style>
+#ch-btn{position:fixed;right:18px;bottom:18px;z-index:58;display:none;width:56px;height:56px;padding:0;border-radius:50%;
+  background:var(--azul-med);color:#fff;border:2px solid var(--acento);box-shadow:0 6px 18px rgba(0,0,0,.4)}
+#ch-btn:hover{background:var(--acento);color:#003366}
+#ch-btn svg{display:block;margin:auto}
+.ch-n{min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#d4293c;color:#fff;font:700 12px/20px 'Barlow',sans-serif;letter-spacing:0;text-align:center}
+#ch-btn .ch-n{position:absolute;top:-5px;right:-4px}
+.ch-n[hidden]{display:none}
+#ch{position:fixed;right:18px;bottom:18px;z-index:61;display:none;flex-direction:column;width:370px;height:min(560px,calc(100vh - 100px));
+  max-width:calc(100vw - 20px);background:var(--blanco);color:var(--texto);border:1px solid var(--raya);border-radius:16px;box-shadow:0 18px 44px rgba(0,0,0,.45);overflow:hidden}
+#ch.sale{display:flex}
+#ch .ch-hd{display:flex;align-items:center;gap:8px;padding:10px 12px;background:var(--azul);color:#fff}
+#ch .ch-hd b{flex:1;min-width:0;font:700 18px 'Barlow Condensed',sans-serif;letter-spacing:.4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#ch .ch-hd button{width:32px;height:32px;padding:0;border-radius:8px;background:rgba(255,255,255,.14);color:#fff;font-size:19px;line-height:32px}
+#ch .ch-hd button:hover{background:rgba(255,255,255,.28)}
+#ch .ch-hd button[hidden],#ch [hidden]{display:none!important}
+#ch .ch-est{padding:7px 12px;font-size:12.5px;background:var(--oro-bg);color:var(--oro-tx)}
+#ch .ch-lista{flex:1;overflow-y:auto;padding:6px}
+#ch .ch-con{display:flex;align-items:center;gap:10px;width:100%;padding:9px;border-radius:10px;background:none;color:var(--texto);text-align:left;
+  font-family:'Barlow',sans-serif;font-weight:400;letter-spacing:0;text-transform:none}
+#ch .ch-con:hover{background:var(--sup2)}
+#ch .ch-av{flex:0 0 auto;width:38px;height:38px;border-radius:50%;background:var(--azul-med);color:#fff;font:700 15px/38px 'Barlow Condensed',sans-serif;text-align:center}
+#ch .ch-con.gen .ch-av{background:var(--acento);color:#003366}
+#ch .ch-tx{flex:1;min-width:0}
+#ch .ch-tx b,#ch .ch-tx small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#ch .ch-tx b{font-size:14.5px;font-weight:600}#ch .ch-tx small{font-size:12.5px;color:var(--gris2)}
+#ch .ch-msjs{flex:1;overflow-y:auto;padding:10px 12px;display:flex;flex-direction:column;gap:5px;background:var(--sup2)}
+#ch .ch-dia{align-self:center;margin:8px 0 3px;font-size:11.5px;color:var(--gris2)}
+#ch .ch-vacio{margin:auto;padding:20px;text-align:center;font-size:13.5px;color:var(--gris2)}
+#ch .ch-m{align-self:flex-start;max-width:84%;padding:7px 10px;border-radius:12px 12px 12px 3px;background:var(--blanco);border:1px solid var(--gris1);font-size:14px;line-height:1.38}
+#ch .ch-m.mio{align-self:flex-end;border-radius:12px 12px 3px 12px;background:var(--azul-med);border-color:transparent;color:#fff}
+#ch .ch-m .t{white-space:pre-wrap;overflow-wrap:anywhere}#ch .ch-m a{color:inherit;text-decoration:underline}
+#ch .ch-m .q{font-size:12px;font-weight:700;color:var(--azul-tx)}
+#ch .ch-m .p{display:flex;justify-content:flex-end;gap:8px;margin-top:2px;font-size:11px;color:var(--gris2)}
+#ch .ch-m.mio .p{color:rgba(255,255,255,.8)}
+#ch .ch-m .p button{padding:0;background:none;color:inherit;font:600 11px 'Barlow',sans-serif;letter-spacing:0;text-transform:none;text-decoration:underline}
+#ch .ch-m.ido{font-style:italic;opacity:.65}
+#ch .ch-m.mal{background:var(--err-bg);color:var(--err-tx)}#ch .ch-m.mal .p{color:var(--err-tx)}
+#ch form{display:flex;align-items:flex-end;gap:8px;padding:9px 10px;border-top:1px solid var(--raya)}
+#ch textarea{flex:1;min-width:0;height:40px;max-height:110px;resize:none;padding:9px 11px;border:1px solid var(--raya);border-radius:10px;background:var(--sup2);color:var(--texto);font:14px/1.4 'Barlow',sans-serif}
+#ch form button{height:40px;padding:0 14px;border-radius:10px;background:var(--azul-med);color:#fff;font-size:14px}
+#ch form button:hover{background:var(--acento);color:#003366}
+#ch .ch-pie{padding:7px 12px 9px;font-size:11.5px;color:var(--gris2);border-top:1px solid var(--raya)}
+@media(max-width:520px){#ch{right:0;bottom:0;width:100vw;max-width:none;height:100dvh;border:0;border-radius:0;z-index:199}#ch textarea{font-size:16px}}
+@media print{#ch,#ch-btn{display:none!important}}
+</style>
+<button type="button" id="ch-btn" title="Chat" aria-label="Chat" aria-controls="ch" aria-expanded="false">
+  <svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-12 7.6L3 21l1.9-6A8.4 8.4 0 1 1 21 11.5z"/><path d="M8.5 11.5h.01M12.5 11.5h.01M16.5 11.5h.01"/></svg>
+  <span class="ch-n" id="ch-total" hidden></span>
+</button>
+<section id="ch" role="dialog" aria-label="Chat del portal">
+  <div class="ch-hd"><button type="button" id="ch-volver" aria-label="Volver a las conversaciones" hidden>&#8249;</button><b id="ch-tit">Chat</b><button type="button" id="ch-x" aria-label="Cerrar chat">&#215;</button></div>
+  <div class="ch-est" id="ch-est" role="status" hidden></div>
+  <div class="ch-lista" id="ch-lista"></div>
+  <div class="ch-pie" id="ch-pie">Los mensajes quedan en la hoja de Google del portal; quien administra esa hoja puede leerlos. No env&iacute;es contrase&ntilde;as.</div>
+  <div class="ch-msjs" id="ch-msjs" aria-live="polite" hidden></div>
+  <form id="ch-form" autocomplete="off" hidden><textarea id="ch-txt" maxlength="1000" rows="1" aria-label="Mensaje" placeholder="Escribe un mensaje"></textarea><button type="submit">Enviar</button></form>
+</section>
+<script>
+(function () {
+  'use strict';
+  var yo = null, turno = 0, rev = 0, listo = false, viejo = false, abierta = false, con = null;
+  var msjs = {}, gente = [], leido = {}, salen = [], borrador = {}, pidiendo = false, ultima = 0, falla = false, titulo = document.title;
+  function $(id) { return document.getElementById(id); }
+  function el(tag, cl, txt) { var e = document.createElement(tag); if (cl) e.className = cl; if (txt != null) e.textContent = txt; return e; }
+  function sesion() { try { return window.Portal && Portal.sesion(); } catch (e) { return null; } }
+  function nombre(id) {
+    if (id === '*') return 'General';
+    for (var i = 0; i < gente.length; i++) if (gente[i].id === id) return gente[i].nombre || id;
+    return 'Usuario eliminado';
+  }
+  function iniciales(n) { var p = n.trim().split(/\s+/); return ((p[0] || '?').charAt(0) + (p[1] ? p[1].charAt(0) : '')).toUpperCase(); }
+  function deCon(m) { return m.para === '*' ? '*' : m.de === yo ? m.para : m.de; }
+  function lista(c) { return Object.keys(msjs).map(function (k) { return msjs[k]; }).filter(function (m) { return deCon(m) === c; }).sort(function (a, b) { return a.n - b.n; }); }
+  function nuevos(c) { var l = leido[c] || 0; return lista(c).filter(function (m) { return m.n > l && m.de !== yo && m.texto; }).length; }
+  function hora(f) { return new Date(f).toLocaleTimeString('es-HN', { hour: 'numeric', minute: '2-digit' }); }
+  function dia(f) {
+    var d = new Date(f), h = new Date(), a = new Date(h.getFullYear(), h.getMonth(), h.getDate() - 1);
+    if (d.toDateString() === h.toDateString()) return 'Hoy';
+    if (d.toDateString() === a.toDateString()) return 'Ayer';
+    return d.toLocaleDateString('es-HN', { weekday: 'long', day: 'numeric', month: 'long' });
+  }
+  function aviso(t) { $('ch-est').textContent = t || ''; $('ch-est').hidden = !t; }
+
+  /* ---------- servidor ---------- */
+  function recibir(r) {
+    (r.mensajes || []).forEach(function (m) { if (!msjs[m.n] || msjs[m.n].rev <= m.rev) msjs[m.n] = m; });
+    if (r.rev > rev) rev = r.rev;
+    if (r.usuarios) gente = r.usuarios;
+    if (r.leido) Object.keys(r.leido).forEach(function (k) { if (!(leido[k] >= r.leido[k])) leido[k] = r.leido[k]; });
+  }
+  function pedir(accion, datos, cb) {
+    var t = turno; datos.desde = rev;
+    Portal.api(accion, datos, function (err, r) {
+      if (t !== turno) return;                         // salio o entro otra persona mientras tanto
+      if (!err) recibir(r);
+      cb(err);
+    });
+  }
+  function traer() {
+    if (!yo || pidiendo || viejo) return;
+    pidiendo = true; ultima = Date.now();
+    var antes = rev, primera = !listo;
+    pedir('chat', {}, function (err) {
+      pidiendo = false; ultima = Date.now();
+      if (err && /desconocida/.test(err.message)) {
+        viejo = true; $('ch-btn').style.display = esAdmin() ? 'block' : 'none';
+        aviso('Falta actualizar el Apps Script del portal con el Codigo.gs nuevo.'); pintar(); return;
+      }
+      falla = !!err; aviso(err ? (err.red ? 'Sin conexión. Se reintenta solo.' : err.message) : '');
+      if (err) return;
+      listo = true;
+      if (primera || rev !== antes) pintar(); else marcar();
+    });
+  }
+  function esAdmin() { var s = sesion(); return !!s && s.rol === 'admin'; }
+  function cada() { return document.hidden ? 60000 : falla ? 20000 : abierta ? 5000 : 20000; }
+
+  /* ---------- leidos ---------- */
+  function marcar() {
+    if (!abierta || !con || document.hidden || !listo) return;
+    var l = lista(con), n = l.length ? l[l.length - 1].n : 0;
+    if (!nuevos(con)) return;
+    leido[con] = n; contar();
+    Portal.api('chatLeido', { con: con, n: n }, function () {});
+  }
+  function contar() {
+    var n = 0; if (yo) ['*'].concat(otros()).forEach(function (c) { n += nuevos(c); });
+    $('ch-total').textContent = n > 99 ? '99+' : n; $('ch-total').hidden = !n;
+    $('ch-btn').setAttribute('aria-label', n ? 'Chat, ' + n + ' sin leer' : 'Chat');
+    document.title = (n ? '(' + n + ') ' : '') + titulo;
+  }
+  /* Con quien se puede hablar, mas las conversaciones con usuarios ya eliminados. */
+  function otros() {
+    var v = {}; gente.forEach(function (u) { if (u.id !== yo) v[u.id] = 1; });
+    Object.keys(msjs).forEach(function (k) { var c = deCon(msjs[k]); if (c !== '*') v[c] = 1; });
+    return Object.keys(v);
+  }
+
+  /* ---------- pantalla ---------- */
+  function pintar() {
+    marcar(); contar();
+    if (!abierta) return;
+    $('ch-tit').textContent = con ? nombre(con) : 'Chat';
+    $('ch-volver').hidden = $('ch-msjs').hidden = !con; $('ch-lista').hidden = $('ch-pie').hidden = !!con;
+    $('ch-form').hidden = !con || (con !== '*' && !gente.some(function (u) { return u.id === con; }));
+    if (con) pintarCon(); else pintarLista();
+  }
+  function pintarLista() {
+    var l = $('ch-lista'), y = l.scrollTop; l.textContent = '';
+    if (!listo) { l.appendChild(el('div', 'ch-vacio', viejo ? '' : 'Cargando...')); return; }
+    otros().map(function (c) { var x = lista(c); return { c: c, u: x[x.length - 1] }; })
+      .sort(function (a, b) { return (b.u ? b.u.n : 0) - (a.u ? a.u.n : 0) || nombre(a.c).localeCompare(nombre(b.c)); })
+      .reduce(function (a, x) { a.push(x); return a; }, [{ c: '*', u: lista('*').pop() }])
+      .forEach(function (x) {
+        var b = el('button', 'ch-con' + (x.c === '*' ? ' gen' : '')), t = el('span', 'ch-tx'), n = nuevos(x.c), q = x.u && (x.u.de === yo ? 'Tú: ' : x.c === '*' ? nombre(x.u.de) + ': ' : '');
+        b.type = 'button'; b.appendChild(el('span', 'ch-av', x.c === '*' ? '#' : iniciales(nombre(x.c))));
+        t.appendChild(el('b', '', nombre(x.c)));
+        t.appendChild(el('small', '', x.u ? q + (x.u.texto || 'Mensaje borrado') : x.c === '*' ? 'Lo ven todos los usuarios' : 'Sin mensajes'));
+        b.appendChild(t); if (n) b.appendChild(el('span', 'ch-n', n));
+        b.onclick = function () { entrar(x.c); }; l.appendChild(b);
+      });
+    l.scrollTop = y;
+  }
+  /* El texto siempre va como texto; solo las direcciones web se vuelven enlace. */
+  function escribir(d, t) {
+    t.split(/(https?:\/\/[^\s<>"']+)/).forEach(function (x, i) {
+      if (i % 2) { var a = el('a', '', x); a.href = x; a.target = '_blank'; a.rel = 'noopener noreferrer'; d.appendChild(a); } else if (x) d.appendChild(document.createTextNode(x));
+    });
+  }
+  function pintarCon(alFinal) {
+    var c = $('ch-msjs'), abajo = alFinal || c.dataset.con !== con || c.scrollHeight - c.scrollTop - c.clientHeight < 60, y = c.scrollTop, ult = '', antes = '';
+    c.textContent = ''; c.dataset.con = con;
+    lista(con).concat(salen.filter(function (s) { return s.para === con; })).forEach(function (m) {
+      var mio = m.de === yo, d = dia(m.fecha), b = el('div', 'ch-m' + (mio ? ' mio' : '') + (m.texto ? '' : ' ido') + (m.mal ? ' mal' : '')), t = el('div', 't'), p = el('div', 'p'), x;
+      if (d !== ult) { c.appendChild(el('div', 'ch-dia', d)); ult = d; antes = ''; }
+      if (con === '*' && !mio && m.de !== antes) b.appendChild(el('div', 'q', nombre(m.de)));
+      antes = m.de;
+      if (m.texto) escribir(t, m.texto); else t.textContent = 'Mensaje borrado';
+      b.appendChild(t);
+      if (m.texto && m.n && (mio || (con === '*' && esAdmin()))) { x = el('button', '', 'Borrar'); x.type = 'button'; x.onclick = function () { borrar(m); }; p.appendChild(x); }
+      if (m.mal) { x = el('button', '', 'Reintentar'); x.type = 'button'; x.onclick = function () { m.mal = ''; enviar(m); }; p.appendChild(x);
+                   x = el('button', '', 'Descartar'); x.type = 'button'; x.onclick = function () { salen.splice(salen.indexOf(m), 1); pintarCon(); }; p.appendChild(x); }
+      p.appendChild(el('span', '', m.mal ? m.mal : m.n ? hora(m.fecha) : 'Enviando...'));
+      b.appendChild(p); c.appendChild(b);
+    });
+    if (!c.firstChild) c.appendChild(el('div', 'ch-vacio', con === '*' ? 'Todavía no hay mensajes. Lo que escribas aquí lo ven todos.' : 'Todavía no hay mensajes con ' + nombre(con) + '.'));
+    c.scrollTop = abajo ? c.scrollHeight : y;
+  }
+  function alto() { var t = $('ch-txt'); t.style.height = '40px'; t.style.height = Math.min(110, t.scrollHeight + 2) + 'px'; }
+  function entrar(c) {
+    if (con) borrador[con] = $('ch-txt').value;
+    con = c; $('ch-txt').value = (c && borrador[c]) || ''; pintar();
+    if (c && !$('ch-form').hidden) { alto(); $('ch-txt').focus(); }
+  }
+
+  /* ---------- acciones ---------- */
+  function enviar(m) {
+    pintarCon(true);
+    pedir('chatEnviar', { para: m.para, texto: m.texto, ref: m.ref }, function (err) {
+      if (err) m.mal = err.red ? 'No se envió: sin conexión' : err.message;
+      else salen.splice(salen.indexOf(m), 1);
+      pintar();
+    });
+  }
+  function borrar(m) {
+    if (!confirm('¿Borrar este mensaje para todos?\nNo se puede recuperar.')) return;
+    pedir('chatBorrar', { n: m.n }, function (err) { if (err) aviso(err.message); pintar(); });
+  }
+  $('ch-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var t = $('ch-txt').value.trim(); if (!t || !con) return;
+    var m = { ref: Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 12), de: yo, para: con, texto: t, fecha: new Date().toISOString() };
+    salen.push(m); $('ch-txt').value = ''; borrador[con] = ''; alto(); $('ch-txt').focus(); enviar(m);
+  });
+  $('ch-txt').addEventListener('input', alto);
+  $('ch-txt').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); $('ch-form').requestSubmit(); }
+  });
+  function ubicar() {
+    var v = !!yo && abierta;
+    $('ch').classList.toggle('sale', v); $('ch-btn').setAttribute('aria-expanded', String(v));
+    $('ch-btn').style.display = yo && !v && (!viejo || esAdmin()) ? 'block' : 'none';
+  }
+  function cerrar() { if (con) borrador[con] = $('ch-txt').value; abierta = false; ubicar(); $('ch-btn').focus(); }
+  $('ch-btn').onclick = function () { abierta = true; ubicar(); pintar(); traer(); (con && !$('ch-form').hidden ? $('ch-txt') : $('ch-x')).focus(); };
+  $('ch-x').onclick = cerrar;
+  $('ch-volver').onclick = function () { entrar(null); $('ch-lista').scrollTop = 0; };
+  $('ch').addEventListener('keydown', function (e) { if (e.key === 'Escape') { e.stopPropagation(); if (con) entrar(null); else cerrar(); } });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) { marcar(); if (Date.now() - ultima > 3000) traer(); } });
+
+  /* ---------- quien esta adentro ---------- */
+  function revisar() {
+    var s = sesion(), d = $('dash'), u = s && d && d.style.display === 'flex' ? String(s.id) : null;
+    if (u !== yo) {
+      yo = u; turno++; rev = 0; listo = viejo = falla = pidiendo = abierta = false; con = null; msjs = {}; gente = []; leido = {}; salen = []; borrador = {};
+      $('ch-txt').value = ''; $('ch-msjs').textContent = $('ch-lista').textContent = ''; aviso(''); ubicar(); contar();
+      if (u) traer();
+    } else if (u && Date.now() - ultima > cada()) traer();
+  }
+  setInterval(revisar, 1000);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', revisar); else revisar();
+})();
+</script>
+<!-- CHAT-FIN -->
+
 </body>
 </html>
